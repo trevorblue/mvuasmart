@@ -1,0 +1,165 @@
+"""Rule-based hazard scores: B3 Rift Valley fever, A3 aflatoxin, A4/B2 floods, B1 river.
+
+These are formulas from published sources, not trained models. Each returns a 0-1 score
+per ward-day plus the reason it fired, so the dashboard can show why.
+
+Sources
+-------
+B3  Anyamba et al. 2002 / 2009 (PNAS): Rift Valley fever outbreaks follow weeks of rain
+    well above normal, then vegetation that stays well above normal (+0.1 NDVI anomaly
+    over a 3-month window). This gave 2-6 weeks' warning of the 2006-07 outbreak.
+A3  Temba et al. 2021 and the Toxins 2020 review: Aspergillus flavus grows above about
+    0.80 water activity and makes toxin above ~0.85, fastest near 30-35 C. Risk is a
+    class, never a predicted ppb.
+A4  HAND (Nobre et al. 2011): ground under 5 m above the nearest drainage floods first.
+B1  GloFAS flags a point when more than 30% of ensemble members pass the 5-year level.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+# B3 thresholds (Anyamba). Frozen before the replay runs; see seasons.freeze().
+RVF_NDVI_ANOM = 0.10          # persistent positive anomaly
+RVF_NDVI_WEEKS = 3            # composites it must hold for (~6-7 weeks)
+RVF_RAIN_RATIO = 1.5          # 30-day rain at least 1.5x the ward's normal
+RVF_ACT = 0.60
+RVF_WATCH = 0.35
+
+AFLA_RH = 85.0                # humidity that keeps grain above safe water activity
+AFLA_T_LO, AFLA_T_HI = 25.0, 37.0
+
+FLOOD_HAND_M = 5.0
+GLOFAS_MEMBER_SHARE = 0.30
+
+
+def rvf_risk(
+    ndvi: pd.DataFrame,
+    rain_30d: pd.DataFrame,
+    rain_normal_30d: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """B3: Rift Valley fever risk per ward per composite date.
+
+    Two conditions must both hold, which is what makes the rule specific rather than a
+    greenness detector: rain well above normal, then vegetation that *stays* above
+    normal. Vegetation alone rises after any good season.
+    """
+    df = ndvi.sort_values(["ward_id", "feature_date"]).copy()
+
+    # How long has the anomaly been positive and large?
+    over = (df.ndvi_anom >= RVF_NDVI_ANOM).astype(int)
+    df["anom_run"] = over.groupby(df.ward_id).transform(
+        lambda s: s.rolling(RVF_NDVI_WEEKS, min_periods=1).sum()
+    )
+    df["veg_signal"] = (df.anom_run >= RVF_NDVI_WEEKS).astype(float)
+
+    r = rain_30d[["ward_id", "feature_date", "rain_30d_mm"]].sort_values("feature_date")
+    df = pd.merge_asof(
+        df.sort_values("feature_date"), r, on="feature_date", by="ward_id",
+        direction="backward", tolerance=pd.Timedelta(days=20),
+    )
+
+    if rain_normal_30d is not None:
+        df = df.merge(rain_normal_30d, on=["ward_id", "month"], how="left") \
+            if "month" in df else df
+    if "rain_normal_30d_mm" in df:
+        ratio = df.rain_30d_mm / df.rain_normal_30d_mm.replace(0, np.nan)
+    else:
+        # Fall back to the ward's own long-run average 30-day total.
+        ward_mean = df.groupby("ward_id").rain_30d_mm.transform("mean")
+        ratio = df.rain_30d_mm / ward_mean.replace(0, np.nan)
+    df["rain_ratio"] = ratio.round(2)
+    df["rain_signal"] = (df.rain_ratio >= RVF_RAIN_RATIO).astype(float)
+
+    # Score: both signals needed for a high score; vegetation persistence dominates.
+    anom_strength = (df.ndvi_anom / (RVF_NDVI_ANOM * 2)).clip(0, 1).fillna(0)
+    rain_strength = ((df.rain_ratio - 1) / (RVF_RAIN_RATIO - 1)).clip(0, 1).fillna(0)
+    df["probability"] = (
+        0.60 * df.veg_signal * anom_strength + 0.40 * df.rain_signal * rain_strength
+    ).round(4)
+
+    df["decision"] = np.where(
+        df.probability >= RVF_ACT, "ACT",
+        np.where(df.probability >= RVF_WATCH, "WATCH", "NONE"),
+    )
+    df["reason"] = np.where(
+        df.veg_signal.eq(1) & df.rain_signal.eq(1),
+        "rain well above normal, then vegetation above normal for 3 composites",
+        np.where(df.veg_signal.eq(1), "vegetation above normal, rain near normal",
+                 np.where(df.rain_signal.eq(1), "rain above normal, vegetation not yet", "")),
+    )
+    df["alert_type"] = "B3"
+    return df[[
+        "ward_id", "feature_date", "available_date", "ndvi", "ndvi_anom", "rain_30d_mm",
+        "rain_ratio", "veg_signal", "rain_signal", "probability", "decision", "reason",
+        "alert_type",
+    ]]
+
+
+def aflatoxin_risk(df: pd.DataFrame) -> pd.DataFrame:
+    """A3/C3: storage-stage aflatoxin risk class from humidity, warmth and harvest rain.
+
+    A risk class, never a ppb figure: no published model predicts a level from weather
+    alone, and claiming one would be dishonest.
+    """
+    out = df[["ward_id", "feature_date"]].copy()
+    rh = df.get("rh_mean_pct", pd.Series(np.nan, index=df.index))
+    t = df.get("t2m_mean_c", pd.Series(np.nan, index=df.index))
+    rain3 = df.get("recent_rain_3d_mm", pd.Series(0.0, index=df.index)).fillna(0)
+    fc2 = df.get("fc_max_2d_mm", pd.Series(0.0, index=df.index)).fillna(0)
+
+    damp = ((rh - 60) / (AFLA_RH - 60)).clip(0, 1).fillna(0)
+    warm = (((t - AFLA_T_LO) / (AFLA_T_HI - AFLA_T_LO)).clip(0, 1)).fillna(0)
+    wet_grain = ((rain3 / 20).clip(0, 1) * 0.6 + (fc2 / 20).clip(0, 1) * 0.4)
+
+    out["probability"] = (0.45 * damp + 0.25 * warm + 0.30 * wet_grain).round(4)
+    out["decision"] = np.where(
+        out.probability >= 0.60, "ACT", np.where(out.probability >= 0.35, "WATCH", "NONE")
+    )
+    out["reason"] = "damp, warm storage conditions after rain at harvest"
+    out["alert_type"] = "A3"
+    return out
+
+
+def flood_risk(df: pd.DataFrame, static: pd.DataFrame, cropland_only: bool) -> pd.DataFrame:
+    """A4 (cropland) and B2 (all land): rain onto saturated, low-lying ground."""
+    out = df[["ward_id", "feature_date"]].copy()
+    s = static.set_index("ward_id")
+    low = out.ward_id.map(s.get("frac_hand_lt5m", pd.Series(dtype=float))).fillna(0)
+    crop = out.ward_id.map(s.get("frac_cropland", pd.Series(dtype=float))).fillna(0)
+
+    fc3 = df[[c for c in ("gfs_d1_mm", "gfs_d2_mm", "gfs_d3_mm") if c in df]].sum(
+        axis=1, min_count=1
+    ).fillna(0)
+    wet = df.get("soil_moist_top", pd.Series(np.nan, index=df.index)).fillna(0.25)
+
+    p = (
+        (fc3 / 80).clip(0, 1) * 0.5
+        + (wet / 0.45).clip(0, 1) * 0.25
+        + low.clip(0, 1) * 0.25
+    )
+    if cropland_only:
+        p = p * (0.5 + 0.5 * crop.clip(0, 1))    # only matters where there are crops
+    out["probability"] = p.round(4)
+    out["decision"] = np.where(
+        out.probability >= 0.60, "ACT", np.where(out.probability >= 0.35, "WATCH", "NONE")
+    )
+    out["alert_type"] = "A4" if cropland_only else "B2"
+    out["reason"] = "heavy rain forecast onto wet, low-lying ground"
+    return out
+
+
+def river_flood_risk(ensemble: pd.DataFrame, return_level_5yr: float) -> pd.DataFrame:
+    """B1: GloFAS's own rule — alert when over 30% of members pass the 5-year level."""
+    members = [c for c in ensemble.columns if c.startswith("river_discharge_member")]
+    if not members:
+        return pd.DataFrame()
+    share = (ensemble[members] > return_level_5yr).mean(axis=1)
+    out = ensemble[["ward_id"]].copy()
+    out["feature_date"] = pd.to_datetime(ensemble["time"])
+    out["probability"] = share.round(4)
+    out["decision"] = np.where(share > GLOFAS_MEMBER_SHARE, "ACT",
+                               np.where(share > 0.10, "WATCH", "NONE"))
+    out["reason"] = f"{(share * 100).round(0).astype(int).astype(str)}% of forecast members above the 5-year flood level"
+    out["alert_type"] = "B1"
+    return out

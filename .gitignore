@@ -6,3 +6,5 @@ node_modules/
 wallet*/
 *.zip
 data/raw/
+data/raw_exports/
+data/models/artifacts/
