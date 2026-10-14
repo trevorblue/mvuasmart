@@ -162,3 +162,38 @@ Found by reading `ngao-data/adbload/*.sql`. These matter because judges would se
 | Chris | Confirm alert-code migration `B1` river flood / `B3` RVF |
 | Dennis | Boundary: this code writes probability + confidence + abstain; thresholds live in `alert_types`; his engine does cooldowns, caps, templates, sending |
 | Trevor + Chris | Tarakwa: keep 31 polygons or merge to the official 30 |
+
+---
+
+## 7. Session log
+
+### 14 Oct 2026 — session 1 (crashed during the rainfall download)
+
+**Accomplished**
+- Earth Engine access confirmed working on project `climate-data-kenya`.
+- Ward tables for 7 counties; all 61 Uasin Gishu + Garissa ward ids verified against
+  NgaoDB, 0 mismatches, so no remapping is needed anywhere.
+- **GFS forecast archive downloaded: 9 harvest seasons, 42,687 rows.** This was the
+  critical path — without past forecasts the models cannot be trained honestly.
+- ECMWF archive (21,700 rows), soil/temperature/humidity (110,732 rows), river flow,
+  and 2006 rainfall for the four comparison counties.
+- Pipeline, features, labels, sealed holdout and hazard rules written and committed;
+  commit `04066ff` froze the thresholds before any holdout season was scored.
+- 14 tests passing. They caught two real bugs in this code.
+- SQL fixes 1 and 2 written.
+
+**Lost to the crash and needing a re-run:** the Uasin Gishu rainfall history and the
+vegetation fetches. Exact commands are in `RESUME.md` section 3.
+
+**Bugs found and fixed in this session**
+1. Vegetation returned 100% nulls: Earth Engine names a single-band mean output `mean`,
+   not after the band. Fixed with `setOutputs`.
+2. The inherited rainfall script leaked a rasterio dataset per day, exhausted memory and
+   silently dropped days as MISSING. Rewritten to rasterise wards once and reduce by
+   index.
+3. Computing the vegetation baseline inside Earth Engine timed out; moved to pandas,
+   where the leakage rule is also testable.
+4. `build_labels` dropped rows labelable for heavy rain but not yet for the dry window.
+
+**Still blocked:** database access. The password supplied returns 401. See `RESUME.md`
+section 5.

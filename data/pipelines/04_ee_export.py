@@ -243,8 +243,21 @@ def static_image() -> ee.Image:
 
 
 # ------------------------------------------------------------------------ export
-def to_rows(coll: ee.ImageCollection, fc: ee.FeatureCollection, scale: int) -> ee.FeatureCollection:
-    """Reduce every image over every ward, carrying the date properties onto each row."""
+def to_rows(
+    coll: ee.ImageCollection,
+    fc: ee.FeatureCollection,
+    scale: int,
+    band: str | None = None,
+) -> ee.FeatureCollection:
+    """Reduce every image over every ward, carrying the date properties onto each row.
+
+    `band` must be given for a single-band image: reduceRegions names a lone mean output
+    "mean", not after the band, so the column would otherwise come back empty.
+    """
+    reducer = ee.Reducer.mean()
+    if band:
+        reducer = reducer.setOutputs([band])
+
     def per_image(img):
         img = ee.Image(img)
         props = {
@@ -253,7 +266,7 @@ def to_rows(coll: ee.ImageCollection, fc: ee.FeatureCollection, scale: int) -> e
             "available_ts": img.get("available_ts"),
         }
         return img.reduceRegions(
-            collection=fc, reducer=ee.Reducer.mean(), scale=scale, tileScale=4
+            collection=fc, reducer=reducer, scale=scale, tileScale=4
         ).map(lambda f: f.set(props))
 
     return coll.map(per_image).flatten()
@@ -363,7 +376,7 @@ def main():
     if a.command == "ndvi_raw":
         sel = COMMON + ["ndvi"]
         for y0, y1 in year_chunks(a.start, a.end, years=4):
-            rows = to_rows(ndvi_raw(y0, y1), fc, SCALES["ndvi"])
+            rows = to_rows(ndvi_raw(y0, y1), fc, SCALES["ndvi"], band="ndvi")
             name = f"ngao_ndviraw_{a.county}_{y0}_{y1}".replace("-", "")
             fetch(rows, name, sel, a.county) if a.fetch else start_task(rows, name, sel)
         return
