@@ -401,7 +401,8 @@ def main():
         sel = ["ward_id", "ward_name", "county", "hand_m", "frac_hand_lt5m",
                "water_occurrence_pct", "frac_often_water", "frac_cropland", "frac_grassland",
                "frac_shrubland", "frac_trees", "frac_built", "population_2020_sum"]
-        start_task(pop, f"ngao_static_{a.county}", sel)
+        name = f"ngao_static_{a.county}"
+        fetch(pop, name, sel, a.county) if a.fetch else start_task(pop, name, sel)
         return
 
 

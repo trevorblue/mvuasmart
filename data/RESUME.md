@@ -58,6 +58,34 @@ EE_PROJECT=climate-data-kenya
 
 ---
 
+## 2b. Data audit — everything the project needs, and where it stands
+
+Checked against the blueprint's 12 alert types and 3 replays, not guessed.
+
+| Need | Used by | State |
+|---|---|---|
+| GFS forecast archive, 9 seasons | A1, A2 training; 2021 replay | **done** |
+| ECMWF archive | abstain rule | **done** |
+| Uasin Gishu rainfall 2017–2026 | A1/A2 labels; 2021 replay | in progress |
+| Uasin Gishu soil/temp/humidity | A1, A2, A3 | **done** |
+| Uasin Gishu vegetation 2001–2026 | A3, context | in progress |
+| **Static layers** (height above drainage, land cover, population) | **A4 field flood, B2 flash flood** | in progress — Uasin Gishu done and sanity-checked (town wards show 66% built-up, rural ~50% cropland) |
+| Garissa vegetation 2000–2007 | **B3 Rift Valley fever replay** | **done**, 5,426/5,430 real values |
+| Garissa 2006 rainfall + 1981–2005 normals | B3 replay | **done** |
+| Garissa 2006 soil/river flow | B3 context, B1 | **done** (kept as `*_2005_2007.csv`) |
+| 2006 vegetation + rainfall: Tana River, Wajir, Kilifi, Mandera | replay hits **and false alarms** | **done** |
+| **Current Garissa data** (rain, soil, vegetation, forecasts) | the demo step "switch to the herder layer" | in progress |
+| Tana river reanalysis 1984–2007 | B1 river flood | **done** |
+| 2006 outbreak timeline (CDC dates) | replay scoring | **done** — `data/reference/rvf_2006_timeline.csv` |
+| Current forecast window for demo day | live scoring on stage | **to do** — fetch on 15 Oct |
+| Livestock numbers (GLW4 or census) | vet priority list | **to do**, optional |
+| Census water and sanitation | C1 cholera index | **to do**, optional |
+| Ministry of Health cholera cases | trained C1 model | not available: on request, weeks |
+| Kenyan aflatoxin lab samples | trained A3 model | not available: risk class only |
+| Real NCPB dryer locations | dryer routing | not available: labelled placeholders |
+
+---
+
 ## 3. What is NOT done — resume exactly here
 
 ### 3.1 Finish the Uasin Gishu rainfall history (BLOCKS MODEL TRAINING)

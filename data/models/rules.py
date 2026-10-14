@@ -25,6 +25,11 @@ RVF_NDVI_WEEKS = 3            # composites it must hold for (~6-7 weeks)
 RVF_RAIN_RATIO = 1.5          # 30-day rain at least 1.5x the ward's normal
 RVF_ACT = 0.60
 RVF_WATCH = 0.35
+RAIN_LAG_DAYS = 21            # final CHIRPS is published about three weeks late
+HABITAT_FLOOR = 0.0           # habitat multiplies directly: no low ground, no outbreak
+# Weights: rain alone can reach WATCH (vets), rain + persistent greenness reaches ACT.
+RVF_W_VEG = 0.55
+RVF_W_RAIN = 0.45
 
 AFLA_RH = 85.0                # humidity that keeps grain above safe water activity
 AFLA_T_LO, AFLA_T_HI = 25.0, 37.0
@@ -33,16 +38,51 @@ FLOOD_HAND_M = 5.0
 GLOFAS_MEMBER_SHARE = 0.30
 
 
+def habitat_amplifier(static: pd.DataFrame) -> pd.DataFrame:
+    """How much a ward can breed Rift Valley fever mosquitoes, from terrain alone.
+
+    Rain and greenness say conditions are right *somewhere in the region*; they cannot
+    say where. The virus comes from Aedes eggs lying dormant in shallow depressions
+    (dambos) that hatch when those depressions flood. So risk concentrates where water
+    collects and stands.
+
+    Built only from terrain and water history, never from where cases occurred: using
+    the 2006 case map to predict 2006 would be circular.
+
+      frac_hand_lt5m        share of the ward within 5 m of the nearest drainage
+      water_occurrence_pct  how often satellites see standing water there
+
+    Returns a 0-1 multiplier per ward. A ward with no low ground cannot be a breeding
+    site however green it turns.
+    """
+    s = static.copy()
+    low = s.get("frac_hand_lt5m", pd.Series(0.0, index=s.index)).fillna(0).clip(0, 1)
+    water = s.get("water_occurrence_pct", pd.Series(0.0, index=s.index)).fillna(0)
+    # Standing water saturates fast: a few percent of a ward is already plenty of habitat.
+    water_term = (water / 2.0).clip(0, 1)
+    s["habitat"] = (0.75 * low + 0.25 * water_term).round(4)
+    return s[["ward_id", "habitat"]]
+
+
 def rvf_risk(
     ndvi: pd.DataFrame,
     rain_30d: pd.DataFrame,
     rain_normal_30d: pd.DataFrame | None = None,
+    static: pd.DataFrame | None = None,
+    rain_lag_days: int = RAIN_LAG_DAYS,
 ) -> pd.DataFrame:
     """B3: Rift Valley fever risk per ward per composite date.
 
-    Two conditions must both hold, which is what makes the rule specific rather than a
-    greenness detector: rain well above normal, then vegetation that *stays* above
-    normal. Vegetation alone rises after any good season.
+    Three things must line up, which is what makes this a rule about an outbreak rather
+    than a greenness detector:
+
+      1. rain well above normal, which fills the depressions;
+      2. vegetation that then *stays* above normal, which means the water persisted;
+      3. ward terrain that can hold water at all (the habitat amplifier).
+
+    Rainfall is used only once it would really have been in hand: final CHIRPS lands
+    about three weeks late, so `rain_lag_days` shifts it. Ignoring that lag makes the
+    warning look earlier than it could ever be.
     """
     df = ndvi.sort_values(["ward_id", "feature_date"]).copy()
 
@@ -53,10 +93,15 @@ def rvf_risk(
     )
     df["veg_signal"] = (df.anom_run >= RVF_NDVI_WEEKS).astype(float)
 
-    r = rain_30d[["ward_id", "feature_date", "rain_30d_mm"]].sort_values("feature_date")
+    # Rain is readable only after the CHIRPS publication lag, so shift its usable date
+    # forward and then take the newest value that had already arrived.
+    r = rain_30d[["ward_id", "feature_date", "rain_30d_mm"]].copy()
+    r["rain_available"] = r.feature_date + pd.Timedelta(days=rain_lag_days)
+    r = r.drop(columns="feature_date").sort_values("rain_available")
     df = pd.merge_asof(
-        df.sort_values("feature_date"), r, on="feature_date", by="ward_id",
-        direction="backward", tolerance=pd.Timedelta(days=20),
+        df.sort_values("feature_date"), r,
+        left_on="feature_date", right_on="rain_available", by="ward_id",
+        direction="backward", tolerance=pd.Timedelta(days=45),
     )
 
     if rain_normal_30d is not None:
@@ -71,12 +116,35 @@ def rvf_risk(
     df["rain_ratio"] = ratio.round(2)
     df["rain_signal"] = (df.rain_ratio >= RVF_RAIN_RATIO).astype(float)
 
-    # Score: both signals needed for a high score; vegetation persistence dominates.
+    # Habitat: how much of this ward can actually hold water and hatch eggs.
+    if static is not None and not static.empty:
+        df = df.merge(habitat_amplifier(static), on="ward_id", how="left")
+    if "habitat" not in df:
+        df["habitat"] = 1.0
+    df["habitat"] = df["habitat"].fillna(df["habitat"].median())
+
+    # Rescale habitat so the best-suited ward is not itself penalised. Without this the
+    # multiplier drags every score down and the thresholds silently mean something else.
+    hab_max = float(df["habitat"].max()) or 1.0
+    df["habitat_scaled"] = (
+        HABITAT_FLOOR + (1 - HABITAT_FLOOR) * (df["habitat"] / hab_max)
+    ).clip(0, 1).round(4)
+
     anom_strength = (df.ndvi_anom / (RVF_NDVI_ANOM * 2)).clip(0, 1).fillna(0)
     rain_strength = ((df.rain_ratio - 1) / (RVF_RAIN_RATIO - 1)).clip(0, 1).fillna(0)
-    df["probability"] = (
-        0.60 * df.veg_signal * anom_strength + 0.40 * df.rain_signal * rain_strength
-    ).round(4)
+
+    # Two stages, as the blueprint specifies: vets see a Watch before herders get an Act,
+    # because missing an outbreak costs far more than a wasted vet visit.
+    #   rain alone          -> enough to reach Watch (weeks of above-normal rain)
+    #   rain + persistent greenness -> Act, "vaccinate now"
+    # Weather opens the window; habitat decides whether this ward can use it. Multiplying
+    # is the point: no low ground, no outbreak, however green it gets.
+    weather = (
+        RVF_W_VEG * df.veg_signal * anom_strength
+        + RVF_W_RAIN * df.rain_signal * rain_strength
+    )
+    df["weather_score"] = weather.round(4)
+    df["probability"] = (weather * df.habitat_scaled).round(4)
 
     df["decision"] = np.where(
         df.probability >= RVF_ACT, "ACT",
@@ -91,8 +159,8 @@ def rvf_risk(
     df["alert_type"] = "B3"
     return df[[
         "ward_id", "feature_date", "available_date", "ndvi", "ndvi_anom", "rain_30d_mm",
-        "rain_ratio", "veg_signal", "rain_signal", "probability", "decision", "reason",
-        "alert_type",
+        "rain_ratio", "veg_signal", "rain_signal", "habitat", "habitat_scaled", "weather_score",
+        "probability", "decision", "reason", "alert_type",
     ]]
 
 

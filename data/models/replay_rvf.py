@@ -87,10 +87,17 @@ def load_rain(county: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     return daily, normal
 
 
+def load_static(county: str) -> pd.DataFrame:
+    path = os.path.join(RAW, county, f"ngao_static_{county}.csv")
+    return pd.read_csv(path) if os.path.exists(path) else pd.DataFrame()
+
+
 def score_county(county: str) -> pd.DataFrame:
     ndvi = load_ndvi(county)
     if ndvi.empty:
         return pd.DataFrame()
+    # Only composites up to the replay window: later years exist for the live service.
+    ndvi = ndvi[ndvi.feature_date < "2008-01-01"]
     ndvi = F.ndvi_anomaly_vci(ndvi, BASELINE_YEARS)
 
     daily, normal = load_rain(county)
@@ -98,7 +105,7 @@ def score_county(county: str) -> pd.DataFrame:
     if not normal.empty:
         ndvi = ndvi.merge(normal, on=["ward_id", "month"], how="left")
 
-    scored = R.rvf_risk(ndvi, daily)
+    scored = R.rvf_risk(ndvi, daily, static=load_static(county))
     scored["county"] = county
     return scored
 

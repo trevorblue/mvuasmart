@@ -1,0 +1,33 @@
+{
+  "name": "rvf_2006_garissa",
+  "frozen_at_utc": "2026-10-14T11:54:03+00:00",
+  "commit": "6407a90",
+  "predictions": {
+    "path": "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\artifacts\\replay_rvf_2006_predictions.csv",
+    "sha256": "42efb645a5863ad60d31f4048f804929be4b727a3a068dfee4edcec201fb4565"
+  },
+  "inputs": {
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20000218_20040218.csv": "751f8ec9e6aad3ff28b9bb86146ea5d846972612e8068b68c934fc4aad5d4b47",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20040218_20080101.csv": "0885106d464ab18e5d7be0e8da47880d2468e9b4a20a4810be3d155d5749fc43",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20080101_20120101.csv": "68863eeed07ca2b542e58116374a14e8be9f19150fd642148fdc710e3cf73a3d",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20120101_20160101.csv": "1e06de3e7634830eed47d8f7597f227ce00129c4683e85a4632ea60ff6a5b226",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20160101_20200101.csv": "d3917a78c63c153b260e48d5c455cf18fc9b1268790588e3a01bca71d6664792",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20200101_20240101.csv": "cf1a08ad3da4be8649bc61bff48a81930a98e668a70ba93ffb18f67763b67313",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20240101_20261014.csv": "2b4b7267c5654ac995b340ddfb7f98840454f6f1412c8f9ada2fe4cb16b621b8",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\kilifi\\ngao_ndviraw_kilifi_20000218_20040218.csv": "5ca55a2a55b4d777a0af843ff403dc7f56e3e634d4a2591d12a611a113ef1391",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\kilifi\\ngao_ndviraw_kilifi_20040218_20080101.csv": "c5ea41e2227fdd4ff6b9da4fc393393e920336aae5aa548f271bc7ed758186bf",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\mandera\\ngao_ndviraw_mandera_20000218_20040218.csv": "942a6097a90cbe731091bd7cacd7250db6b2eacb89f7b6c33ab58400690099d1",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\mandera\\ngao_ndviraw_mandera_20040218_20080101.csv": "97530cc399d0dad99cad2dffec8ae9cc1368ef07ece2a970cef1f49dd58297d6",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\tana_river\\ngao_ndviraw_tana_river_20000218_20040218.csv": "39342a731ea8c91a6a5a3ed09a8ad9782989e9c4319aa1bc8847372733682f62",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\tana_river\\ngao_ndviraw_tana_river_20040218_20080101.csv": "ab5d5a163bf8bb354f997ffd4770a69a78d3ec0f006ebcaa6ffe4a7e1202a5fc",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20010101_20050101.csv": "d9cb23865d47df4c847a0cd707c3ae83ecb433ba834cc417fe1aa5d7df83c63d",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20050101_20090101.csv": "27970503c40c15fc9579e890e3758b4ebc0fc11493fbd4ae6e5f6280ccbe1977",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20090101_20130101.csv": "ee42478a4245c10e3bef50ac3d5e4f893e773fc75d71c70423280ac99a498ec1",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20130101_20170101.csv": "029a3cc0274110984eb0a693168a9358b2a9a27ffb8e6523ec11067ca460b823",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20170101_20210101.csv": "f2a600715bddf2a1e1fdf60be6625516e4ebfcfac6700bb75cf5da8a651d5258",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20210101_20250101.csv": "3942fe3b8ad9e2fdaf284c118bd76bf45aec066133cc396ba5ced8f668220a95",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\uasin_gishu\\ngao_ndviraw_uasin_gishu_20250101_20261014.csv": "9c9c7785c1ea0cd4cad2d788ed5e4c89cd0e3d3e0744f68461528cb1fcb6d6f0",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\wajir\\ngao_ndviraw_wajir_20000218_20040218.csv": "e78a7e53382e18270c373d3286058d7d9d5afbb161e679626a1dee3f2b3dda22",
+    "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\wajir\\ngao_ndviraw_wajir_20040218_20080101.csv": "e8184592a6f2b97d24d2a6fec1a59867263216e49e7c0efc98864ae318b623fb"
+  }
+}
