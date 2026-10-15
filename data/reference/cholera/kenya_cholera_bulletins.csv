@@ -1,0 +1,3 @@
+source_file,bulletin_date,cases_cumulative,cases_confirmed,deaths,case_fatality_rate_pct,counties_reporting,reporting_period_start,grade,county_counts_json,extraction
+2beb926d.pdf,12 March 2025,42,8,1,2.4,Migori,21 Feb 2025,Grade 3,"{""Migori"": 21}",table_row
+d256fdfe.pdf,27 April 2025,171,32,9,5.2,3 counties,21 Feb 2025,Grade 3,"{""Kisumu"": 37, ""Nairobi"": 6}",table_row
