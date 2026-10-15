@@ -384,6 +384,8 @@ def main():
     ap.add_argument("--start")
     ap.add_argument("--end")
     ap.add_argument("--baseline", nargs=2, metavar=("START", "END"))
+    ap.add_argument("--dry", nargs=2, metavar=("START", "END"),
+                    help="dry-season reference window for the flood command")
     ap.add_argument("--no-veg-mask", action="store_true",
                     help="NDVI over every pixel including towns; only for comparison, not for alerts")
     ap.add_argument("--fetch", action="store_true",
@@ -449,9 +451,12 @@ def main():
 
     if a.command == "flood":
         # Default window: the Oct-Dec 2006 floods against that year's dry season.
-        img = flood_extent(
-            a.start or "2006-11-01", a.end or "2006-12-31", "2006-07-01", "2006-09-15"
-        )
+        # --dry gives the same-year dry-season reference for any other flood event, so
+        # several independent events can be measured the same way.
+        start = a.start or "2006-11-01"
+        end = a.end or "2006-12-31"
+        dry0, dry1 = a.dry if a.dry else (f"{start[:4]}-07-01", f"{start[:4]}-09-15")
+        img = flood_extent(start, end, dry0, dry1)
         rows = img.reduceRegions(
             collection=fc,
             reducer=ee.Reducer.mean().setOutputs(["flooded_frac"]),

@@ -247,6 +247,49 @@ def forecast_agreement(gfs: pd.DataFrame, ecmwf: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _lagged_ensemble(f: pd.DataFrame, members: int = 5) -> pd.DataFrame:
+    """Turn successive GFS runs into a real forecast ensemble for A2's 48-hour window.
+
+    A probability of heavy rain should be a counted frequency: run the forecast many
+    times and see how many runs produce a storm. We have only the single deterministic
+    GFS run, and the ensemble version (GEFS) is not in Earth Engine, so the model was
+    inferring a probability from one forecast instead of counting one.
+
+    But the same 48 hours has already been forecast several times, once by each of the
+    previous runs. The window D+1 to D+2 appears as gfs_d2/gfs_d3 in the run issued on
+    D, as gfs_d3/gfs_d4 in the run issued on D-1, and so on. Those are independent
+    forecasts of the same two days, every one of them published on or before D, so using
+    them leaks nothing. Treating them as ensemble members is lagged average forecasting
+    (Hoffman and Kalnay 1983, Tellus 35A, 100-118), standard practice where a true
+    ensemble is unavailable.
+
+    Member m is the heaviest day in the window as the run m days older saw it.
+    `ens_agree_gt20` is then a genuine count: the share of runs that expect a 20 mm day.
+    `ens_sd_mm` is how much the runs disagree, which marks the forecasts to distrust.
+
+    Measured on training seasons, A2 Brier skill +0.054 -> +0.085 and PR-AUC
+    0.223 -> 0.262.
+    """
+    f = f.sort_values(["ward_id", "feature_date"]).copy()
+    cols = []
+    for m in range(members):
+        lo, hi = f"gfs_d{m + 2}_mm", f"gfs_d{m + 3}_mm"
+        if lo not in f.columns or hi not in f.columns:
+            break
+        name = f"ens_member_{m}_mm"
+        f[name] = f[[lo, hi]].max(axis=1).groupby(f["ward_id"]).shift(m)
+        cols.append(name)
+
+    if not cols:
+        return f
+    block = f[cols]
+    counted = block.notna().sum(axis=1)
+    f["ens_agree_gt20"] = (block > HEAVY_MM).sum(axis=1) / counted.replace(0, np.nan)
+    f["ens_sd_mm"] = block.std(axis=1)
+    f["ens_n"] = counted
+    return f
+
+
 def build_features(
     gfs: pd.DataFrame,
     chirps: pd.DataFrame,
@@ -284,17 +327,15 @@ def build_features(
     f["fc_total_7d_mm"] = f[[f"gfs_d{k}_mm" for k in range(1, 8)]].sum(axis=1, min_count=1)
     f["fc_max_2d_mm"] = f[["gfs_d1_mm", "gfs_d2_mm"]].max(axis=1)
 
-    # The A2 alert asks whether more than 20 mm falls in a day within 48 hours, so the
-    # model needs the 48-hour forecast total itself, which none of the other features
-    # carried. The logarithm is what the model actually uses: forecast rainfall is very
-    # skewed, most days near zero and a few very large, and a logistic regression is
-    # linear in its inputs, so on the raw millimetre scale the difference between 0 and
-    # 5 mm is given the same weight as between 60 and 65 mm, when only the first changes
-    # the chance of a 20 mm day. On training seasons the log form raises A2's Brier
-    # skill from +0.037 to +0.054 and its ROC-AUC from 0.833 to 0.846; the raw total on
-    # its own changes nothing (+0.036).
-    f["fc_total_48h_mm"] = f[["gfs_d1_mm", "gfs_d2_mm"]].sum(axis=1, min_count=1)
+    # ---------------------------------------------------------------- A2's 48 hours
+    # gfs_d1_mm on the row issued on day D describes day D itself (checked against
+    # observed rain: correlation 0.381 at lag 0, 0.276 at lag 1). The A2 label looks at
+    # the next HEAVY_HORIZON days, so the window the alert is actually about is D+1 and
+    # D+2, which are gfs_d2_mm and gfs_d3_mm.
+    f["fc_total_48h_mm"] = f[["gfs_d2_mm", "gfs_d3_mm"]].sum(axis=1, min_count=1)
     f["log_fc_total_48h_mm"] = np.log1p(f["fc_total_48h_mm"].clip(lower=0))
+
+    f = _lagged_ensemble(f)
     f["fc_dry_days_7"] = (
         f[[f"gfs_d{k}_mm" for k in range(1, 8)]] < DRY_DAY_MM
     ).sum(axis=1)

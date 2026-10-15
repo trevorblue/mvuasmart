@@ -204,14 +204,48 @@ def aflatoxin_risk(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def flood_susceptibility(static: pd.DataFrame) -> pd.Series:
+    """Which wards flood, from where water has actually stood for the last forty years.
+
+    This replaces height above nearest drainage (MERIT Hydro `frac_hand_lt5m`), which
+    does not work in flat northern Kenya. Checked against the flood extent measured from
+    MODIS for the Oct-Dec 2006 Horn of Africa floods, over 140 wards in Garissa, Wajir,
+    Mandera, Tana River and Kilifi:
+
+        term                           rank corr with 2006 flooded share
+        frac_hand_lt5m  (was used)                 -0.272
+        JRC water occurrence (now used)            +0.328
+
+    The twenty wards `frac_hand_lt5m` called most flood-prone had a mean flooded share
+    of 17.5%, against an all-ward average of 18.5%: the old term ranked wards slightly
+    worse than picking them at random, and with the wrong sign. The reason is that it is
+    saturated. Half of this terrain sits within five metres of a drainage line (median
+    0.72, and 32 of 140 wards above 0.95), so the term says "everywhere is low-lying"
+    and carries almost no information to tell wards apart.
+
+    JRC Global Surface Water records how often each pixel was under water between 1984
+    and 2021, which marks the channels, pans and depressions that actually fill. Its top
+    twenty wards had a mean flooded share of 25.1%.
+
+    Honest limit: these terms were chosen after looking at the 2006 extent, so 2006 is a
+    consistency check and not an independent test of the rule.
+    """
+    s = static.set_index("ward_id") if "ward_id" in static.columns else static
+    occ = s.get("water_occurrence_pct", pd.Series(dtype=float)).clip(0, 20) / 20
+    often = s.get("frac_often_water", pd.Series(dtype=float)).clip(0, 0.2) / 0.2
+    return (0.5 * occ.fillna(0) + 0.5 * often.fillna(0)).clip(0, 1)
+
+
 def flood_risk(df: pd.DataFrame, static: pd.DataFrame, cropland_only: bool) -> pd.DataFrame:
-    """A4 (cropland) and B2 (all land): rain onto saturated, low-lying ground."""
+    """A4 (cropland) and B2 (all land): rain onto saturated, flood-prone ground."""
     out = df[["ward_id", "feature_date"]].copy()
     s = static.set_index("ward_id")
-    low = out.ward_id.map(s.get("frac_hand_lt5m", pd.Series(dtype=float))).fillna(0)
+    low = out.ward_id.map(flood_susceptibility(static)).fillna(0)
     crop = out.ward_id.map(s.get("frac_cropland", pd.Series(dtype=float))).fillna(0)
 
-    fc3 = df[[c for c in ("gfs_d1_mm", "gfs_d2_mm", "gfs_d3_mm") if c in df]].sum(
+    # The window is the next three days. gfs_d1 describes the issue day itself, so the
+    # forecast days are d2, d3 and d4 (see features._lagged_ensemble).
+    fc3 = df[[c for c in ("gfs_d2_mm", "gfs_d3_mm", "gfs_d4_mm") if c in df]].sum(
         axis=1, min_count=1
     ).fillna(0)
     wet = df.get("soil_moist_top", pd.Series(np.nan, index=df.index)).fillna(0.25)
@@ -228,7 +262,7 @@ def flood_risk(df: pd.DataFrame, static: pd.DataFrame, cropland_only: bool) -> p
         out.probability >= 0.60, "ACT", np.where(out.probability >= 0.35, "WATCH", "NONE")
     )
     out["alert_type"] = "A4" if cropland_only else "B2"
-    out["reason"] = "heavy rain forecast onto wet, low-lying ground"
+    out["reason"] = "heavy rain forecast onto wet, flood-prone ground"
     return out
 
 

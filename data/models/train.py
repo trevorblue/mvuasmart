@@ -57,14 +57,23 @@ FEATURES = [
 #                    rh/100, so it adds no information to a model that already has
 #                    humidity. Still used for aflatoxin advice and thresholds.
 #   spi_30d          dropped. Lowered skill for both models.
-#   fc_total_48h_mm      the 48-hour forecast total, and its logarithm. A2's trigger is
-#   log_fc_total_48h_mm  defined over 48 hours but no feature carried that window. The
-#                        log form lifts A2's Brier skill from +0.037 to +0.054 and its
-#                        ROC-AUC from 0.833 to 0.846. The raw total alone does nothing,
-#                        because the relationship is not linear in millimetres.
+#   ens_member_0..4_mm   the same 48 hours as the last five GFS runs each saw it, a
+#   ens_agree_gt20       lagged ensemble (see _lagged_ensemble in features.py).
+#   ens_sd_mm            ens_agree_gt20 is a counted share of runs expecting a 20 mm
+#                        day, which is what a probability should be; ens_sd_mm is how
+#                        far the runs disagree. Together they take A2's Brier skill from
+#                        +0.054 to +0.085 and PR-AUC from 0.223 to 0.262.
+#
+#   fc_total_48h_mm      dropped from A2. Superseded by the ensemble members, which
+#   log_fc_total_48h_mm  contain the latest run's own view of the window as member 0.
 EXTRA_FEATURES = {
     "A1": [],
-    "A2": ["emc_gap_to_safe", "fc_total_48h_mm", "log_fc_total_48h_mm"],
+    "A2": [
+        "emc_gap_to_safe",
+        "ens_member_0_mm", "ens_member_1_mm", "ens_member_2_mm",
+        "ens_member_3_mm", "ens_member_4_mm",
+        "ens_agree_gt20", "ens_sd_mm",
+    ],
 }
 
 
