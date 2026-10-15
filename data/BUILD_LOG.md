@@ -7,6 +7,25 @@ Specs: `NGAO_DATA_PIPELINE.md` (repo root of the brief) and the blueprint PDF.
 
 ---
 
+## 15 Oct 2026 — Global Flood Database event-label acquisition
+
+- Added `pipelines/05_gfd_flood_labels.py` to export the GFD event catalog and
+  250 m ward summaries (mapped flooded share, clear percentage, and clear views)
+  for the project's six target counties.
+- Earth Engine returned 32 mapped event footprints whose catalog country-code list
+  includes Kenya and intersects the selected wards, with event periods from 2002
+  through 2018. Some are attributed to neighboring countries. The ward summary
+  contains 5,472 event/ward combinations; 1,697 have valid mapped values.
+- Thirteen event maps contain at least one ward with mapped flooded share of 1% or
+  more (31 ward-event samples). Positive samples are sparse and uneven: Uasin
+  Gishu 1, Garissa 2, Tana River 9, Kilifi 18, Mandera 1, Wajir 0 at that
+  descriptive cutoff.
+- This does not produce trusted negatives: the GFD is a mapped-event catalog and
+  missing coverage is not evidence of no flood. The set is not enough to train or
+  validate an operational flood-probability model. Pre-event, issue-time rain,
+  soil-moisture, and river predictors still need to be paired against a broader,
+  independently verified set of flood and non-flood periods.
+
 ## 1. What this half of the project is responsible for
 
 Everything that turns satellite data into a number in the database. The APEX pages
@@ -255,3 +274,37 @@ with its misses shown, not as validated forecast skill. A1 and A2 remain clean.
 
 **Still outstanding:** the four database fixes are written but not applied, and the sealed
 2019/2021 test has not been run. Those are the two failing trustworthiness tests.
+
+### Seasonal context and drought-status demo slice — 15 Oct 2026
+
+- Added `reference/climate_outlooks/ond_2026_context.json` with the sourced NOAA
+  ENSO-strength probabilities and ICPAC OND 2026 Kenya rainfall statements. The
+  data structure preserves issue/valid dates and geography; it explicitly does
+  not treat ENSO strength as Kenya impact probability.
+- Added `models/seasonal_context.py` to produce a date-aware structured context
+  payload and identify when the ICPAC outlook is outside its valid season.
+- Added `models/drought_status.py` to produce observed ward-level VCI3M status
+  from the MODIS NDVI exports. It filters by `available_date`, requires six
+  composites, and marks VCI3M below 35 as a drought watch. It is not a forecast.
+- Added focused tests and documented the scope and remaining validation needs.
+- Current-data audit for the 15 Oct demo: Uasin Gishu NDVI is available through
+  feature date 14 Sep 2026 (available 7 Oct 2026). The demo status must display
+  both dates. The locally saved NOAA/ICPAC data and Python outputs are not yet
+  wired into the APEX/API/USSD service.
+- Ran both command-line tools for Uasin Gishu as of 2026-10-15. The drought CSV
+  contains 31 wards: 15 below VCI3M 35 and 16 not; ICPAC status is `in_season`.
+  Generated `models/artifacts/drought_status_uasin_gishu.csv` and
+  `models/artifacts/seasonal_context_asof_20261015.json`.
+- Focused and full model tests passed: 14 focused tests, then all 28 model tests.
+  Pylance reported no diagnostics in the new modules or tests.
+- Clarified the four product capabilities (seasonal outlook, drought, flood, and
+  plot-informed action/delivery) in `SYSTEM_STATUS.md` and `TEAM_BRIEFING.md`.
+  Proposed a future ward-level climate-context read in `docs/API_CONTRACT.md`,
+  explicitly marked not implemented; it will combine the two new outputs with
+  existing A1/A2 results and preserve evidence scale.
+- Scope clarification from the product owner: prioritize drought condition and
+  flood exposure. A1 is the dry-window forecast and A2 is the heavy-rain forecast;
+  neither is a flood alert (A2 rain can only be contextual input to a distinct
+  flood assessment). Updated the farmer-card contract to require area, horizon,
+  status, action, source/data date, and resolution; show `forecast_unavailable`
+  rather than inventing probabilities where evidence is insufficient.

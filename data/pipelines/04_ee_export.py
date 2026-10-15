@@ -180,17 +180,44 @@ def flood_extent(wet_start: str, wet_end: str, dry_start: str, dry_end: str) -> 
     return wet.gt(0).And(dry.lte(0)).rename("flooded_frac").float()
 
 
-def ndvi_raw(start: str, end: str) -> ee.ImageCollection:
-    """Ward-mean NDVI per 16-day composite, nothing else.
+# ESA WorldCover v200 classes that carry the food and grazing signal we monitor:
+# 20 shrubland, 30 grassland, 40 cropland. Everything else is excluded on purpose.
+# Built-up (50), bare (60), water (80) and tree cover (10) are all removed: towns and
+# bare ground have permanently low greenness, so including them makes a ward look
+# droughted every year, and closed forest stays green through a drought, which hides one.
+VEG_MASK_CLASSES = [20, 30, 40]
+
+
+def vegetation_mask() -> ee.Image:
+    """1 over shrubland, grassland and cropland; masked out everywhere else."""
+    lc = ee.Image("ESA/WorldCover/v200/2021").select("Map")
+    keep = lc.eq(VEG_MASK_CLASSES[0])
+    for cls in VEG_MASK_CLASSES[1:]:
+        keep = keep.Or(lc.eq(cls))
+    return keep.selfMask().rename("veg")
+
+
+def ndvi_raw(start: str, end: str, mask_veg: bool = True) -> ee.ImageCollection:
+    """Ward-mean NDVI per 16-day composite over grazing and cropping land only.
 
     The anomaly and VCI baseline is computed later in pandas (features.py). Doing it
     there instead of in Earth Engine keeps the leakage rule — baselines must exclude the
     test years — in testable Python, and keeps each request light enough to download
     directly.
+
+    `mask_veg` restricts the ward average to VEG_MASK_CLASSES. Without it the average
+    includes Eldoret town, and the drought index then tracks how built-up a ward is
+    rather than how dry it is (measured: correlation -0.64 with built-up fraction, which
+    put the two most urban wards in Uasin Gishu in "extreme drought" during the growing
+    season).
     """
+    veg = vegetation_mask()
+
     def clean(img):
         qa = img.select("SummaryQA")
         ndvi = img.select("NDVI").multiply(0.0001).updateMask(qa.lte(1)).rename("ndvi")
+        if mask_veg:
+            ndvi = ndvi.updateMask(veg)
         d = ee.Date(img.get("system:time_start"))
         return (
             ndvi.float()
@@ -204,11 +231,14 @@ def ndvi_raw(start: str, end: str) -> ee.ImageCollection:
 
 def ndvi_composites(start: str, end: str, bl_start: str, bl_end: str) -> ee.ImageCollection:
     """MOD13Q1 NDVI with per-DOY anomaly and Kogan VCI from a leakage-safe baseline."""
+    veg = vegetation_mask()
+
     def clean(img):
         qa = img.select("SummaryQA")
         return (
             img.select("NDVI").multiply(0.0001)
             .updateMask(qa.lte(1))                     # keep good + marginal
+            .updateMask(veg)                           # cropping and grazing land only
             .rename("ndvi")
             .copyProperties(img, ["system:time_start"])
         )
@@ -354,6 +384,8 @@ def main():
     ap.add_argument("--start")
     ap.add_argument("--end")
     ap.add_argument("--baseline", nargs=2, metavar=("START", "END"))
+    ap.add_argument("--no-veg-mask", action="store_true",
+                    help="NDVI over every pixel including towns; only for comparison, not for alerts")
     ap.add_argument("--fetch", action="store_true",
                     help="download straight to data/raw_exports instead of queueing a Drive task")
     a = ap.parse_args()
@@ -399,9 +431,11 @@ def main():
 
     if a.command == "ndvi_raw":
         sel = COMMON + ["ndvi"]
+        masked = not a.no_veg_mask
+        stem = "ndvimasked" if masked else "ndviraw"
         for y0, y1 in year_chunks(a.start, a.end, years=4):
-            rows = to_rows(ndvi_raw(y0, y1), fc, SCALES["ndvi"], band="ndvi")
-            name = f"ngao_ndviraw_{a.county}_{y0}_{y1}".replace("-", "")
+            rows = to_rows(ndvi_raw(y0, y1, mask_veg=masked), fc, SCALES["ndvi"], band="ndvi")
+            name = f"ngao_{stem}_{a.county}_{y0}_{y1}".replace("-", "")
             fetch(rows, name, sel, a.county) if a.fetch else start_task(rows, name, sel)
         return
 

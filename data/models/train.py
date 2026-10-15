@@ -57,9 +57,14 @@ FEATURES = [
 #                    rh/100, so it adds no information to a model that already has
 #                    humidity. Still used for aflatoxin advice and thresholds.
 #   spi_30d          dropped. Lowered skill for both models.
+#   fc_total_48h_mm      the 48-hour forecast total, and its logarithm. A2's trigger is
+#   log_fc_total_48h_mm  defined over 48 hours but no feature carried that window. The
+#                        log form lifts A2's Brier skill from +0.037 to +0.054 and its
+#                        ROC-AUC from 0.833 to 0.846. The raw total alone does nothing,
+#                        because the relationship is not linear in millimetres.
 EXTRA_FEATURES = {
     "A1": [],
-    "A2": ["emc_gap_to_safe"],
+    "A2": ["emc_gap_to_safe", "fc_total_48h_mm", "log_fc_total_48h_mm"],
 }
 
 

@@ -129,6 +129,37 @@ Response `202`:
              {"alert_type": "A2", "probability": 0.41, "confidence_pct": 41, "decision": "WATCH", "abstain_reason": null} ] }
 ```
 
+### Proposed drought/flood and rainfall-card read (not implemented)
+
+The next integration should provide the ward cards for drought condition and flood
+exposure, while keeping A1/A2 as separate near-term rainfall cards and seasonal outlook
+as attributed background context. It should reuse existing A1/A2 scores rather than
+recalculating them. **A1 and A2 are not flood alerts:** A1 predicts a dry window; A2
+predicts heavy rain. Heavy rain may be an input to a distinct flood heuristic but is
+not evidence that flooding will occur. This is a proposal, not a live endpoint or
+current API guarantee.
+
+`GET /wards/{ward_id}/climate-context?as_of=2026-10-15` (proposed) should return:
+
+- `seasonal_outlook`: source, issue date, valid period, forecast zone/area, exact
+  published statement, uncertainty, and unresolved/not-applicable status where the ward
+  cannot be matched to source geography. Never translate NOAA ENSO strength into a
+  Kenya rainfall probability.
+- `observed_drought`: VCI3M class/value plus satellite observation and availability
+  dates; VCI3M below 35 is a watch indicator, not a forecast.
+- `flood_exposure`: the measured terrain/river/historical-flood attributes, each with
+  source date and scale. Do not combine them into a probability without validation.
+- `near_term_rain`: existing A1/A2 records, with A1 dry-window and A2 heavy-rain
+  meanings and actual forecast scale kept explicit.
+- `actions`: only reviewed, conditional actions matched to supported evidence and
+  crop/growth stage. Until reviewed, return no action rather than invent one.
+- `forecast_status`: explicitly state `forecast_unavailable` when evidence supports
+  exposure/monitoring only. A2 heavy rain is never a flood result.
+
+The user-facing summary must preserve ward/grid/forecast-zone resolution even when a
+farmer has selected an individual plot. The seasonal-context and drought-status
+scripts currently write offline files; no endpoint or app screen reads them yet.
+
 `GET /reports?status=NEEDS_REVIEW&since=2026-10-15T00:00:00+03:00` →
 ```json
 { "items": [ {"report_id": 77, "ward_id": 12, "report_type": "wet_bags", "report_count": 20, "ai_confidence": 0.62, "review_status": "NEEDS_REVIEW", "raw_text": "magunia 20 mabichi"} ] }

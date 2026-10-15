@@ -172,8 +172,43 @@ warning, one shared map, honest confidence (in code).
 | 9. Floods | Flash flood rule | River flood not joined to the Tana data | ~1 hour |
 | 15. Human disease risk | Same signal as the animal alert | Routing it to health workers | Script written |
 
-**Not built (9):** tonnes saved (×2), drought, grazing options, sell timing, cholera,
+**Not built (9):** tonnes saved (×2), drought forecast, grazing options, sell timing, cholera,
 market testing, priority lists, and reaching people without smartphones (not mine).
+
+**Drought clarification (15 Oct 2026):** an observed ward-level VCI3M status is now
+computed by `data/models/drought_status.py` from MODIS NDVI that was available by the
+requested date. This is an indicator using the NDMA VCI condition classes, not the
+blueprint's 4–8 week drought forecast, and it is not yet connected to the app or alert
+delivery. The dated seasonal context payload is in
+`data/reference/climate_outlooks/ond_2026_context.json`; it shows the official NOAA and
+ICPAC sources separately and does not produce plot-level advice.
+
+### Drought and flood focus: farmer-facing cards
+
+The current build focus is **drought condition and flood exposure**. A1 and A2 are not
+flood alerts:
+
+- **A1** forecasts a 3+ day dry window starting within five days; its separate action
+  is harvest and dry.
+- **A2** forecasts >20 mm rain in a day within 48 hours; its action is to cover maize
+  already drying. Heavy rain can contribute to flood conditions but does not prove
+  flooding and is not a flood prediction.
+- **Drought condition** shows observed ward VCI3M, observation/availability dates, and
+  a condition class. VCI3M below 35 is a watch indicator, not a drought forecast.
+- **Flood exposure** describes measured terrain, river, and historical flood context.
+  Current rules are not validated probabilities; river, surface/flash flooding, and
+  heavy rain must remain distinct.
+- **Season outlook** is background context with source, issue/valid dates, uncertainty,
+  and geography; it must not be presented as ward-level impact probability unless the
+  published forecast supports that location.
+
+Every card should include area, horizon, status, action, data date/source, and
+resolution. If evidence does not support a forecast, show **forecast unavailable**.
+
+**Next implementation priority:** connect the observed drought indicator and a
+transparent flood-exposure evidence card to the ward view, keeping A1/A2 as separate
+rainfall cards. Use consented plot/crop details only to tailor extension-reviewed
+actions; do not describe ward/grid data as acre-resolution.
 
 Reasons differ:
 - **Blocked by data nobody can get this week (2):** cholera needs Ministry of Health

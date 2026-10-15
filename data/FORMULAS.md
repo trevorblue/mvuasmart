@@ -278,6 +278,34 @@ Measured for 2006: Tana River 22.6% of ward area newly flooded, Garissa 17.1%, W
 **Used in:** `pipelines/04_ee_export.py` → `flood_extent()`; `models/rules.py` →
 `habitat_amplifier()`.
 
+### 4.5 Global Flood Database mapped event labels — **DOWNLOADED FOR REVIEW**
+
+The Earth Engine collection `GLOBAL_FLOOD_DB/MODIS_EVENTS/V1` contains mapped MODIS
+flood events at approximately 250 m resolution. For each Kenya-attributed event whose
+mapped footprint intersects the selected project wards, the export records the event
+catalog metadata and each ward's mean `flooded` share after masking permanent water,
+along with the product's `clear_perc` and `clear_views` quality bands.
+
+The catalog is an inventory of events that were mapped, not a complete record of all
+floods. An event absent from the catalog, an unmapped ward, or a ward with no valid
+pixels is **not** a verified non-flood. The maps also do not supply the pre-event
+rainfall, soil-wetness, river-level, or forecast-issue-time features needed to train a
+forward-looking model. Treat these outputs as historical labels to inspect and align
+with predictors, not as a ready-made supervised training table.
+
+The current six-county extraction found 32 event maps whose catalog country-code list
+includes Kenya and whose mapped footprints intersect the project ward geometries
+(2002–2018). Some mapped positives come from events attributed in the catalog to a
+neighboring country. Thirteen maps had at least one ward with mapped flood share of 1%
+or more (31 ward-event samples at that descriptive cutoff). Positives are sparse and
+geographically uneven: Wajir has no positive sample at this cutoff; a mapped zero is
+not a reliable negative label. This evidence is not sufficient to fit or validate a
+dependable ward-level flood probability model.
+
+**Export:** `pipelines/05_gfd_flood_labels.py` writes
+`raw_exports/flood_labels/gfd_kenya_event_catalog.csv` and
+`raw_exports/flood_labels/gfd_kenya_ward_event_labels.csv`.
+
 ---
 
 ## 5. Rift Valley fever
@@ -336,15 +364,24 @@ under 10 extreme.
 
 **Used in:** `models/features.py` → `ndvi_anomaly_vci()`, columns `vci` and `vci3m`.
 
-### 6.2 Drought trigger — **NOT BUILT**
+### 6.2 Drought status — **OBSERVED INDICATOR BUILT; FORECAST NOT BUILT**
 
 ```
-alert when forecast VCI3M < 35
+observed drought watch when the latest available VCI3M < 35
 ```
 
 Source: NDMA's own threshold for moving to drought alert and releasing contingency funds
 (Barrett et al.). County thresholds differ (Bowell et al. 2021), so it should be tuned
-per county.
+per county. `models/drought_status.py` uses the ward's six most recent *available*
+MODIS NDVI composites and the existing `ndvi_anomaly_vci()` implementation. It applies
+the availability cutoff before calculating status and returns the NDMA condition class.
+This is a current vegetation-condition indicator, not a forecast, probability, or
+plot-level diagnosis. No seasonal rainfall or soil-moisture forecast is inferred.
+
+The dated NOAA/ICPAC source snapshot is `reference/climate_outlooks/ond_2026_context.json`.
+NOAA ENSO-strength probabilities are Pacific index probabilities; ICPAC rainfall
+statements apply to regional forecast zones. The two are not interchangeable and neither
+is translated into an automatic farm recommendation.
 
 ### 6.3 Tropical Livestock Unit — **NOT BUILT**
 

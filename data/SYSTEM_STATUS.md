@@ -1,7 +1,7 @@
 # Ngao — system status: what works, how well, and how we know
 
 Technical companion to `TEAM_BRIEFING.md` (for the team) and `FORMULAS.md` (every
-formula and where it is used). Updated 14 Oct 2026.
+formula and where it is used). Updated 15 Oct 2026.
 
 ---
 
@@ -17,9 +17,9 @@ published formula or rule. This is deliberate, not a shortcut.
 | Calibration and abstention | Fitted | Isotonic regression on held-aside seasons |
 | B3 Rift Valley fever | No, rule | **One outbreak in the record.** A model trained on one event would be meaningless |
 | A3 aflatoxin | No, rule | No Kenyan laboratory samples. Risk class only, never a predicted level |
-| A4, B2 floods | No, rule | No radar flood labels yet; trainable later |
+| A4, B2 floods | No, rule | Limited mapped MODIS events now downloaded for review; not enough complete labels for training or validation |
 | B1 river flood | No, rule | GloFAS publishes its own threshold |
-| B4 drought | Not built | NDMA publishes its own indicator |
+| B4 drought | Observed ward-level VCI3M indicator built; forecast not built | Uses available MODIS NDVI and NDMA class threshold; not a 4–8 week forecast |
 | C1 cholera | Not built | Needs Ministry of Health case records |
 | A5 dryer routing | Optimiser | Not machine learning at all |
 
@@ -136,12 +136,64 @@ reached.
 | MODIS vegetation | 6 counties | 43,692 |
 | Static layers (terrain, land cover, population) | 6 counties | 61 + |
 | MODIS flood extent, Nov–Dec 2006 | 5 counties | 140 |
+| Global Flood Database MODIS event catalog and ward summaries | 6 counties; events listing Kenya in country codes and intersecting project wards, 2002–2018 | 32 events; 5,472 ward-event rows, 1,697 with mapped data |
 | CHIRPS rainfall | Garissa 2006–07; 4 replay counties 2006–07; monthly normals 1981–2007 | ~40,000 |
 | GloFAS river flow | Uasin Gishu, Garissa, Tana reanalysis 1984–2007 | 59,000 |
+| ENSO and seasonal outlook references | NOAA historical ONI + October 2026 outlooks; ICPAC OND 2026 outlook; FSNWG August 2026 report | Source snapshots; not wired into models |
 | Ward boundaries | 7 counties | 61 wards, IDs match NgaoDB exactly |
 | 2006 outbreak timeline | CDC MMWR 2007;56(4):73–76 | 10 events |
 
 All public, free and Kenyan.
+
+### Demo additions (15 Oct 2026)
+
+- `models/seasonal_context.py` produces a structured, dated source context from
+  `reference/climate_outlooks/ond_2026_context.json`. It does not downscale or
+  infer a ward/plot rainfall probability.
+- `models/drought_status.py` computes an observed ward VCI3M status only from
+  NDVI composites available by the requested as-of date. Six composites are
+  required. VCI3M below 35 is labelled `drought_watch`; the output carries no
+  forecast probability and does not generate agronomic advice.
+- The 15 Oct 2026 Uasin Gishu run produced 31 ward rows from a latest composite
+  dated 14 Sep and available 7 Oct: 15 wards were below the VCI3M 35 threshold
+  and 16 were not. This is an unvalidated monitoring indicator, not predicted
+  drought occurrence. Outputs are in `models/artifacts/`.
+- These Python outputs are not yet connected to APEX/API/USSD alert delivery.
+- Global Flood Database (GFD) review export: 32 mapped event images whose catalog
+  country-code list includes Kenya intersect the six selected county ward geometries
+  (2002–2018); some are attributed to neighboring countries. There are 5,472
+  ward-event rows, 1,697 with mapped data, and 31 ward-event samples with mapped
+  flooded share >=1% across 13 events. Mapped positives are uneven (Uasin Gishu 1,
+  Garissa 2, Tana River 9, Kilifi 18, Mandera 1, Wajir 0). These are event-map
+  observations, not verified non-event labels; no trained or validated flood
+  probability model follows from this data alone. CSVs are under
+  `raw_exports/flood_labels/`.
+
+### What the climate-risk demo is meant to provide
+
+The immediate work focus is **drought condition and flood exposure**. A1/A2 remain
+separate, near-term rainfall alerts in the farmer panel; neither is a flood model.
+A2 heavy-rain information may be one input to a separately labelled flood-risk
+heuristic, but rain over 20 mm is not itself flooding.
+
+| Card | What a connected product should tell the user | Current state | Next required build |
+|---|---|---|---|
+| **Season outlook (context)** | What an attributed official source says about ENSO strength and seasonal rainfall, with issue/valid dates, uncertainty, and geography. | NOAA/ICPAC statements are saved. The ICPAC map is regional; no ward lookup or app display exists. NOAA ENSO strength is not a Kenya impact probability. | Keep as dated context, match a ward only if forecast-zone geometry supports it, and show seasonal preparation guidance only after review. |
+| **A1 — dry window** | Chance of 3+ dry days starting within five days. | Existing near-term dry-window model; not a flood alert. | Keep its action ("harvest and dry") separate, with forecast scale, dates/source, and uncertainty. |
+| **A2 — heavy rain** | Chance of >20 mm in a day within 48 hours. | Existing near-term heavy-rain model; not a flood forecast. It may contribute rainfall context to a distinct flood heuristic. | Keep its action ("cover maize already drying") separate and conditional on maize being in the drying process. |
+| **Drought condition** | Observed vegetation condition such as VCI3M, with observation and availability dates. | Observed ward VCI3M is computed from MODIS. VCI3M <35 is a watch indicator, not proof or a future drought prediction. | Put the dated condition in the ward view and add an extension-reviewed response. Build the 4–8 week forecast only with suitable archived inputs and independent outcomes. |
+| **Flood exposure** | Terrain, river, and observed-flood context associated with exposure; explain the measured factors without claiming a flood forecast. | Static HAND/low-ground/cropland layers, 2006 extent estimates, GloFAS data at selected river locations, and sparse GFD event maps exist. The A4/B2 score is heuristic, not validated probability. | Produce an evidence card with measured exposure factors and dates. Keep river overflow, surface/flash flood, historical extent, and heavy rain distinct. Label a forecast unavailable unless a validated forecast supports it. |
+| **Plot-informed action and delivery** | Given consented location, crop, and growth stage, select a safe, reviewed action and deliver it. | Ward/grid-level forecasts and some rules exist. Plot profile and new climate outputs are not wired into delivery end-to-end. | Resolve the selected farm to supported area data, collect crop/stage with consent, use reviewed conditional actions, and connect to APEX/API/SMS/USSD without implying acre-resolution forecasts. |
+
+Every card should show area, time horizon, status, action, data date/source, and
+resolution. If inputs cannot support a forecast, say **forecast unavailable**; do not
+replace the missing forecast with a risk score that looks probabilistic.
+
+**Next build priority:** a ward-level drought-condition and flood-exposure evidence
+panel, alongside distinct A1/A2 rainfall cards. Include seasonal context as attributed
+background, not a ward prediction. Show dates, source resolution, and uncertainty;
+only show approved actions matching the risk and crop-stage inputs. This is integration
+and transparent decision support, not a new seasonal or flood ML model.
 
 ---
 

@@ -283,6 +283,18 @@ def build_features(
 
     f["fc_total_7d_mm"] = f[[f"gfs_d{k}_mm" for k in range(1, 8)]].sum(axis=1, min_count=1)
     f["fc_max_2d_mm"] = f[["gfs_d1_mm", "gfs_d2_mm"]].max(axis=1)
+
+    # The A2 alert asks whether more than 20 mm falls in a day within 48 hours, so the
+    # model needs the 48-hour forecast total itself, which none of the other features
+    # carried. The logarithm is what the model actually uses: forecast rainfall is very
+    # skewed, most days near zero and a few very large, and a logistic regression is
+    # linear in its inputs, so on the raw millimetre scale the difference between 0 and
+    # 5 mm is given the same weight as between 60 and 65 mm, when only the first changes
+    # the chance of a 20 mm day. On training seasons the log form raises A2's Brier
+    # skill from +0.037 to +0.054 and its ROC-AUC from 0.833 to 0.846; the raw total on
+    # its own changes nothing (+0.036).
+    f["fc_total_48h_mm"] = f[["gfs_d1_mm", "gfs_d2_mm"]].sum(axis=1, min_count=1)
+    f["log_fc_total_48h_mm"] = np.log1p(f["fc_total_48h_mm"].clip(lower=0))
     f["fc_dry_days_7"] = (
         f[[f"gfs_d{k}_mm" for k in range(1, 8)]] < DRY_DAY_MM
     ).sum(axis=1)

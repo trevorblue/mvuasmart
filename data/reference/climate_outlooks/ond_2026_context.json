@@ -1,0 +1,81 @@
+{
+  "snapshot_name": "Kenya and East Africa seasonal climate context",
+  "published_at": {
+    "icpac": "2026-08-18",
+    "noaa": "2026-10"
+  },
+  "sources": [
+    {
+      "organization": "ICPAC",
+      "title": "Greater Horn of Africa OND 2026 seasonal outlook",
+      "url": "https://www.icpac.net/news/the-greater-horn-of-africa-is-expected-to-experience-a-wetter-than-normal-october-december-ond-2026-season-as-el-ni%C3%B1o-strengthens/",
+      "valid_from": "2026-10-01",
+      "valid_to": "2026-12-31",
+      "geographic_scale": "Greater Horn of Africa forecast zones; regional, not ward or plot",
+      "rainfall_statements": [
+        {
+          "area": "North-eastern Kenya",
+          "event": "Enhanced seasonal rainfall",
+          "probability_percent": 90,
+          "qualifier": "chance"
+        },
+        {
+          "area": "Parts of central Kenya",
+          "event": "Seasonal rainfall exceeding 400 mm",
+          "probability_percent": 90,
+          "qualifier": "greater_than"
+        }
+      ],
+      "notes": [
+        "These statements describe different areas and rainfall events; do not combine them into one Kenya-wide probability.",
+        "This is seasonal rainfall context, not a flood or drought probability."
+      ]
+    },
+    {
+      "organization": "NOAA CPC",
+      "title": "ENSO strength probabilities",
+      "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/",
+      "issued_month": "2026-10",
+      "geographic_scale": "Pacific ENSO index, not Kenya",
+      "index_category": "Relative Oceanic Niño Index >= 2.0 degrees C",
+      "probabilities": [
+        {
+          "season": "OND 2026",
+          "valid_from": "2026-10-01",
+          "valid_to": "2026-12-31",
+          "probability_percent": 100
+        },
+        {
+          "season": "DJF 2026-27",
+          "valid_from": "2026-12-01",
+          "valid_to": "2027-02-28",
+          "probability_percent": 81
+        }
+      ],
+      "caution": "ENSO strength does not guarantee the strength or occurrence of regional impacts."
+    },
+    {
+      "organization": "NOAA CPC",
+      "title": "Relative Oceanic Niño Index outlook",
+      "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/outlook/",
+      "issued_month": "2026-10",
+      "geographic_scale": "Pacific ENSO index, not Kenya",
+      "season": "OND 2026",
+      "percentiles_degrees_c": {
+        "5": 2.25,
+        "15": 2.43,
+        "25": 2.54,
+        "50": 2.74,
+        "75": 2.94,
+        "85": 3.05,
+        "95": 3.23
+      }
+    }
+  ],
+  "display_guardrails": [
+    "Show issue month, valid period, organization, and geographic scale.",
+    "Do not label NOAA ENSO-strength probabilities as Kenyan rainfall, drought, or flood probabilities.",
+    "Do not downscale these regional outlook statements to a ward or farm.",
+    "This source snapshot does not generate agronomic advice."
+  ]
+}
