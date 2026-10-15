@@ -87,18 +87,111 @@ def recent_rain_proxy(gfs: pd.DataFrame, windows=(3, 7, 14, 30)) -> pd.DataFrame
     return out.drop(columns="gfs_d1_mm")
 
 
-def dry_window_climatology(chirps: pd.DataFrame, train_years: list[int]) -> pd.DataFrame:
-    """How often a dry window occurs in this ward in this week of year.
+# --------------------------------------------------- published agronomic formulas
+# Modified Henderson equation, ASABE Standard D245.6, coefficients for yellow dent maize.
+# Grain left in open air gains or loses moisture until it settles at a level set by the
+# air's temperature and humidity. That settling point is the equilibrium moisture
+# content (EMC).
+#
+#     EMC_dry_basis = [ ln(1 - rh) / ( -K * (T + C) ) ] ^ (1 / N)
+#
+# with rh as a fraction, T in degrees C. Converted to the wet basis percentage that
+# Kenyan grain standards and NCPB dryers actually quote.
+HENDERSON_K = 8.6541e-5
+HENDERSON_N = 1.8634
+HENDERSON_C = 49.810
+
+SAFE_STORAGE_PCT = 13.0        # KALRO advice; East African Standard limit is 13.5%
+AW_MOULD_GROWTH = 0.80         # Aspergillus flavus starts growing (Toxins 2020)
+AW_TOXIN = 0.85                # ...and starts producing aflatoxin
+
+
+def equilibrium_moisture_pct(rh_pct, t_c):
+    """Moisture maize settles at in given air, as a wet-basis percentage.
+
+    This is what turns a weather forecast into a drying forecast. Three dry days in cool
+    humid air may not dry maize at all; two warm dry days might. The farmer's decision
+    depends on the moisture the grain can actually reach, not on the number of dry days.
+    """
+    rh = np.clip(pd.to_numeric(rh_pct, errors="coerce") / 100.0, 0.01, 0.99)
+    t = pd.to_numeric(t_c, errors="coerce")
+    inner = np.log(1 - rh) / (-HENDERSON_K * (t + HENDERSON_C))
+    db = np.power(np.clip(inner, 1e-9, None), 1.0 / HENDERSON_N)   # PERCENT, dry basis
+    # Dry basis is water as a share of dry matter; wet basis is water as a share of total
+    # weight, which is what grain standards and dryers quote. db=14.3 -> wb=12.5.
+    return (db / (100 + db) * 100).round(2)
+
+
+def water_activity(rh_pct):
+    """Moisture in the grain available to mould, 0 to 1.
+
+    Grain in equilibrium with the surrounding air has a water activity equal to that
+    air's relative humidity. Below 0.80 the mould cannot grow; above 0.85 it makes
+    aflatoxin. These are the published thresholds, replacing a guessed humidity cut-off.
+    """
+    return (pd.to_numeric(rh_pct, errors="coerce") / 100.0).clip(0, 1).round(3)
+
+
+def spi(rain: pd.Series, scale_days: int = 30) -> pd.Series:
+    """Standardized Precipitation Index: how unusual this period's rain is.
+
+    A gamma distribution is fitted to the ward's history of rainfall totals over the same
+    window length, then this period's total is expressed as a standard normal score.
+    Zero is normal, -1.5 is a dry year, +1.5 a wet one.
+
+    Why the model needs it: a dry week in a drought year and a dry week in a flood year
+    mean different things for harvest and for mould. Rolling rainfall alone cannot say
+    which year it is in. Source: McKee, Doesken and Kleist 1993; WMO-No. 1090.
+    """
+    from scipy.stats import gamma, norm
+
+    # scale_days = 1 means the series is already a rolling total (e.g. 30-day rainfall),
+    # so it must not be summed again.
+    totals = (
+        rain if scale_days <= 1
+        else rain.rolling(scale_days, min_periods=max(10, scale_days // 3)).sum()
+    )
+    vals = totals.dropna()
+    if len(vals) < 50:
+        return pd.Series(np.nan, index=rain.index)
+
+    positive = vals[vals > 0]
+    zero_fraction = 1 - len(positive) / len(vals)
+    if len(positive) < 30:
+        return pd.Series(np.nan, index=rain.index)
+
+    shape, loc, scale = gamma.fit(positive, floc=0)
+    cdf = zero_fraction + (1 - zero_fraction) * gamma.cdf(
+        totals.clip(lower=0), shape, loc=loc, scale=scale
+    )
+    cdf = np.where(totals.isna(), np.nan, np.clip(cdf, 1e-6, 1 - 1e-6))
+    return pd.Series(norm.ppf(cdf), index=rain.index).round(3)
+
+
+def climatology(chirps: pd.DataFrame, train_years: list[int]) -> pd.DataFrame:
+    """How often each event occurs in this ward in this week of year.
+
+    This is the baseline every forecast must beat: "normal for this time of year". A
+    model that cannot beat the calendar is not worth sending, so both labels get one.
 
     Built from training years only, so it carries no information about a test season.
     """
     df = chirps[chirps.feature_date.dt.year.isin(train_years)].copy()
     lab = build_labels(df)
     lab["week"] = lab.feature_date.dt.isocalendar().week.astype(int)
+    g = lab.groupby(["ward_id", "week"])
     return (
-        lab.groupby(["ward_id", "week"]).y_dry_window.mean()
-        .rename("clim_dry_window").reset_index()
+        pd.concat([
+            g.y_dry_window.mean().rename("clim_dry_window"),
+            g.y_heavy_rain.mean().rename("clim_heavy_rain"),
+        ], axis=1)
+        .reset_index()
     )
+
+
+# Kept for callers that only need the dry-window column.
+def dry_window_climatology(chirps: pd.DataFrame, train_years: list[int]) -> pd.DataFrame:
+    return climatology(chirps, train_years)[["ward_id", "week", "clim_dry_window"]]
 
 
 def ndvi_anomaly_vci(ndvi: pd.DataFrame, baseline_years: range | list[int]) -> pd.DataFrame:
@@ -168,7 +261,7 @@ def build_features(
     f["doy"] = f.feature_date.dt.dayofyear
 
     f = f.merge(recent_rain_proxy(gfs), on=["ward_id", "feature_date"], how="left")
-    f = f.merge(dry_window_climatology(chirps, train_years), on=["ward_id", "week"], how="left")
+    f = f.merge(climatology(chirps, train_years), on=["ward_id", "week"], how="left")
 
     agree = forecast_agreement(gfs, ecmwf)
     if not agree.empty:
@@ -193,6 +286,25 @@ def build_features(
     f["fc_dry_days_7"] = (
         f[[f"gfs_d{k}_mm" for k in range(1, 8)]] < DRY_DAY_MM
     ).sum(axis=1)
+
+    # --- published agronomic formulas, turned into model inputs ---------------
+    if "rh_mean_pct" in f and "t2m_mean_c" in f:
+        # What moisture the maize can actually reach in today's air (ASABE D245.6).
+        f["emc_pct"] = equilibrium_moisture_pct(f.rh_mean_pct, f.t2m_mean_c)
+        # Headroom to safe storage: positive means the air can dry grain to 13%.
+        f["emc_gap_to_safe"] = (SAFE_STORAGE_PCT - f.emc_pct).round(2)
+        # Mould physics (Toxins 2020), replacing a guessed humidity cut-off.
+        f["water_activity"] = water_activity(f.rh_mean_pct)
+        f["aw_above_toxin"] = (f.water_activity >= AW_TOXIN).astype(float)
+
+    # Is this a wet year or a dry year? (McKee et al.; WMO-No. 1090)
+    if "recent_rain_30d_mm" in f:
+        f = f.sort_values(["ward_id", "feature_date"]).reset_index(drop=True)
+        parts = []
+        for _, g in f.groupby("ward_id", sort=False):
+            parts.append(spi(g.recent_rain_30d_mm.fillna(0), scale_days=1))
+        f["spi_30d"] = pd.concat(parts).reindex(f.index)
+
     return f
 
 

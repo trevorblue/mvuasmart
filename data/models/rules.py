@@ -38,7 +38,7 @@ FLOOD_HAND_M = 5.0
 GLOFAS_MEMBER_SHARE = 0.30
 
 
-def habitat_amplifier(static: pd.DataFrame) -> pd.DataFrame:
+def habitat_amplifier(static: pd.DataFrame, flooded: pd.DataFrame | None = None) -> pd.DataFrame:
     """How much a ward can breed Rift Valley fever mosquitoes, from terrain alone.
 
     Rain and greenness say conditions are right *somewhere in the region*; they cannot
@@ -46,11 +46,18 @@ def habitat_amplifier(static: pd.DataFrame) -> pd.DataFrame:
     (dambos) that hatch when those depressions flood. So risk concentrates where water
     collects and stands.
 
-    Built only from terrain and water history, never from where cases occurred: using
-    the 2006 case map to predict 2006 would be circular.
+    Built only from terrain, water history and observed flooding, never from where cases
+    occurred: using the 2006 case map to predict 2006 would be circular.
 
       frac_hand_lt5m        share of the ward within 5 m of the nearest drainage
       water_occurrence_pct  how often satellites see standing water there
+      flooded_frac          share of the ward that actually went under water this season,
+                            from MODIS reflectance (see pipelines/04_ee_export.py).
+                            Radar only starts in 2014 and no prepared product covers the
+                            2006 Horn of Africa floods, so this is computed directly.
+
+    Observed flooding is weighted highest when present: eggs hatch when depressions
+    actually flood, so where the water went beats where it could have gone.
 
     Returns a 0-1 multiplier per ward. A ward with no low ground cannot be a breeding
     site however green it turns.
@@ -60,7 +67,14 @@ def habitat_amplifier(static: pd.DataFrame) -> pd.DataFrame:
     water = s.get("water_occurrence_pct", pd.Series(0.0, index=s.index)).fillna(0)
     # Standing water saturates fast: a few percent of a ward is already plenty of habitat.
     water_term = (water / 2.0).clip(0, 1)
-    s["habitat"] = (0.75 * low + 0.25 * water_term).round(4)
+
+    if flooded is not None and not flooded.empty:
+        s = s.merge(flooded[["ward_id", "flooded_frac"]], on="ward_id", how="left")
+        # A fifth of a ward under water is already saturating for breeding habitat.
+        flood_term = (s.flooded_frac.fillna(0) / 0.20).clip(0, 1)
+        s["habitat"] = (0.50 * flood_term + 0.35 * low + 0.15 * water_term).round(4)
+    else:
+        s["habitat"] = (0.75 * low + 0.25 * water_term).round(4)
     return s[["ward_id", "habitat"]]
 
 
@@ -69,6 +83,7 @@ def rvf_risk(
     rain_30d: pd.DataFrame,
     rain_normal_30d: pd.DataFrame | None = None,
     static: pd.DataFrame | None = None,
+    flooded: pd.DataFrame | None = None,
     rain_lag_days: int = RAIN_LAG_DAYS,
 ) -> pd.DataFrame:
     """B3: Rift Valley fever risk per ward per composite date.
@@ -118,7 +133,7 @@ def rvf_risk(
 
     # Habitat: how much of this ward can actually hold water and hatch eggs.
     if static is not None and not static.empty:
-        df = df.merge(habitat_amplifier(static), on="ward_id", how="left")
+        df = df.merge(habitat_amplifier(static, flooded), on="ward_id", how="left")
     if "habitat" not in df:
         df["habitat"] = 1.0
     df["habitat"] = df["habitat"].fillna(df["habitat"].median())

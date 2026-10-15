@@ -1,10 +1,10 @@
 {
   "name": "rvf_2006_garissa",
-  "frozen_at_utc": "2026-10-14T11:54:03+00:00",
-  "commit": "6407a90",
+  "frozen_at_utc": "2026-10-14T12:02:45+00:00",
+  "commit": "045f15c",
   "predictions": {
     "path": "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\artifacts\\replay_rvf_2006_predictions.csv",
-    "sha256": "42efb645a5863ad60d31f4048f804929be4b727a3a068dfee4edcec201fb4565"
+    "sha256": "75f49131455a3bea4ac9fb844543fb2954cb49601a93872098116c15585db56b"
   },
   "inputs": {
     "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\..\\raw_exports\\garissa\\ngao_ndviraw_garissa_20000218_20040218.csv": "751f8ec9e6aad3ff28b9bb86146ea5d846972612e8068b68c934fc4aad5d4b47",

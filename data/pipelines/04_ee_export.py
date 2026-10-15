@@ -156,6 +156,30 @@ def ecmwf_daily(start: str, end: str) -> ee.ImageCollection:
 
 
 # -------------------------------------------------------------------------- NDVI
+def flood_extent(wet_start: str, wet_end: str, dry_start: str, dry_end: str) -> ee.Image:
+    """Share of each ward newly under water, from MODIS surface reflectance.
+
+    Radar flood maps only begin in 2014 and no prepared product covers the Oct-Dec 2006
+    Horn of Africa floods, so this computes the flooding directly: MODIS reflectance runs
+    from 2000, and water is dark in shortwave infrared and bright in green. Taking the
+    water index at its dry-season peak and at its flood-season peak, anything wet in the
+    second but not the first is new standing water.
+
+    This is the "flooded area" amplifier the blueprint asks for, and it matters because
+    Rift Valley fever comes from mosquito eggs that hatch when depressions actually
+    flood, not merely when it rains.
+    """
+    col = "MODIS/061/MOD09A1"           # 8-day, 500 m, from 2000
+
+    def mndwi(img):
+        # Modified Normalised Difference Water Index: green (b04) vs shortwave (b06)
+        return img.normalizedDifference(["sur_refl_b04", "sur_refl_b06"]).rename("mndwi")
+
+    wet = ee.ImageCollection(col).filterDate(wet_start, wet_end).map(mndwi).max()
+    dry = ee.ImageCollection(col).filterDate(dry_start, dry_end).map(mndwi).max()
+    return wet.gt(0).And(dry.lte(0)).rename("flooded_frac").float()
+
+
 def ndvi_raw(start: str, end: str) -> ee.ImageCollection:
     """Ward-mean NDVI per 16-day composite, nothing else.
 
@@ -323,7 +347,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "command",
-        choices=["smoke", "gfs", "ecmwf", "ndvi", "ndvi_raw", "static", "status"],
+        choices=["smoke", "gfs", "ecmwf", "ndvi", "ndvi_raw", "static", "flood", "status"],
     )
     ap.add_argument("--county", default="uasin_gishu")
     ap.add_argument("--seasons", help="e.g. 2017-2025: exports Sep 1 -> Feb 1 per season")
@@ -386,6 +410,21 @@ def main():
         sel = COMMON + ["ndvi", "ndvi_anom", "vci"]
         rows = to_rows(ndvi_composites(a.start, a.end, bl0, bl1), fc, SCALES["ndvi"])
         name = f"ngao_ndvi_{a.county}_{a.start}_{a.end}_bl{bl0[:4]}-{bl1[:4]}".replace("-", "")
+        fetch(rows, name, sel, a.county) if a.fetch else start_task(rows, name, sel)
+        return
+
+    if a.command == "flood":
+        # Default window: the Oct-Dec 2006 floods against that year's dry season.
+        img = flood_extent(
+            a.start or "2006-11-01", a.end or "2006-12-31", "2006-07-01", "2006-09-15"
+        )
+        rows = img.reduceRegions(
+            collection=fc,
+            reducer=ee.Reducer.mean().setOutputs(["flooded_frac"]),
+            scale=500, tileScale=4,
+        )
+        sel = ["ward_id", "ward_name", "county", "flooded_frac"]
+        name = f"ngao_flood_{a.county}_{(a.start or '20061101')}".replace("-", "")
         fetch(rows, name, sel, a.county) if a.fetch else start_task(rows, name, sel)
         return
 

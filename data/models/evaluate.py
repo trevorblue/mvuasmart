@@ -169,33 +169,24 @@ def abstention_report(oos: pd.DataFrame, target: str, agree_col: str = "ecmwf_ag
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--county", default="uasin_gishu")
+    ap.add_argument("--rain", default="chirps", choices=["chirps", "era5"])
     a = ap.parse_args()
 
     import train as T  # noqa: E402  (imported here so --help needs no data)
 
-    df = T.build_table(a.county)
+    df = T.build_table(a.county, a.rain)
     report = {"county": a.county, "ward_days": int(len(df)),
               "period": [str(df.feature_date.min().date()), str(df.feature_date.max().date())]}
 
     thresholds = {"A1": 0.70, "A2": 0.60}      # blueprint: harvest-now 70%, cover-maize 60%
-    baselines = {"A1": "clim_dry_window", "A2": None}
+    baselines = {"A1": "clim_dry_window", "A2": "clim_heavy_rain"}
 
     for code, target in T.TARGETS.items():
         oos = T.leave_one_season_out(df, target)
         if oos.empty:
             report[code] = {"error": "not enough data"}
             continue
-        cal = T.S.open_split(df, "calibration", "calibrate").dropna(subset=[target])
-        full = T.fit_one(T.S.open_split(df, "train", "train").dropna(subset=[target]), target)
-        from sklearn.isotonic import IsotonicRegression
-        if len(cal) > 200:
-            cal = cal.copy()
-            cal["p_raw"] = T.predict(full, cal)
-            iso = IsotonicRegression(out_of_bounds="clip").fit(cal.p_raw, cal[target])
-        else:
-            iso = IsotonicRegression(out_of_bounds="clip").fit(oos.p_raw, oos[target])
-        oos = oos.copy()
-        oos["p_cal"] = iso.predict(oos.p_raw)
+        oos = oos.copy()   # p_cal was calibrated inside each fold by train.py
 
         report[code] = evaluate(oos, target, thresholds[code], baselines[code])
         ab = abstention_report(oos, target)

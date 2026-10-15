@@ -92,6 +92,12 @@ def load_static(county: str) -> pd.DataFrame:
     return pd.read_csv(path) if os.path.exists(path) else pd.DataFrame()
 
 
+def load_flood(county: str) -> pd.DataFrame:
+    """Observed 2006 flooding per ward, computed from MODIS (see 04_ee_export.py)."""
+    files = sorted(glob.glob(os.path.join(RAW, county, "ngao_flood_*.csv")))
+    return pd.read_csv(files[0]) if files else pd.DataFrame()
+
+
 def score_county(county: str) -> pd.DataFrame:
     ndvi = load_ndvi(county)
     if ndvi.empty:
@@ -105,7 +111,9 @@ def score_county(county: str) -> pd.DataFrame:
     if not normal.empty:
         ndvi = ndvi.merge(normal, on=["ward_id", "month"], how="left")
 
-    scored = R.rvf_risk(ndvi, daily, static=load_static(county))
+    scored = R.rvf_risk(
+        ndvi, daily, static=load_static(county), flooded=load_flood(county)
+    )
     scored["county"] = county
     return scored
 
