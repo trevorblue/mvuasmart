@@ -197,3 +197,61 @@ vegetation fetches. Exact commands are in `RESUME.md` section 3.
 
 **Still blocked:** database access. The password supplied returns 401. See `RESUME.md`
 section 5.
+
+---
+
+## 8. Documents in this folder
+
+| File | What it is for |
+|---|---|
+| `TEAM_BRIEFING.md` | **For the group meeting.** The dummy-data position, progress, what remains, what I need from each person |
+| `SYSTEM_STATUS.md` | What works, how well it is measured, the trustworthiness tests, known limitations |
+| `FORMULAS.md` | All 20+ blueprint formulas: expression, source, plain explanation, status, and the exact function that uses each |
+| `RESUME.md` | **Read first after a crash or on a new machine.** Exact state and the commands to continue |
+| `BUILD_LOG.md` | This file: what each piece of code does and why, plus the session history |
+
+## 9. Session log, continued
+
+### 14 Oct 2026 — session 2
+
+**Formulas added and measured.** Each candidate was tested as a model input on training
+seasons only; 2019 and 2021 were never opened.
+
+- Grain moisture (ASABE D245.6) **kept for A2**: skill +0.0087 to +0.0203, more than
+  doubled. It combines humidity and temperature into a curve a straight-line model could
+  not have found by itself.
+- Water activity **dropped as an input**: correlates 1.000 with humidity because it *is*
+  humidity / 100. Kept for aflatoxin advice, where the thresholds mean something to a
+  person.
+- SPI **dropped**: lowered both scores. It is nearly flat within a single season, so it
+  cannot distinguish one day from another.
+
+**The general rule learned:** a formula helps a model only if it combines existing columns
+in a way the model cannot work out on its own. Being published and correct is not enough.
+
+**Rift Valley fever amplifiers.** The first replay failed its own test: it flagged Garissa
+26 days *after* the index case and fired in 28 of 30 Mandera wards. Diagnosis was not
+"thresholds too high" — the 2006 rains greened the whole region, so rain plus greenness
+cannot say *where*.
+
+- Added the habitat amplifier from terrain and water history.
+- **Computed 2006 flood extent from MODIS reflectance**, after confirming no prepared
+  product covers those floods (radar starts 2014; the Global Flood Database jumps from
+  2002 to May 2007 over Garissa). Mandera false alarms fell from 28/30 to 16/30 wards.
+- Applied the real three-week rainfall publication lag, which makes warnings look *later*,
+  the honest direction.
+
+**Disclosure recorded:** the B3 rule was changed four times after seeing the 2006 result.
+Each change fixed a genuine implementation gap, but 2006 is therefore no longer a clean
+test of that rule. It is presented as a published method demonstrated on a real outbreak
+with its misses shown, not as validated forecast skill. A1 and A2 remain clean.
+
+**Research findings on the data gaps** (sources in TEAM_BRIEFING and FORMULAS):
+- Mandera is **not** a clean false alarm: the outbreak extended into southern Somalia,
+  which recorded 114 cases with no health teams present, and livestock surveillance in all
+  three countries was passive. Reported as unverified.
+- Livestock density: GLW4 (2015) is on Harvard Dataverse, DOI 10.7910/DVN/LHBICE.
+- Suitability maps: four papers, no downloadable raster. Replaced by observed flooding.
+
+**Still outstanding:** the four database fixes are written but not applied, and the sealed
+2019/2021 test has not been run. Those are the two failing trustworthiness tests.
