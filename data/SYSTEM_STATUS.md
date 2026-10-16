@@ -31,7 +31,7 @@ the rest, which is why their measurement has to be beyond question.
 ## 2. Measured performance
 
 Leave-one-season-out across training seasons: train on eight harvest seasons, predict the
-ninth, rotate, repeat. **2019 and 2021 are sealed and have never been opened.**
+ninth, rotate, repeat. **2019 and 2021 were sealed from the start and were opened once, on 16 October 2026, after the predictions were frozen with a SHA-256 and the commit hash. A1 scored ROC-AUC 0.9159 and Brier skill +0.1271; A2 scored 0.8440 and +0.0766. Both models are now final and may not be retuned.**
 
 | Metric | A1 dry window | A2 heavy rain | What it means |
 |---|---|---|---|

@@ -148,7 +148,7 @@ Classified by the NOAA ONI index at the standard ±0.5 °C cut:
 
 *(skill against persistence — positive means better than assuming today continues)*
 
-**Passes in all five counties in both phases.** This matters because **La Niña is what
+**Passes in all six counties in both phases.** This matters because **La Niña is what
 brings the drought** — the 2020–2023 La Niña killed millions of livestock in exactly
 these wards.
 

@@ -81,7 +81,7 @@ Validation status travels with the data, in the `validation` column of the score
 | **A2** | Heavy rain within 48 h — cover the maize | farmers, dryer operators | **ROC-AUC 0.867, Brier skill +0.085, catches 52% of storms** |
 | **A3** | Aflatoxin risk — dry below 13%, sort, test | farmers, cooperatives | Henderson equation matches published ASABE D245.6 tables. **NCPB's own 13.5% intake gate independently corroborates our 13.0% advice.** |
 | **A4 / B2** | Field flood / flash flood | farmers, herders | **Ward ranking validated on 3 held-out floods.** Its top-20 wards flooded 13.6% against a 9.2% all-ward average; the previous terrain term managed 7.8%, worse than random. |
-| **B4** | Drought, 48 days ahead | herders, grazing committees, NDMA | **Beats both climatology and persistence in all five counties, and in both El Niño and La Niña years.** |
+| **B4** | Drought, 48 days ahead | herders, grazing committees, NDMA | **Beats both climatology and persistence in all six counties, and in both El Niño and La Niña years.** |
 
 ### Built, but do not claim performance
 
@@ -89,7 +89,7 @@ Validation status travels with the data, in the `validation` column of the score
 |---|---|---|
 | **B1** | River flood at Garissa | **Threshold now tested.** Fires through the 1997-98 El Nino river floods (peak 1588 m3/s, 107 days above the 5-year level) and stays silent through 2006 (peak 692, 66% of the level) when the flooding was rain-driven, not a Tana main-channel flood. The *forecast lead time* is still untested, because the ensemble we hold covers only the next 30 days. See `artifacts/replay_b1_river_flood.json`. |
 | **B3** | Rift Valley fever | **Failed its independent test.** See §5. Now two-stage, and stage 2 cannot fire at all without livestock reports, so every row is WATCH at most. |
-| **C1** | Cholera | **County level only, uncalibrated.** `probability` is deliberately null. Ward-level is refused by the code. |
+| **C1** | Cholera | **Tested across all 47 counties and it FAILED: ROC-AUC 0.548, a coin flip.** Adding DHS sanitation data made it worse (0.454), which showed the outcome itself is biased - bulletins measure surveillance, not disease. Ships as a conditions description, not a prediction. `probability` null. Ward-level refused by the code. |
 | **C2 / C3** | Human RVF / food safety | Pure routing of B3 and A3 to health audiences. **C2 inherits B3's failed test and must carry the same caveat.** |
 | **A5** | Dryer booking | Allocation, not a risk score. Run `python data/models/dryer_booking.py`. Four real NCPB sites; five fields are demo-filled and every output row names them. |
 
@@ -109,7 +109,7 @@ Validation status travels with the data, in the `validation` column of the score
 
 | File | What it proves |
 |---|---|
-| `artifacts/B4_ENSO_VALIDATION.md` | Drought forecast works in La Niña **and** El Niño, all five counties |
+| `artifacts/B4_ENSO_VALIDATION.md` | Drought forecast works in La Niña **and** El Niño, all six counties |
 | `artifacts/B4_DROUGHT_FORECAST_RESULT.md` | The forecast result, and the ablation showing why ocean indices were removed |
 | `artifacts/RVF_2018_RESULT.md` | **The honest failure.** Read before saying anything about RVF |
 | `artifacts/flood_susceptibility_validation.csv` | The 3-of-3 held-out flood proof |

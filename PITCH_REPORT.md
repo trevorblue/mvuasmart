@@ -242,10 +242,10 @@ counties):
 
 | Code | Status | What we can say |
 |---|---|---|
-| **B1** River flood | Threshold tested | Fires through the 1997-98 El Niño floods (**107 days** above the 5-year level, peak 1588 m³/s). Correctly **silent** in 2006 when flooding was rain-driven, not river-driven. **WATCH at 70% of the 5-year level gives a median 45 days of lead** |
+| **B1** River flood | **Threshold AND forecast lead both measured** | Fires through the 1997-98 floods (**107 days** above the 5-year level). Correctly **silent** in 2006, when the flooding was rain-driven rather than a river flood. On the April 2018 Tana flood the standard GloFAS rule warned **2 days** ahead; **our WATCH level warned 9** |
 | **B2** Flash flood | Physics corrected | Now uses the **heaviest 6-hour forecast bucket**, not a daily total. No flash-flood ground truth exists to score it |
 | **B3** Rift Valley fever | **Tested and failed** | See §4.1. Now two-stage; stage 2 cannot fire without livestock data |
-| **C1** Cholera | Index built, case data obtained | County-level only — a permanent ceiling |
+| **C1** Cholera | **Tested across all 47 counties and FAILED** | **ROC-AUC 0.548, a coin flip.** Adding Kenya DHS sanitation data made it *worse* (0.454), which revealed the outcome itself is biased: bulletins measure surveillance capacity, not disease. Ships as a conditions description, never a prediction. County-level is a permanent ceiling |
 | **C2 / C3** | Routing | Carry B3's and A3's scores to health teams; share the parent's score so they cannot drift |
 | **A5** Dryer booking | Logic built | 4 real NCPB sites; capacity, hours, GPS are sample data and every row says so |
 

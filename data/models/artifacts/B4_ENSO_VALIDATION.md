@@ -50,7 +50,7 @@ ROC-AUC in La Niña years: 0.965 Uasin Gishu, 0.900 Garissa, 0.882 Wajir, 0.922 
 
 ## What this says
 
-**B4 works in both phases.** It passes against both baselines, in all five counties, in
+**B4 works in both phases.** It passes against both baselines, in all six counties, in
 La Niña years as well as El Niño years. That is now measured rather than assumed.
 
 Two patterns worth stating plainly:
