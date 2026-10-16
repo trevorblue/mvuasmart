@@ -23,8 +23,29 @@ SPLITS: dict[str, dict[int, str]] = {
         2019: "holdout",
         2021: "holdout",
     },
-    "garissa": {2006: "holdout", **{y: "train" for y in range(1981, 2006)}},
+    # Garissa carries both eras: the 1981-2006 window used by the Rift Valley fever
+    # replay, and the 2017-2025 forecast seasons used by A1 and A2.
+    "garissa": {
+        2006: "holdout",
+        **{y: "train" for y in range(1981, 2006)},
+        **{y: "train" for y in range(2017, 2026) if y not in (2019, 2020, 2021)},
+        2020: "calibration",
+        2019: "holdout",
+        2021: "holdout",
+    },
 }
+
+# The other eastern counties get the SAME discipline as Uasin Gishu rather than
+# defaulting to "train" for every season, which is what split_for() would otherwise do.
+# Without this a new county would silently have no holdout at all and its scores would
+# be training scores wearing a holdout's name.
+for _county in ("wajir", "mandera", "tana_river", "kilifi"):
+    SPLITS[_county] = {
+        **{y: "train" for y in range(2017, 2026) if y not in (2019, 2020, 2021)},
+        2020: "calibration",
+        2019: "holdout",
+        2021: "holdout",
+    }
 
 MANIFEST_DIR = os.path.join(os.path.dirname(__file__), "..", "manifests")
 
