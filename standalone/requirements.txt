@@ -1,0 +1,26 @@
+# Ngao standalone stack. Everything here is free and has no Oracle dependency.
+
+# Database
+psycopg2-binary>=2.9.9
+SQLAlchemy>=2.0.30
+
+# API
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9     # FastAPI needs this to read the form bodies Africa's Talking posts
+
+# Dashboard
+streamlit>=1.35.0
+
+# Models and pipelines (already used by data/)
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+requests>=2.31.0
+
+# Earth Engine export
+earthengine-api>=0.1.390
+
+# Optional, only for the GloFAS reforecast replay
+# xarray>=2024.3.0
+# netCDF4>=1.6.5

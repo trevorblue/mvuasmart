@@ -1,0 +1,119 @@
+name: Ngao daily scoring
+
+# The scheduled daily job, free on GitHub Actions for a public repository.
+#
+# 03:30 UTC is 06:30 in Kenya. That is chosen, not arbitrary: the 00Z GFS run is published
+# around 03:30-04:00 UTC, so this is the earliest the job can use today's forecast, and it
+# finishes before a farmer would act on the morning.
+#
+# What this needs as repository secrets (Settings, Secrets and variables, Actions):
+#   DATABASE_URL   postgresql://user:pass@host:5432/ngao  (a managed Postgres, not localhost)
+#   GEE_SA_KEY     the Earth Engine service account JSON, whole file pasted in
+#   AT_API_KEY     Africa's Talking API key          (only needed once sending is live)
+#   AT_USERNAME    "sandbox", or the live app username
+#
+# Nothing is sent from here. The job scores, loads and drafts; a human still approves.
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: "Date to score (YYYY-MM-DD). Blank means today."
+        required: false
+      skip_export:
+        description: "Skip Earth Engine and score from what is already exported"
+        type: boolean
+        default: false
+
+concurrency:
+  # Two runs loading the same day at once would fight over the same unique key.
+  group: ngao-daily
+  cancel-in-progress: false
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r standalone/requirements.txt
+
+      - name: Authenticate to Earth Engine
+        if: ${{ !inputs.skip_export }}
+        env:
+          GEE_SA_KEY: ${{ secrets.GEE_SA_KEY }}
+        run: |
+          if [ -z "$GEE_SA_KEY" ]; then
+            echo "GEE_SA_KEY is not set; the export step will be skipped" >> $GITHUB_STEP_SUMMARY
+            echo "SKIP_EXPORT=true" >> $GITHUB_ENV
+          else
+            printf '%s' "$GEE_SA_KEY" > "$RUNNER_TEMP/gee.json"
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gee.json" >> $GITHUB_ENV
+          fi
+
+      - name: Apply any new database objects
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          # Every file is safe to re-run, so applying all of them each day keeps the
+          # database in step with the repository without a migration tool.
+          for f in standalone/db/0*.sql; do
+            echo "::group::$f"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+            echo "::endgroup::"
+          done
+
+      - name: Run the daily job
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AT_USERNAME: ${{ secrets.AT_USERNAME }}
+          AT_API_KEY: ${{ secrets.AT_API_KEY }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.as_of }}" ]; then ARGS="$ARGS --as-of ${{ inputs.as_of }}"; fi
+          if [ "${{ inputs.skip_export }}" = "true" ] || [ "$SKIP_EXPORT" = "true" ]; then
+            ARGS="$ARGS --skip-export"
+          fi
+          python standalone/jobs/run_daily.py $ARGS | tee run.log
+
+      - name: Report what happened
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          {
+            echo "## Ngao daily, $(date -u +%Y-%m-%d)"
+            echo '```'
+            psql "$DATABASE_URL" -At -c "
+              SELECT alert_type || '  ' || COUNT(*) || ' rows, ' ||
+                     COUNT(*) FILTER (WHERE decision = 'ACT') || ' ACT, ' ||
+                     COUNT(*) FILTER (WHERE decision = 'WATCH') || ' WATCH'
+                FROM risk_scores
+               WHERE score_date = (SELECT MAX(score_date) FROM risk_scores)
+                 AND is_replay = FALSE
+               GROUP BY alert_type ORDER BY alert_type;" || echo "database unreachable"
+            echo '```'
+            echo "Pending approval: $(psql "$DATABASE_URL" -At -c \
+              "SELECT COUNT(*) FROM alerts WHERE status = 'PENDING_APPROVAL';" || echo '?')"
+          } >> $GITHUB_STEP_SUMMARY
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-log-${{ github.run_number }}
+          path: |
+            run.log
+            db/load/risk_scores_*.csv
+          retention-days: 30
