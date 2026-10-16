@@ -17,6 +17,7 @@ import datetime as dt
 import gzip
 import os
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import geopandas as gpd
@@ -71,9 +72,16 @@ def ward_means(arr: np.ndarray, labels: np.ndarray, ward_ids: list) -> list:
 
 
 def fetch_day(day: dt.date, kind: str, wards: gpd.GeoDataFrame) -> list:
+    # Retries back off. Without a pause the three attempts fire within milliseconds of
+    # each other, so a server that is briefly refusing connections refuses all three and
+    # the day is dropped. That is how a long run came back with 93 of 120 months and 151
+    # of 197 days missing while every URL was individually fine: the failures were
+    # throttling, not absent data, and the pipeline silently recorded them as MISSING.
     for key, status, url in urls_for(day, kind):
-        for _ in range(3):
+        for attempt in range(5):
             try:
+                if attempt:
+                    time.sleep(min(2 ** attempt, 30))
                 r = requests.get(url, timeout=180)
                 if r.status_code == 404:
                     break                       # try the next source
