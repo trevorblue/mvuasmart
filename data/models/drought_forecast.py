@@ -1,0 +1,235 @@
+"""B4: forecast whether a ward's vegetation condition will be in drought in 4-8 weeks.
+
+The gap this closes
+-------------------
+`drought_status.py` reports VCI3M as it is today. That is monitoring, not warning. The
+blueprint's B4 trigger is "forecast vegetation condition index below 35 within 4-8
+weeks", and the whole value of the alert is the lead time: a grazing committee needs
+weeks to arrange alternative pasture or decide to sell animals, not a statement that the
+pasture already failed.
+
+What this predicts
+------------------
+For each ward and each 16-day MODIS composite, the probability that VCI3M will be below
+the NDMA drought threshold of 35 at a composite three steps ahead, which is 48 days, in
+the middle of the 4-8 week window the blueprint asks for.
+
+Features, all available on the day the forecast is issued
+--------------------------------------------------------
+Nothing here uses a value published after the issue date. Vegetation is used on its
+availability date (composite start + 23 days), the same rule as everywhere else in Ngao.
+
+    vci3m               today's three-month vegetation condition
+    vci                 the latest single composite, which turns before VCI3M does
+    vci3m_chg_1/_3      change over the last 1 and 3 composites: the direction of travel
+    vci_minus_vci3m     the latest composite against the smoothed value, an early turn
+    vci3m_lag_yr        the same calendar point last year, for ward-specific seasonality
+    doy_sin/doy_cos     where we are in the year
+    clim_drought        how often this ward is below 35 at this point in the year,
+                        from training years only. This is also the baseline to beat.
+
+Honesty
+-------
+Scored by leave-one-year-out over the training years, against two baselines that cost
+nothing to build:
+
+    climatology   "this ward is usually in drought at this time of year"
+    persistence   "it is in drought now, so it will be in drought in seven weeks"
+
+A forecast that cannot beat persistence is not a forecast. Both are reported.
+
+Usage: python drought_forecast.py --county uasin_gishu
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+
+import numpy as np
+import pandas as pd
+from sklearn.isotonic import IsotonicRegression
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+from sklearn.preprocessing import StandardScaler
+
+from drought_status import MIN_VEG_FRACTION, detrend_ndvi, load_county_ndvi, load_veg_fraction
+from features import ndvi_anomaly_vci
+
+ARTIFACTS = os.path.join(os.path.dirname(__file__), "artifacts")
+
+DROUGHT_VCI3M = 35.0      # NDMA threshold
+HORIZON = 3               # composites ahead: 3 x 16 days = 48 days, inside 4-8 weeks
+BASELINE_END = 2016       # VCI baseline years; test years start after this
+
+FEATURES = [
+    "vci3m", "vci", "vci3m_chg_1", "vci3m_chg_3", "vci_minus_vci3m",
+    "vci3m_lag_yr", "doy_sin", "doy_cos", "clim_drought",
+]
+
+
+def build_panel(county: str) -> pd.DataFrame:
+    """One row per ward per composite: features as of that date, plus the answer."""
+    ndvi = load_county_ndvi(county)
+    ndvi["feature_date"] = pd.to_datetime(ndvi["feature_date"])
+    ndvi["available_date"] = pd.to_datetime(ndvi["available_date"])
+    ndvi["ndvi"] = pd.to_numeric(ndvi["ndvi"], errors="coerce")
+    ndvi = ndvi.dropna(subset=["ndvi"]).drop_duplicates(["ward_id", "feature_date"])
+
+    # Same two corrections drought_status applies: remove the long-term trend, and drop
+    # wards with too little cropland, grassland or shrubland to measure at all.
+    veg = load_veg_fraction(county)
+    if veg is not None:
+        keep = veg[veg >= MIN_VEG_FRACTION].index
+        ndvi = ndvi[ndvi.ward_id.isin(keep)]
+    baseline = range(2001, BASELINE_END + 1)
+    ndvi = detrend_ndvi(ndvi, baseline, BASELINE_END)
+    scored = ndvi_anomaly_vci(ndvi, baseline).sort_values(["ward_id", "feature_date"])
+
+    g = scored.groupby("ward_id", sort=False)
+    scored["vci3m"] = g["vci"].transform(lambda s: s.rolling(6, min_periods=6).mean())
+    g = scored.groupby("ward_id", sort=False)
+    scored["vci3m_chg_1"] = g["vci3m"].diff(1)
+    scored["vci3m_chg_3"] = g["vci3m"].diff(3)
+    scored["vci_minus_vci3m"] = scored["vci"] - scored["vci3m"]
+    scored["vci3m_lag_yr"] = g["vci3m"].shift(23)          # ~23 composites in a year
+
+    doy = scored["feature_date"].dt.dayofyear
+    scored["doy_sin"] = np.sin(2 * np.pi * doy / 365.25)
+    scored["doy_cos"] = np.cos(2 * np.pi * doy / 365.25)
+    scored["year"] = scored["feature_date"].dt.year.astype("int64")
+    # int64 explicitly: dayofyear is int32 on Windows and pandas refuses to merge an
+    # int32 key against an int64 one.
+    scored["composite"] = (scored["feature_date"].dt.dayofyear // 16).astype("int64")
+
+    # The answer: is VCI3M below 35 HORIZON composites later?
+    g = scored.groupby("ward_id", sort=False)
+    scored["y_drought"] = (g["vci3m"].shift(-HORIZON) < DROUGHT_VCI3M).astype(float)
+    scored.loc[g["vci3m"].shift(-HORIZON).isna(), "y_drought"] = np.nan
+
+    # Persistence baseline: today's state, carried forward unchanged.
+    scored["persistence"] = (scored["vci3m"] < DROUGHT_VCI3M).astype(float)
+
+    # The forecast is issued when the composite becomes available, not when it starts.
+    scored["issue_date"] = scored["available_date"]
+    return scored.dropna(subset=["vci3m", "y_drought"])
+
+
+def add_climatology(df: pd.DataFrame, train_years: list[int]) -> pd.DataFrame:
+    """How often this ward is in drought at this point in the year, training years only."""
+    tr = df[df.year.isin(train_years)]
+    clim = (
+        tr.groupby(["ward_id", "composite"]).y_drought.mean()
+        .rename("clim_drought").reset_index()
+    )
+    overall = tr.y_drought.mean()
+    out = df.merge(clim, on=["ward_id", "composite"], how="left")
+    out["clim_drought"] = out["clim_drought"].fillna(overall)
+    return out
+
+
+def leave_one_year_out(df: pd.DataFrame) -> pd.DataFrame:
+    years = sorted(df.year.unique())
+    out = []
+    for test_year in years:
+        train_years = [y for y in years if y != test_year]
+        d = add_climatology(df, train_years)
+        tr = d[d.year.isin(train_years)].dropna(subset=FEATURES + ["y_drought"])
+        te = d[d.year == test_year].dropna(subset=FEATURES + ["y_drought"])
+        if len(tr) < 300 or te.empty or tr.y_drought.nunique() < 2:
+            continue
+        # Calibrate on a held-back inner year so the mapping is never fitted on the
+        # year it is applied to.
+        inner = train_years[-1]
+        core = tr[tr.year != inner]
+        cal = tr[tr.year == inner]
+        if core.y_drought.nunique() < 2 or cal.y_drought.nunique() < 2:
+            core, cal = tr, tr
+
+        X = core[FEATURES].astype(float)
+        med = X.median()
+        scaler = StandardScaler().fit(X.fillna(med))
+        model = LogisticRegression(max_iter=3000, C=1.0).fit(
+            scaler.transform(X.fillna(med)), core.y_drought.astype(int)
+        )
+
+        def predict(frame):
+            Z = frame[FEATURES].astype(float).fillna(med)
+            return model.predict_proba(scaler.transform(Z))[:, 1]
+
+        iso = IsotonicRegression(out_of_bounds="clip").fit(
+            predict(cal), cal.y_drought.astype(int)
+        )
+        te = te.copy()
+        te["p_cal"] = iso.predict(predict(te))
+        out.append(te)
+    return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+
+
+def report(p: pd.DataFrame) -> dict:
+    y = p.y_drought.astype(int)
+    rows = {}
+    for name, pred in (("Ngao forecast", p.p_cal.clip(0, 1)),
+                       ("climatology", p.clim_drought.clip(0, 1)),
+                       ("persistence", p.persistence.clip(0, 1))):
+        bs = brier_score_loss(y, pred)
+        rows[name] = {
+            "brier": round(bs, 4),
+            "pr_auc": round(average_precision_score(y, pred), 4),
+            "roc_auc": round(roc_auc_score(y, pred), 4) if y.nunique() > 1 else None,
+        }
+    ref = rows["climatology"]["brier"]
+    per = rows["persistence"]["brier"]
+    for name in rows:
+        rows[name]["skill_vs_climatology"] = round(1 - rows[name]["brier"] / ref, 4)
+        rows[name]["skill_vs_persistence"] = round(1 - rows[name]["brier"] / per, 4)
+    rows["_meta"] = {
+        "n": int(len(p)), "wards": int(p.ward_id.nunique()),
+        "years": [int(p.year.min()), int(p.year.max())],
+        "base_rate": round(float(y.mean()), 4),
+        "horizon_days": HORIZON * 16,
+    }
+    return rows
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--county", default="uasin_gishu")
+    a = ap.parse_args()
+
+    panel = build_panel(a.county)
+    print(f"{a.county}: {len(panel):,} ward-composites, {panel.ward_id.nunique()} wards, "
+          f"{panel.year.min()}-{panel.year.max()}")
+    print(f"forecast horizon {HORIZON * 16} days; drought = VCI3M below {DROUGHT_VCI3M}")
+    print(f"base rate: {panel.y_drought.mean():.1%} of ward-composites\n")
+
+    preds = leave_one_year_out(panel)
+    if preds.empty:
+        raise SystemExit("not enough data to score")
+    res = report(preds)
+
+    print(f"{'':16} {'Brier':>8} {'PR-AUC':>8} {'ROC-AUC':>8} {'vs clim':>9} {'vs persist':>11}")
+    for name in ("Ngao forecast", "climatology", "persistence"):
+        r = res[name]
+        print(f"{name:16} {r['brier']:>8.4f} {r['pr_auc']:>8.3f} "
+              f"{(r['roc_auc'] or 0):>8.3f} {r['skill_vs_climatology']:>+9.4f} "
+              f"{r['skill_vs_persistence']:>+11.4f}")
+
+    f = res["Ngao forecast"]
+    verdict = ("BEATS both baselines" if f["skill_vs_climatology"] > 0
+               and f["skill_vs_persistence"] > 0 else
+               "does NOT beat both baselines - not usable as a forecast")
+    print(f"\nverdict: {verdict}")
+
+    os.makedirs(ARTIFACTS, exist_ok=True)
+    path = os.path.join(ARTIFACTS, f"drought_forecast_{a.county}.json")
+    with open(path, "w") as fh:
+        json.dump({"county": a.county, "verdict": verdict, "scores": res}, fh, indent=2)
+    preds[["ward_id", "ward_name", "issue_date", "feature_date", "vci3m",
+           "p_cal", "clim_drought", "persistence", "y_drought"]].to_csv(
+        os.path.join(ARTIFACTS, f"drought_forecast_preds_{a.county}.csv"), index=False)
+    print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()
