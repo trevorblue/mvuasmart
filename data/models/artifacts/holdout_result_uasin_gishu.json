@@ -1,0 +1,74 @@
+{
+  "county": "uasin_gishu",
+  "commit": "a963d38",
+  "holdout_seasons": [
+    2019,
+    2021
+  ],
+  "results": {
+    "A1": {
+      "n": 9486,
+      "base_rate": 0.5851,
+      "brier": 0.1079,
+      "brier_climatology": 0.1236,
+      "brier_skill_score": 0.1271,
+      "roc_auc": 0.9159,
+      "pr_auc": 0.9228,
+      "calibration_gap": 0.0073,
+      "per_season": {
+        "2019": {
+          "n": 4743,
+          "base_rate": 0.5575,
+          "brier": 0.1212,
+          "brier_climatology": 0.1387,
+          "brier_skill_score": 0.1262,
+          "roc_auc": 0.8962,
+          "pr_auc": 0.8924,
+          "calibration_gap": 0.024
+        },
+        "2021": {
+          "n": 4743,
+          "base_rate": 0.6127,
+          "brier": 0.0946,
+          "brier_climatology": 0.1086,
+          "brier_skill_score": 0.1283,
+          "roc_auc": 0.9391,
+          "pr_auc": 0.9541,
+          "calibration_gap": 0.0385
+        }
+      }
+    },
+    "A2": {
+      "n": 9486,
+      "base_rate": 0.0552,
+      "brier": 0.0474,
+      "brier_climatology": 0.0513,
+      "brier_skill_score": 0.0766,
+      "roc_auc": 0.844,
+      "pr_auc": 0.2034,
+      "calibration_gap": 0.0203,
+      "per_season": {
+        "2019": {
+          "n": 4743,
+          "base_rate": 0.0867,
+          "brier": 0.0709,
+          "brier_climatology": 0.078,
+          "brier_skill_score": 0.0902,
+          "roc_auc": 0.8179,
+          "pr_auc": 0.2493,
+          "calibration_gap": 0.0066
+        },
+        "2021": {
+          "n": 4743,
+          "base_rate": 0.0238,
+          "brier": 0.0239,
+          "brier_climatology": 0.0247,
+          "brier_skill_score": 0.0337,
+          "roc_auc": 0.9101,
+          "pr_auc": 0.1484,
+          "calibration_gap": 0.0471
+        }
+      }
+    }
+  }
+}

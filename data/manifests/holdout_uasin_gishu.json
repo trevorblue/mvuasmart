@@ -1,0 +1,10 @@
+{
+  "name": "holdout_uasin_gishu",
+  "frozen_at_utc": "2026-10-16T09:16:01+00:00",
+  "commit": "a963d38",
+  "predictions": {
+    "path": "C:\\Users\\Admin\\Desktop\\Bluff_Detector\\MVUA-SMART\\data\\models\\artifacts\\holdout_predictions_uasin_gishu.csv",
+    "sha256": "ef45ff190cfe4008cdecbf43e90ffcdc24cb6d4326a15bf518eb3a1e1b7574f2"
+  },
+  "inputs": {}
+}

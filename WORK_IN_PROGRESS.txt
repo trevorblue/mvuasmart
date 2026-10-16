@@ -15,28 +15,34 @@ not been run before, and HANDOVER.md will be updated in the same commit.
 
 
 =====================================================================
-1. THE SEALED HOLDOUT - NOT YET OPENED          << biggest open item
+1. THE SEALED HOLDOUT - OPENED 16 OCTOBER, AND IT PASSED
 =====================================================================
-Uasin Gishu 2019 and 2021 were locked away at the start and have never been looked at.
-Every A1 and A2 number quoted anywhere - ROC-AUC 0.948, Brier skill +0.085 - comes from
-years the models learned from, which always flatters.
+Opened once, after freezing the predictions with a SHA-256 and the commit hash
+a963d38. seasons.open_split refuses the answers until that manifest exists, so
+the order was enforced by the code and not by intention.
 
-The sealed test is the only honest estimate of how the models behave on a year they
-have never seen. It is one command. It can only be run ONCE, because after we look,
-every later decision is contaminated by knowing the answer.
+                      training seasons    holdout 2019+2021    change
+  A1 ROC-AUC                   0.9484               0.9159    -0.033
+  A1 Brier skill              +0.1087              +0.1271    +0.018 (better)
+  A2 ROC-AUC                   0.8666               0.8440    -0.023
+  A2 Brier skill              +0.0853              +0.0766    -0.009
 
-Status: waiting on a go-ahead. All three preconditions are met - A1 and A2 are frozen,
-the 0.15 threshold is decided, and the rainfall work that could still have changed a
-model is finished and verified complete (457/457 days, 444/444 months).
+Per season, which are opposite ocean states:
 
-Note: 2019 is an El Nino year and 2021 is a La Nina year, so opening it gives one
-honest observation per ENSO phase.
+                      2019 (El Nino)   2021 (La Nina)
+  A1 ROC-AUC                  0.8962           0.9391
+  A1 Brier skill             +0.1262          +0.1283
+  A2 ROC-AUC                  0.8179           0.9101
+  A2 Brier skill             +0.0902          +0.0337
 
-WHAT THE SLIDE SHOULD SAY UNTIL IT IS RUN:
-  "Measured on training seasons by leave-one-season-out. A sealed 2019/2021 holdout is
-   reserved and has not been opened."
-That is a strength, not a weakness. It says we did not peek.
+Both models work in both phases. A1 is near-identical across them.
 
+Weak spot, stated: A2 in 2021 scored +0.0337. The base rate was 2.4% against
+8.7% in 2019, so heavy rain was rare and there was less to beat climatology on.
+Ranking held at 0.9101.
+
+A1 AND A2 ARE NOW FINAL. Every modelling decision after opening the vault is
+contaminated by knowing the answer, so neither may be retuned.
 
 =====================================================================
 2. THE FOUR SQL FILES ARE WRITTEN BUT NOT APPLIED

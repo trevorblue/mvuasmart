@@ -145,6 +145,9 @@ These five have measured performance on data the models never trained on.
 **Plain meaning:** hand it one real dry-window day and one normal day, it picks the right
 one **95 times in 100**.
 
+**On the sealed holdout** (2019 and 2021, never seen): **ROC-AUC 0.9159, Brier skill
++0.1271** — the skill is *higher* than on training seasons.
+
 ### ⭐ A2 — Heavy rain within 48 hours
 
 | | |
@@ -155,6 +158,7 @@ one **95 times in 100**.
 | **Brier skill** | **+0.085** |
 | **Catches** | **52% of storms** at the 0.15 threshold |
 | **Calibration gap** | **0.000** |
+| **Sealed holdout (2019+2021)** | **ROC-AUC 0.8440, Brier skill +0.0766** |
 
 **This model was improved 2.3× during the build, and how is worth telling:**
 
@@ -375,7 +379,7 @@ ward as permanently at one end of its range, whatever the rain did. **Fixed: −
 
 | Claim we cannot make | Why |
 |---|---|
-| "The models work on unseen years" | The sealed 2019/2021 holdout **has not been opened** |
+| ~~"The models work on unseen years"~~ | **Now proven.** Holdout opened 16 Oct: A1 **0.916**, A2 **0.844** on 2019 and 2021 |
 | "Rift Valley fever detection works" | **Tested and failed.** One day of warning |
 | "B1 forecasts N days of river-flood warning" | Only the **threshold** is tested; the forecast lead time is not |
 | "Cholera risk by ward" | County is the finest public geography. Permanent |

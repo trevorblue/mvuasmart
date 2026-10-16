@@ -48,9 +48,39 @@ independent seasons**, and that is the real sample size.
 
     python data/models/train.py --county uasin_gishu
 
-**What this does not prove:** these are still *training* seasons. A sealed 2019/2021
-holdout is reserved and has never been opened. We say so rather than quietly implying
-these are holdout numbers.
+## 2a. The sealed holdout, opened once
+
+Reserved from the start, never looked at, opened on 16 October after the predictions
+were frozen with a SHA-256 and a commit hash. `seasons.open_split` physically refuses
+the answers until that manifest exists, so the order is enforced by code.
+
+| | training seasons | **holdout 2019 + 2021** | change |
+|---|---|---|---|
+| **A1** ROC-AUC | 0.9484 | **0.9159** | −0.033 |
+| **A1** Brier skill | +0.1087 | **+0.1271** | **+0.018, better** |
+| **A2** ROC-AUC | 0.8666 | **0.8440** | −0.023 |
+| **A2** Brier skill | +0.0853 | **+0.0766** | −0.009 |
+
+**Small drops are the result you want.** A model that has memorised its training seasons
+falls apart on unseen ones — AUC down 0.10 to 0.20, skill going negative. Neither did.
+
+Per season, and these are opposite ocean states:
+
+| | 2019 (El Niño) | 2021 (La Niña) |
+|---|---|---|
+| A1 ROC-AUC | 0.8962 | 0.9391 |
+| A1 Brier skill | +0.1262 | +0.1283 |
+| A2 ROC-AUC | 0.8179 | 0.9101 |
+| A2 Brier skill | +0.0902 | **+0.0337** |
+
+**Both models work in both phases.** A1 is near-identical across them, +0.126 and +0.128.
+
+**The weak spot, stated:** A2 in 2021 scored +0.0337. The base rate that year was 2.4%
+against 8.7% in 2019, so heavy rain was rare and there was less for the model to beat
+climatology on. Ranking held up at 0.9101; the probabilities had less room.
+
+**This runs once.** Every modelling decision after it is contaminated by knowing the
+answer, so A1 and A2 are now final.
 
 ---
 
@@ -182,7 +212,7 @@ against ground truth.
 
 | Claim we cannot make | Why |
 |---|---|
-| "The models work on unseen years" | The sealed 2019/2021 holdout **has not been opened** |
+| ~~"The models work on unseen years"~~ | **Withdrawn — the holdout is open and they do.** A1 ROC-AUC **0.916**, A2 **0.844** on 2019 and 2021, years never seen. See §2a |
 | "Rift Valley fever detection works" | **Tested and failed.** 1 day of warning |
 | ~~"B1's forecast gives N days of warning"~~ | **Withdrawn — now measured.** GloFAS reforecasts for the April 2018 Tana flood: the standard ACT rule gives **2 days**, our WATCH level gives **9 days**. One event only |
 | "Cholera risk by ward" | County is the finest public geography, permanently |
