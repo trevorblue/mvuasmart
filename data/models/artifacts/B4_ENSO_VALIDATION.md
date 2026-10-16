@@ -69,15 +69,33 @@ exactly when drought is most persistent.
 
 ## What is still untested under La Niña
 
-* **The flood rule (A4/B2).** All four measured flood events are El Niño or neutral.
-  La Niña years flood less, so there may be too few events to test — which is itself
-  worth checking rather than assuming.
+* ~~The flood rule (A4/B2).~~ **This was checked and the claim was wrong.** Two of the
+  four measured flood events are La Niña years — 2007 (OND ONI −1.57) and 2011 (−1.02) —
+  and the rule beat the all-ward average on **both**, as it did on the two El Niño
+  events. See the table below. The lesson is the one this file exists for: classify the
+  years before asserting what they are.
 * **B3 Rift Valley fever.** Both reference outbreaks (2006–07, 2018) are El Niño. RVF
   follows heavy rain, so La Niña years should produce true negatives, and confirming the
   rule stays quiet through 2020–2022 would be a cheap and meaningful check.
 * **A1 and A2.** Their sealed holdout is 2019 (El Niño) and 2021 (La Niña), so opening
   that vault gives one year of each — a small sample, but at least one honest
   observation per phase.
+
+## The flood rule, by ENSO phase
+
+Checked after the above was first written, because the original text asserted without
+looking:
+
+| event | OND ONI | phase | rule's top-20 flooded | all-ward average | beat it |
+|---|---|---|---|---|---|
+| 2006 Horn | +0.88 | El Niño | 25.1% | 18.5% | yes |
+| **2007 Nov–Dec** | **−1.57** | **La Niña** | **11.6%** | 8.5% | **yes** |
+| **2011 Nov–Dec** | **−1.02** | **La Niña** | **16.4%** | 14.1% | **yes** |
+| 2015–16 | +2.45 | El Niño | 12.7% | 5.0% | yes |
+
+**La Niña: 2 of 2. El Niño: 2 of 2.** Mean rank correlation +0.142 under La Niña and
++0.393 under El Niño — weaker in La Niña, which is expected because those seasons flood
+less and there is less signal to find, but positive in both.
 
 ## Reproduce
 

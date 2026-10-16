@@ -196,10 +196,12 @@ They may not: that has never been measured.
 =====================================================================
 4. WORK THAT IS SCOPED AND NOT DONE
 =====================================================================
-- La Nina check for the FLOOD rule. B4 is now validated in both ENSO phases, the flood
-  rule is not. All four measured flood events (2006, 2007, 2011, 2015) are El Nino or
-  neutral. La Nina years flood less, so there may be too few events - worth checking
-  rather than assuming.
+- La Nina check for the FLOOD rule: DONE, and the earlier claim here was WRONG.
+  Classifying the four measured events by OND ONI shows 2007 (-1.57) and 2011 (-1.02)
+  are BOTH La Nina years. The rule beat the all-ward average on both, as on the two
+  El Nino events: La Nina 2 of 2, El Nino 2 of 2. Mean rank correlation +0.142 under
+  La Nina, +0.393 under El Nino. The flood rule was already validated in both phases
+  and nobody had checked.
 - La Nina check for B3. Both reference outbreaks are El Nino. Confirming the rule stays
   quiet through 2020-2022 would be a cheap, meaningful true-negative test.
 - Madden-Julian Oscillation. The genuine missing driver: 30-60 day tropical rainfall

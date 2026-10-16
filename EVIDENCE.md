@@ -188,7 +188,7 @@ against ground truth.
 | "Cholera risk by ward" | County is the finest public geography, permanently |
 | "Flash floods within 2 days are validated" | The rule now uses the heaviest 6-hour forecast bucket instead of a daily total, which is the right physics, but there is **no flash-flood ground truth to score it against**. A physics correction, not a measured improvement |
 | "A1/A2 work for herder counties" | Trained on **Uasin Gishu only** |
-| "The flood rule works in La Niña" | All four measured flood events are El Niño or neutral |
+| ~~"The flood rule works in La Niña"~~ | **Withdrawn — it does.** Two of the four measured events are La Niña (2007 ONI −1.57, 2011 ONI −1.02) and the rule beat the ward average on both |
 | "Soil-aware advice" | **Specified and not built.** See §9 |
 
 ---
