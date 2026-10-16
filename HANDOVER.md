@@ -222,7 +222,19 @@ Worth knowing because each produced plausible numbers that were false.
 
 ---
 
-## 8. What we are still working on
+## 8. Proof that the system works
+
+`EVIDENCE.md` is the document to read before the pitch, and to hand to anyone who asks
+"how do you know this works?". It sets out five independent kinds of proof - out-of-
+sample validation, held-out events, agreement with independent published sources, a
+pre-registered test we failed and published, and the bugs we caught in our own work -
+and then lists, plainly, the eight claims we CANNOT make.
+
+Also in it: the soil work from NGAO_SOIL_LOCATION.md was **specified and never built**.
+Nothing in the system claims soil awareness. Its one adopted idea - compute statistics
+over cropland pixels only - is what fixed the drought indicator.
+
+## 9. What we are still working on
 
 See `WORK_IN_PROGRESS.txt` in the repository root. **Expect another push.** Nothing
 listed there changes the schema or the four SQL files above, so you can wire the

@@ -121,6 +121,31 @@ This is the most visible remaining problem. It is also about an hour of work.
 
 
 =====================================================================
+3f. SOIL - SPECIFIED AND DELIBERATELY NOT BUILT
+=====================================================================
+NGAO_SOIL_LOCATION.md (in the folder above this repository) specifies soil-aware
+features from iSDAsoil - clay content, sand content, USDA texture class - computed over
+cropland pixels, fed into A1 and A4, with Oracle columns and an alert template line.
+
+NONE OF IT WAS BUILT. The team pinned it to be picked up after the core alerts worked,
+and the core work took the time instead: four bugs, the flood validation on three
+held-out events, the drought forecast, and the RVF test.
+
+NOTHING IN THE SYSTEM CLAIMS SOIL AWARENESS. There is no soil column, no soil feature in
+any model, and no alert mentions soil. Do not imply otherwise on a slide.
+
+One part of that spec WAS adopted and does matter: its central principle, compute
+statistics over cropland pixels only and never over a whole ward. That is what fixed
+the drought indicator - the vegetation mask in 04_ee_export.py and the 40% urban gate in
+drought_status.py both come from it. So the idea is in production even though the soil
+layer is not.
+
+To build it: section 6 of that spec is the Friday-scope ward export, roughly one Earth
+Engine export per county plus a model ablation to see whether soil features help at all.
+They may not: that has never been measured.
+
+
+=====================================================================
 4. WORK THAT IS SCOPED AND NOT DONE
 =====================================================================
 - La Nina check for the FLOOD rule. B4 is now validated in both ENSO phases, the flood
