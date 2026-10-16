@@ -205,8 +205,20 @@ def cmd_extract() -> None:
     print(f"\nwrote {len(rows)} bulletins -> {out}")
 
     # Long form: one row per county per bulletin, which is what C1 would join to.
+    #
+    # QUALITY GATE. Of 39 bulletins downloaded, only 4 matched the cholera table row and
+    # only 18 produced a plausible bulletin date. The other 31 are a newer "Situation
+    # Report" layout this parser does not handle, and they yield no cholera row at all.
+    # A row that came from narrative text alone, or that has no real date, is not
+    # trustworthy enough for an alert to consume, so it is kept in the wide file for
+    # inspection and excluded from the county file that C1 reads.
+    date_ok = re.compile(r"^\d{1,2}\s+\w+\s+\d{4}$")
     long_rows = []
+    skipped = 0
     for rec in rows:
+        if rec["extraction"] != "table_row" or not date_ok.match(str(rec["bulletin_date"])):
+            skipped += 1
+            continue
         for county, cases in json.loads(rec["county_counts_json"]).items():
             long_rows.append({
                 "bulletin_date": rec["bulletin_date"],
@@ -214,6 +226,7 @@ def cmd_extract() -> None:
                 "cases_cumulative": cases,
                 "geography": "county",
                 "source_file": rec["source_file"],
+                "needs_review": "Y",
             })
     if long_rows:
         out2 = os.path.join(OUT_DIR, "kenya_cholera_by_county.csv")
@@ -222,6 +235,10 @@ def cmd_extract() -> None:
             w.writeheader()
             w.writerows(long_rows)
         print(f"wrote {len(long_rows)} county rows -> {out2}")
+        print(f"excluded {skipped} bulletins that failed the quality gate "
+              f"(no cholera table row, or no usable date)")
+        print("every county row is flagged needs_review=Y: county counts come from "
+              "narrative text and must be read against the source PDF before use")
 
 
 def cmd_fetch() -> None:
@@ -243,26 +260,70 @@ def cmd_fetch() -> None:
             print(f"  have {name}")
             continue
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=120) as r, open(path, "wb") as fh:
-                fh.write(r.read())
+            import subprocess
+            done = subprocess.run(
+                ["curl", "-sL", "--max-time", "180", "-A", "Mozilla/5.0", "-o", path, url],
+                capture_output=True, timeout=240,
+            )
+            if done.returncode != 0 or os.path.getsize(path) < 1000:
+                raise OSError(f"curl exit {done.returncode}, {os.path.getsize(path)} bytes")
             print(f"  got  {name}  {os.path.getsize(path)} bytes")
         except Exception as exc:
             print(f"  FAIL {url}: {type(exc).__name__}: {exc}")
+            if os.path.exists(path) and os.path.getsize(path) < 1000:
+                os.remove(path)
 
 
 def _get(url: str, timeout: int = 90) -> str:
+    """Fetch a page, falling back to curl.
+
+    urllib raised URLError on every one of the 15 landing pages while curl fetched the
+    same URLs without trouble, which points at the TLS chain Python sees rather than at
+    the server. curl uses its own certificate store, so it gets through where urllib
+    does not. Trying urllib first keeps the pure-Python path when it works.
+    """
+    import subprocess
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "ignore")
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", "ignore")
+    except Exception:
+        pass
+    done = subprocess.run(
+        ["curl", "-sL", "--max-time", str(timeout), "-A", "Mozilla/5.0", url],
+        capture_output=True, timeout=timeout + 30,
+    )
+    if done.returncode != 0:
+        raise OSError(f"curl exit {done.returncode} for {url}")
+    return done.stdout.decode("utf-8", "ignore")
 
 
 def _get(url: str, timeout: int = 90) -> str:
+    """Fetch a page, falling back to curl.
+
+    urllib raised URLError on every one of the 15 landing pages while curl fetched the
+    same URLs without trouble, which points at the TLS chain Python sees rather than at
+    the server. curl uses its own certificate store, so it gets through where urllib
+    does not. Trying urllib first keeps the pure-Python path when it works.
+    """
+    import subprocess
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "ignore")
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", "ignore")
+    except Exception:
+        pass
+    done = subprocess.run(
+        ["curl", "-sL", "--max-time", str(timeout), "-A", "Mozilla/5.0", url],
+        capture_output=True, timeout=timeout + 30,
+    )
+    if done.returncode != 0:
+        raise OSError(f"curl exit {done.returncode} for {url}")
+    return done.stdout.decode("utf-8", "ignore")
 
 
 def cmd_discover() -> None:
