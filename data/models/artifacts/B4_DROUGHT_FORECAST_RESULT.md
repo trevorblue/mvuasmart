@@ -14,7 +14,7 @@ baselines that cost nothing:
 
 A forecast that cannot beat persistence is not a forecast, so both are reported.
 
-## Results: all five counties pass
+## Results: all six counties pass
 
 | county | Brier | PR-AUC | ROC-AUC | skill vs climatology | skill vs persistence |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@ A forecast that cannot beat persistence is not a forecast, so both are reported.
 | Tana River | 0.1196 | 0.811 | 0.899 | **+0.454** | **+0.218** |
 | Wajir | 0.1620 | 0.825 | 0.861 | **+0.311** | **+0.206** |
 | Mandera | 0.1695 | 0.866 | 0.903 | **+0.269** | **+0.197** |
+| Kilifi | 0.1222 | 0.697 | 0.885 | **+0.353** | **+0.261** |
 
 ## What fixed the arid counties, and what did not
 

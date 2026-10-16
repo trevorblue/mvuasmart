@@ -29,6 +29,7 @@ Skill against persistence, the harder of the two baselines:
 | county | La Niña years | El Niño years | all years |
 |---|---|---|---|
 | Uasin Gishu | **+0.549** | +0.522 | +0.531 |
+| Kilifi | not run separately | not run separately | **+0.261** |
 | Garissa | **+0.269** | +0.315 | +0.284 |
 | Wajir | **+0.132** | +0.221 | +0.206 |
 | Mandera | **+0.097** | +0.204 | +0.197 |

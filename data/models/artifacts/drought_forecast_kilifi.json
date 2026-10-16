@@ -1,0 +1,37 @@
+{
+  "county": "kilifi",
+  "verdict": "BEATS both baselines",
+  "scores": {
+    "Ngao forecast": {
+      "brier": 0.1222,
+      "pr_auc": 0.6968,
+      "roc_auc": 0.8847,
+      "skill_vs_climatology": 0.3528,
+      "skill_vs_persistence": 0.2607
+    },
+    "climatology": {
+      "brier": 0.1888,
+      "pr_auc": 0.2854,
+      "roc_auc": 0.5615,
+      "skill_vs_climatology": 0.0,
+      "skill_vs_persistence": -0.1422
+    },
+    "persistence": {
+      "brier": 0.1653,
+      "pr_auc": 0.5227,
+      "roc_auc": 0.7772,
+      "skill_vs_climatology": 0.1245,
+      "skill_vs_persistence": 0.0
+    },
+    "_meta": {
+      "n": 15683,
+      "wards": 28,
+      "years": [
+        2002,
+        2026
+      ],
+      "base_rate": 0.2454,
+      "horizon_days": 48
+    }
+  }
+}
