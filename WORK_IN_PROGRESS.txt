@@ -74,19 +74,39 @@ This is the most visible remaining problem. It is also about an hour of work.
     dataset, no licence. EMPRES-i and WAHIS have nothing for Kenya RVF either.
     This is a partnership request to DVS, ILRI or WSU. It cannot be downloaded.
 
-3b. C1 cholera - CASE HISTORY FOR CALIBRATION
-    The conditions index is built and runs. It has never been calibrated against
-    cholera cases, so probability is deliberately null.
-    Two parsers now read the WHO bulletins. Of 52 PDFs: 20 parsed, 21 correctly refused
-    as not cholera reports (most are Ebola readiness reports), 9 with no cholera
-    section, 2 unreadable. What comes out is correct and tiny - the 2026 reports
-    describe one or two cases at a time.
-    The history worth fitting is the 2022-23 outbreak, 16 counties and 85 deaths. Those
-    bulletins are not in the 62 publications the crawl found. Finding them is the next
-    step, and it is manual URL collection, not code.
-    HARD CEILING: the finest public geography is the COUNTY. Ngao alerts by ward. C1
-    can be scored at county level only, for ever, unless Ministry of Health line lists
-    become available. The code refuses to emit a ward-level cholera figure.
+3b. C1 cholera - CASE HISTORY FOUND. Parser is the remaining step.
+    This was listed as blocked on "manual URL hunting". That was wrong, and chasing the
+    AFRO Kenya publications listing deeper was the wrong idea too - it is ordered newest
+    first, so by page 7 it is back in 2014 and there is nothing older to find.
+
+    The reason the 2022-23 bulletins were missing is simpler: THE SERIES IS REGIONAL,
+    NOT KENYAN. It is the "Weekly Bulletin on Outbreak and other Emergencies" (OEW),
+    which covers every country in the WHO African region each week and reports Kenya
+    cholera inside a continent-wide table. It is published on WHO IRIS, whose DSpace
+    REST API needs NO KEY AND NO ACCOUNT.
+
+    data/pipelines/08_iris_oew_bulletins.py now finds the series, resolves each item to
+    its PDF through item -> bundles -> bitstreams, and downloads it. Ten 2023 bulletins
+    are already in data/reference/cholera/oew_pdfs/ and they contain exactly what C1
+    needs:
+
+      week 4  of 2023:  Kenya Cholera Ungraded 19-Oct-22 ... 3 939 cases, 70 deaths,
+                        CFR 1.8%, narrative names 14 counties including Garissa,
+                        Homa Bay, Kiambu and Kajiado
+      week 49 of 2023:  Kenya Cholera Grade 3 ... 12 121 cases, 577 confirmed,
+                        202 deaths
+
+    That IS the 2022-23 outbreak: cases, deaths, dates and affected counties, weekly.
+
+    REMAINING: a parser for the regional table layout (pipeline 09). Kenya appears as a
+    row inside an all-Africa table, so it has to find the Kenya row rather than a
+    cholera row, and the thousands separator is a space ("3 939" = 3,939). Once that
+    exists there is a real weekly case history per county to fit the conditions index
+    against and to score leave-one-outbreak-out.
+
+    UNCHANGED HARD CEILING: the finest geography is still the COUNTY. Ngao alerts by
+    ward. C1 can be scored at county level only, and the code refuses to emit a
+    ward-level cholera figure.
 
 3c. A5 dryer booking - FIVE FIELDS PER SITE
     Four real NCPB sites are recorded, three of them in wards Ngao already alerts on

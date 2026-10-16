@@ -341,10 +341,12 @@ def cmd_discover() -> None:
     import time
 
     BASE = "https://www.afro.who.int"
-    WANT = re.compile(r"bulletin|situation|outbreak|emergenc|epidemiolog", re.I)
+    EMPTY_PAGE_LIMIT = 4
+    WANT = re.compile(r"bulletin|situation|outbreak|emergenc|epidemiolog|cholera", re.I)
 
     landings: set[str] = set()
-    for page in range(0, 25):
+    empty = 0
+    for page in range(0, 60):
         url = BASE + "/countries/kenya/publications?page=" + str(page)
         try:
             html = _get(url)
@@ -353,8 +355,19 @@ def cmd_discover() -> None:
             break
         hits = set(re.findall(r'href="(/countries/kenya/publication/[^"#?]+)"', html))
         if not hits:
-            print("  listing page", page, "no publication links, stopping")
-            break
+            # Do NOT stop here. An earlier version broke on the first empty page and
+            # quit at page 8, missing the 2022-23 Weekly Regional Cholera Bulletins that
+            # sit on later pages - which is exactly the case history C1 needs. One empty
+            # page can be a transient fetch failure or a gap in the listing, so keep
+            # going and only give up after EMPTY_PAGE_LIMIT consecutive empties.
+            empty += 1
+            print("  listing page", page, "empty", f"({empty}/{EMPTY_PAGE_LIMIT})")
+            if empty >= EMPTY_PAGE_LIMIT:
+                print("  stopping: no publication links for", empty, "pages in a row")
+                break
+            time.sleep(0.5)
+            continue
+        empty = 0
         landings |= {BASE + h for h in hits}
         print("  listing page", page, ":", len(hits), "publications (total", len(landings), ")")
         time.sleep(0.5)
