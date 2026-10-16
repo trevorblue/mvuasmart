@@ -1,0 +1,56 @@
+source_file,status,layout,grade,cases_cumulative,new_cases,cases_confirmed,deaths,new_deaths,case_fatality_rate_pct,case_contacts,counties_reporting,recovered,reporting_period_start,county_counts_json,counties_named,header_fields,raw_numbers,deaths_note
+2025_20ETHIOPIA_20HEALTH_20EMERGENCY_20INVESTMENT_20CASE__20May_202025.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+2beb926d.pdf,parsed,summary_table,Grade 3,42,,,,,2.4,,,,21 Feb 2025,{},Migori,,42;8;1;2.4%;179;21;2025;3,not read: column position varies between editions
+AIRA_20Infodemic_20Insights_20Reports_2010-23_20July_202025.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Annual_20Report_202025.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+EPI_20Bulletin_20Q1-Q2_202026.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+EPR_202026_20APRIL_20pdf.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+IHERP-Marburg-8November2017-FINAL.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Kenya_20Emergency_20Preparedness_20and_20Response_20Weekly_20Bulletin_20_7C_2012_20March_202025_20.pdf,parsed,summary_table,Grade 3,42,,,,,2.4,,,,21 Feb 2025,{},Migori,,42;8;1;2.4%;179;21;2025;3,not read: column position varies between editions
+Maternal_20Mental_20Health_20Policy_20.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Newsletter_20OMS_20Q2_202026_20ENG_0.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Newsletter_20Q2_202026_20full.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+One_20pager_20print.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Q2_20Pandemic_20Fund_20Newsletter_20_282_29.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WHO_20KENYA_20April_202025_20EPR_20Bulletin.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WHO_20Kenya_20Bulletin_20February_202024.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WHO_20Kenya_20Bulletin_20January_202025.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WHO_20Kenya_20Bulletin_20May_202024.pdf,unreadable,,,,,,,,,,,,,,,,,
+WHO_20Kenya_20Bulletin_20November_202023.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WHO_20Kenya_20EPR_20Bulletin_20June_202025.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WHO_20Newsletter_20Q2-2026_20Zambia.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+WeeK_2017_20Situation_20Report_0.pdf,unreadable,,,,,,,,,,,,,,,,,
+Week_2010_20Situation_20Report._20pdf_0.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_2011_20March_20Key_20Emergency_20_28EPR_29_20Bulletin_20.pdf_20Compressed_20.pdf,parsed,summary_table,Grade 3,43,,,,,,,,,21 Feb 2025,{},Kisii;Migori;Nairobi,cases_cumulative;cases_confirmed;deaths;case_contacts,43;12;1;2.3;179;2;21;2025;3,not read: column position varies between editions
+Week_2011_20Situation_20Report_20.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_2012_20Situation_20Report_20.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_2016_20Situation_20Report_20_0.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Week_2018_20Situation_20Report_20_0.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Week_2019_20Situation_20Report_0.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Week_2020_20Situation_20Report_20.pdf,not_a_cholera_report,,,,,,,,,,,,,,,,,
+Week_2021_20Situation_20Report_0.pdf,parsed,summary_table,"Protracted
+",1,,,,,0,,,,1 May 2026,{},Garissa,cases_confirmed;case_contacts;counties_reporting,1;1;0;0%;N/A;1;2026,not read: column position varies between editions
+Week_2022_20Sitaution_20Report_20_0.pdf,parsed,summary_table,"Protracted
+2",22,,,,,0,,,,1 May 2026,{},Garissa,cases_confirmed;case_contacts;counties_reporting,22;1;0;0%;N/A;1;2026,not read: column position varies between editions
+Week_2023_20SItuation_20Report_0.pdf,parsed,summary_table,"Protracted
+",32,,,,,0,,,,13 May 2026,{},Garissa,,32;0;0%;N/A;1;13;2026,not read: column position varies between editions
+Week_2024_20Situation_20Report_20_0.pdf,parsed,summary_table,,37,,,,,0,,,,2 May 2026,"{""Garissa"": 4, ""Nairobi"": 1}",Garissa;Nairobi,,37;2;0;0%;N/A;2;2026,not read: column position varies between editions
+Week_2025_20Situation_20Report_20_0.pdf,parsed,summary_table,,40,,,,,0,,,,2 May 2026,"{""Garissa"": 3}",Garissa;Nairobi,,40;2;0;0%;N/A;2;2026,not read: column position varies between editions
+Week_2026_20Sitaution_20Report_0.pdf,parsed,summary_table,,40,,,,,0,,,,2 May 2026,{},,,40;2;0;0%;N/A;2;2026,not read: column position varies between editions
+Week_2027_20Situation_20Report._20pdf_0.pdf,parsed,summary_table,Protracted 3,40,,,,,0,,,,2 May 2026,{},Nairobi,,40;2;0;0%;N/A;2;2026;3,not read: column position varies between editions
+Week_2028_20Sitaution_20Report_0.pdf,parsed,summary_table,,40,,,,,2.5,,,,2 May 2026,{},Garissa;Nairobi,,40;2;1;2.5%;N/A;2;2026,not read: column position varies between editions
+Week_2029_20Situation_20Report_0.pdf,parsed,summary_table,Protracted 3,40,,,,,2.5,,,,2 May 2026,{},,,40;0;2;1;2.5%;N/A;2;2026;3,not read: column position varies between editions
+Week_2030_20Situation_20Report_20_0.Pdf,parsed,summary_table,,,,,,,,,,,26th July 2026,{},,,,not read: column position varies between editions
+Week_2031_20Situation_20Report_0.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_2032_20Sitaution_20Report_0.pdf,parsed,summary_table,,,,,,,,,,,9th August 2026,{},,,,not read: column position varies between editions
+Week_2033_20Sitauation_20Report.pdf,parsed,summary_table,,,,,,,,,,,16th August 2026,{},,,,not read: column position varies between editions
+Week_2034_20Situation_20Report_0.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_2035_20Situation_20Report_0.pdf,parsed,summary_table,,,,,,,,,,,30th August 2026,{},,,,not read: column position varies between editions
+Week_2036_20Situation_20Report.pdf,parsed,summary_table,,,,,,,,,,,6th September 2026,{},,,,not read: column position varies between editions
+Week_2037_20Situation_20Report.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_2038_20Situation_20Report_0.pdf,parsed,summary_table,Grade 3,1,,,,,0.0,,,,20th September 2026,{},Nairobi,,1;1;1;0;0;0.0%;1;3,not read: column position varies between editions
+Week_2039_20Situation_20Report_0.pdf,parsed,summary_table,Grade 3,1,,,,,0.0,,,,27th September 2026,{},Nairobi,,1;0;1;0;0;0.0%;1;3,not read: column position varies between editions
+Week_206_20Situation_20Report.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_207_20Situation_20Report.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+Week_208_20_20Situation_20Report_20.pdf,no_cholera_section,,,,,,,,,,,,,,,,,
+d256fdfe.pdf,parsed,summary_table,Grade 3,171,,,,,5.2,,,,21 Feb 2025,"{""Kisumu"": 37, ""Nairobi"": 6}",Kisumu;Nairobi,cases_cumulative;cases_confirmed;deaths;case_contacts,171;32;9;5.2%;3;21;2025;3,not read: column position varies between editions
