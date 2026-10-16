@@ -1,0 +1,6 @@
+county,human_cases_2006,wards,wards_flagged_ACT,first_ACT,days_before_index_case,days_before_vaccination,ward_days_scored
+garissa,300,30,22,2006-12-26,-26,13,300
+kilifi,46,35,5,2006-12-10,-10,29,349
+wajir,26,30,27,2006-12-10,-10,29,300
+tana_river,16,15,7,2006-12-10,-10,29,150
+mandera,0,30,18,2006-12-10,-10,29,300

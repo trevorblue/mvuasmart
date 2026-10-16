@@ -1,0 +1,152 @@
+NGAO - DATA AND MODELS: WHAT IS STILL BEING WORKED ON
+Trevor Anjeyo, role A (data and models). Written 15 October 2026, ~21:00 EAT.
+
+Read HANDOVER.md first. This file is only the open list.
+
+IMPORTANT FOR THE DASHBOARD TEAM
+--------------------------------
+Nothing on this list changes the database schema, and nothing changes the four SQL
+files in db/fixes/ or the shape of db/load/risk_scores_*.csv.
+
+    You can wire the dashboard NOW. Expect one more push of numbers, not structure.
+
+If a later push changes a measured number, it will be because a test was run that had
+not been run before, and HANDOVER.md will be updated in the same commit.
+
+
+=====================================================================
+1. THE SEALED HOLDOUT - NOT YET OPENED          << biggest open item
+=====================================================================
+Uasin Gishu 2019 and 2021 were locked away at the start and have never been looked at.
+Every A1 and A2 number quoted anywhere - ROC-AUC 0.948, Brier skill +0.085 - comes from
+years the models learned from, which always flatters.
+
+The sealed test is the only honest estimate of how the models behave on a year they
+have never seen. It is one command. It can only be run ONCE, because after we look,
+every later decision is contaminated by knowing the answer.
+
+Status: waiting on a go-ahead. All three preconditions are met - A1 and A2 are frozen,
+the 0.15 threshold is decided, and the rainfall work that could still have changed a
+model is finished and verified complete (457/457 days, 444/444 months).
+
+Note: 2019 is an El Nino year and 2021 is a La Nina year, so opening it gives one
+honest observation per ENSO phase.
+
+WHAT THE SLIDE SHOULD SAY UNTIL IT IS RUN:
+  "Measured on training seasons by leave-one-season-out. A sealed 2019/2021 holdout is
+   reserved and has not been opened."
+That is a strength, not a weakness. It says we did not peek.
+
+
+=====================================================================
+2. THE FOUR SQL FILES ARE WRITTEN BUT NOT APPLIED
+=====================================================================
+db/fixes/01_alert_types.sql        adds B2,B3,B4,C1,C2,C3; fixes the B1/B3 mislabel
+db/fixes/02_honest_demo_rows.sql   adds is_demo, rebuilds v_scorecard
+db/fixes/03_c2_c3_routing.sql      wires C2 and C3 from their parents
+db/fixes/04_model_scoring.sql      loads A1 and A2 into Oracle as coefficients
+
+None of them have been run against NgaoDB. I did not run them because they write to the
+shared team database and that is a decision for the team, not for me, the night before
+a pitch.
+
+UNTIL 01 AND 02 ARE APPLIED:
+  - the invented confidence_pct is still live, in 162 message bodies
+  - B1 still reads "Rift Valley fever risk" when it should be river flood
+  - B2, B3, B4, C1, C2, C3 do not exist in the database at all
+  - 90 alerts back-dated to 2006 still show as status SENT with no demo flag
+
+This is the most visible remaining problem. It is also about an hour of work.
+
+
+=====================================================================
+3. KNOWN GAPS THAT NEED DATA WE DO NOT HAVE
+=====================================================================
+
+3a. B3 Rift Valley fever, stage 2 - LIVESTOCK ABORTION REPORTS
+    The two-stage rule is built. Stage 2 cannot fire without reports of livestock
+    abortions or deaths of young animals, so right now every B3 row is WATCH at most.
+    In 2018 that signal preceded the first human case by about a week, while our
+    weather signal trailed it by a week. It is the difference between a system that
+    warns and one that confirms.
+    The data is the KABS syndromic surveillance system, run by Kenya's Directorate of
+    Veterinary Services with Washington State University. NOT PUBLIC - no portal, no
+    dataset, no licence. EMPRES-i and WAHIS have nothing for Kenya RVF either.
+    This is a partnership request to DVS, ILRI or WSU. It cannot be downloaded.
+
+3b. C1 cholera - CASE HISTORY FOR CALIBRATION
+    The conditions index is built and runs. It has never been calibrated against
+    cholera cases, so probability is deliberately null.
+    Two parsers now read the WHO bulletins. Of 52 PDFs: 20 parsed, 21 correctly refused
+    as not cholera reports (most are Ebola readiness reports), 9 with no cholera
+    section, 2 unreadable. What comes out is correct and tiny - the 2026 reports
+    describe one or two cases at a time.
+    The history worth fitting is the 2022-23 outbreak, 16 counties and 85 deaths. Those
+    bulletins are not in the 62 publications the crawl found. Finding them is the next
+    step, and it is manual URL collection, not code.
+    HARD CEILING: the finest public geography is the COUNTY. Ngao alerts by ward. C1
+    can be scored at county level only, for ever, unless Ministry of Health line lists
+    become available. The code refuses to emit a ward-level cholera figure.
+
+3c. A5 dryer booking - FIVE FIELDS PER SITE
+    Four real NCPB sites are recorded, three of them in wards Ngao already alerts on
+    (Moi's Bridge 27017, Ziwa 27031, Ainabkoi/Olare 27001).
+    Not published anywhere: capacity in tonnes/day, operating hours, telephone, GPS,
+    and the ward of the Eldoret depot. These are demo-filled in dryer_sites_demo.csv
+    and every output row names them in a demo_fields column.
+    One phone call to the NCPB North Rift regional office in Eldoret closes this.
+
+3d. B2 flash flood - SUB-DAILY RAINFALL
+    B2 shares A4's code and inherits its validated ward ranking, but the blueprint asks
+    for "flash flood within 2 days" and we only use DAILY rain totals. A flash flood is
+    a two-hour event. Daily data cannot see it.
+    GFS does publish 6-hourly steps and we already sum them, so a 6-hour maximum
+    intensity feature is available and not yet built.
+
+3e. B1 river flood - NEVER TESTED
+    The rule uses GloFAS's own 5-year-threshold flagging and glofas_daily.csv is on
+    disk, but it has never been replayed against an observed flood, so there is no
+    accuracy number. The 2018 Tana floods would be the obvious test.
+
+
+=====================================================================
+4. WORK THAT IS SCOPED AND NOT DONE
+=====================================================================
+- La Nina check for the FLOOD rule. B4 is now validated in both ENSO phases, the flood
+  rule is not. All four measured flood events (2006, 2007, 2011, 2015) are El Nino or
+  neutral. La Nina years flood less, so there may be too few events - worth checking
+  rather than assuming.
+- La Nina check for B3. Both reference outbreaks are El Nino. Confirming the rule stays
+  quiet through 2020-2022 would be a cheap, meaningful true-negative test.
+- Madden-Julian Oscillation. The genuine missing driver: 30-60 day tropical rainfall
+  pulses, which sit between A2's 2 days and the seasonal model's 3 months. Nobody has
+  collected it. Would most plausibly help A1 and A2.
+- Horizon sweep for B4. It is validated at 48 days, one point inside the 4-8 week
+  window the blueprint asks for. A sweep would show how fast the skill decays.
+- Models are trained on UASIN GISHU ONLY. A1 and A2 do not exist for the herder
+  counties, which have rules and the drought forecast but no trained rainfall model.
+  Garissa, Wajir, Mandera and Tana River would each need a GFS export per season.
+
+
+=====================================================================
+5. THINGS THAT ARE FINISHED AND WILL NOT CHANGE
+=====================================================================
+- A2 threshold = 0.15. Ratified, recorded in thresholds.py with the measurement.
+- The drought index land-cover and trend corrections.
+- The flood susceptibility term, validated on three held-out events.
+- The lagged GFS ensemble for A2.
+- The CHIRPS retry backoff.
+- The B3 two-stage split.
+- The decision that confidence_pct is NULL unless a real measure exists.
+- The rule that demo data may fill a screen and may never produce a performance number.
+
+
+=====================================================================
+6. IF I AM NOT REACHABLE
+=====================================================================
+Everything is reproducible from the repository. HANDOVER.md section 6 lists every
+command. The tests pass: cd data/models && python -m pytest tests/ -q  -> 31 passed.
+
+The one thing nobody should do without reading artifacts/RVF_2018_RESULT.md first is
+claim that Rift Valley fever detection is validated. It is not, we proved it is not,
+and saying otherwise is the single easiest way to lose credibility on stage.

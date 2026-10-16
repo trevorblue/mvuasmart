@@ -1,0 +1,37 @@
+{
+  "county": "mandera",
+  "verdict": "BEATS both baselines",
+  "scores": {
+    "Ngao forecast": {
+      "brier": 0.1769,
+      "pr_auc": 0.8683,
+      "roc_auc": 0.8892,
+      "skill_vs_climatology": 0.2651,
+      "skill_vs_persistence": 0.2035
+    },
+    "climatology": {
+      "brier": 0.2407,
+      "pr_auc": 0.6394,
+      "roc_auc": 0.6187,
+      "skill_vs_climatology": 0.0,
+      "skill_vs_persistence": -0.0837
+    },
+    "persistence": {
+      "brier": 0.2221,
+      "pr_auc": 0.7063,
+      "roc_auc": 0.7783,
+      "skill_vs_climatology": 0.0773,
+      "skill_vs_persistence": 0.0
+    },
+    "_meta": {
+      "n": 6047,
+      "wards": 30,
+      "years": [
+        2002,
+        2023
+      ],
+      "base_rate": 0.4964,
+      "horizon_days": 48
+    }
+  }
+}

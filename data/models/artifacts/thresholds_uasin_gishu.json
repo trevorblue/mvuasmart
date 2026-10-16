@@ -1,0 +1,1857 @@
+{
+  "county": "uasin_gishu",
+  "rain_source": "chirps",
+  "chosen_on": "training seasons only",
+  "A1": {
+    "alert_type": "A1",
+    "miss_cost_relative_to_false_alarm": 0.5,
+    "minimum_threshold": 0.5,
+    "chosen_threshold": 0.69,
+    "at_chosen": {
+      "alerts": 15226,
+      "hits": 14139,
+      "false_alarms": 1087,
+      "missed": 2746,
+      "catches_pct": 83.7,
+      "right_pct": 92.9
+    },
+    "curve": [
+      {
+        "threshold": 0.05,
+        "alerts": 20911,
+        "hits": 16860,
+        "false_alarms": 4051,
+        "missed": 25,
+        "recall": 0.9985,
+        "precision": 0.8063,
+        "cost": 4063.5
+      },
+      {
+        "threshold": 0.06,
+        "alerts": 20904,
+        "hits": 16860,
+        "false_alarms": 4044,
+        "missed": 25,
+        "recall": 0.9985,
+        "precision": 0.8065,
+        "cost": 4056.5
+      },
+      {
+        "threshold": 0.07,
+        "alerts": 20904,
+        "hits": 16860,
+        "false_alarms": 4044,
+        "missed": 25,
+        "recall": 0.9985,
+        "precision": 0.8065,
+        "cost": 4056.5
+      },
+      {
+        "threshold": 0.08,
+        "alerts": 20786,
+        "hits": 16855,
+        "false_alarms": 3931,
+        "missed": 30,
+        "recall": 0.9982,
+        "precision": 0.8109,
+        "cost": 3946.0
+      },
+      {
+        "threshold": 0.09,
+        "alerts": 20747,
+        "hits": 16852,
+        "false_alarms": 3895,
+        "missed": 33,
+        "recall": 0.998,
+        "precision": 0.8123,
+        "cost": 3911.5
+      },
+      {
+        "threshold": 0.1,
+        "alerts": 20747,
+        "hits": 16852,
+        "false_alarms": 3895,
+        "missed": 33,
+        "recall": 0.998,
+        "precision": 0.8123,
+        "cost": 3911.5
+      },
+      {
+        "threshold": 0.11,
+        "alerts": 20678,
+        "hits": 16833,
+        "false_alarms": 3845,
+        "missed": 52,
+        "recall": 0.9969,
+        "precision": 0.8141,
+        "cost": 3871.0
+      },
+      {
+        "threshold": 0.12,
+        "alerts": 20514,
+        "hits": 16801,
+        "false_alarms": 3713,
+        "missed": 84,
+        "recall": 0.995,
+        "precision": 0.819,
+        "cost": 3755.0
+      },
+      {
+        "threshold": 0.13,
+        "alerts": 20500,
+        "hits": 16800,
+        "false_alarms": 3700,
+        "missed": 85,
+        "recall": 0.995,
+        "precision": 0.8195,
+        "cost": 3742.5
+      },
+      {
+        "threshold": 0.14,
+        "alerts": 20460,
+        "hits": 16793,
+        "false_alarms": 3667,
+        "missed": 92,
+        "recall": 0.9946,
+        "precision": 0.8208,
+        "cost": 3713.0
+      },
+      {
+        "threshold": 0.15,
+        "alerts": 20459,
+        "hits": 16793,
+        "false_alarms": 3666,
+        "missed": 92,
+        "recall": 0.9946,
+        "precision": 0.8208,
+        "cost": 3712.0
+      },
+      {
+        "threshold": 0.16,
+        "alerts": 20454,
+        "hits": 16791,
+        "false_alarms": 3663,
+        "missed": 94,
+        "recall": 0.9944,
+        "precision": 0.8209,
+        "cost": 3710.0
+      },
+      {
+        "threshold": 0.17,
+        "alerts": 20380,
+        "hits": 16765,
+        "false_alarms": 3615,
+        "missed": 120,
+        "recall": 0.9929,
+        "precision": 0.8226,
+        "cost": 3675.0
+      },
+      {
+        "threshold": 0.18,
+        "alerts": 20379,
+        "hits": 16765,
+        "false_alarms": 3614,
+        "missed": 120,
+        "recall": 0.9929,
+        "precision": 0.8227,
+        "cost": 3674.0
+      },
+      {
+        "threshold": 0.19,
+        "alerts": 20379,
+        "hits": 16765,
+        "false_alarms": 3614,
+        "missed": 120,
+        "recall": 0.9929,
+        "precision": 0.8227,
+        "cost": 3674.0
+      },
+      {
+        "threshold": 0.2,
+        "alerts": 20379,
+        "hits": 16765,
+        "false_alarms": 3614,
+        "missed": 120,
+        "recall": 0.9929,
+        "precision": 0.8227,
+        "cost": 3674.0
+      },
+      {
+        "threshold": 0.21,
+        "alerts": 20334,
+        "hits": 16758,
+        "false_alarms": 3576,
+        "missed": 127,
+        "recall": 0.9925,
+        "precision": 0.8241,
+        "cost": 3639.5
+      },
+      {
+        "threshold": 0.22,
+        "alerts": 20334,
+        "hits": 16758,
+        "false_alarms": 3576,
+        "missed": 127,
+        "recall": 0.9925,
+        "precision": 0.8241,
+        "cost": 3639.5
+      },
+      {
+        "threshold": 0.23,
+        "alerts": 20324,
+        "hits": 16752,
+        "false_alarms": 3572,
+        "missed": 133,
+        "recall": 0.9921,
+        "precision": 0.8242,
+        "cost": 3638.5
+      },
+      {
+        "threshold": 0.24,
+        "alerts": 20236,
+        "hits": 16711,
+        "false_alarms": 3525,
+        "missed": 174,
+        "recall": 0.9897,
+        "precision": 0.8258,
+        "cost": 3612.0
+      },
+      {
+        "threshold": 0.25,
+        "alerts": 20141,
+        "hits": 16683,
+        "false_alarms": 3458,
+        "missed": 202,
+        "recall": 0.988,
+        "precision": 0.8283,
+        "cost": 3559.0
+      },
+      {
+        "threshold": 0.26,
+        "alerts": 20141,
+        "hits": 16683,
+        "false_alarms": 3458,
+        "missed": 202,
+        "recall": 0.988,
+        "precision": 0.8283,
+        "cost": 3559.0
+      },
+      {
+        "threshold": 0.27,
+        "alerts": 20141,
+        "hits": 16683,
+        "false_alarms": 3458,
+        "missed": 202,
+        "recall": 0.988,
+        "precision": 0.8283,
+        "cost": 3559.0
+      },
+      {
+        "threshold": 0.28,
+        "alerts": 20141,
+        "hits": 16683,
+        "false_alarms": 3458,
+        "missed": 202,
+        "recall": 0.988,
+        "precision": 0.8283,
+        "cost": 3559.0
+      },
+      {
+        "threshold": 0.29,
+        "alerts": 20104,
+        "hits": 16660,
+        "false_alarms": 3444,
+        "missed": 225,
+        "recall": 0.9867,
+        "precision": 0.8287,
+        "cost": 3556.5
+      },
+      {
+        "threshold": 0.3,
+        "alerts": 20103,
+        "hits": 16660,
+        "false_alarms": 3443,
+        "missed": 225,
+        "recall": 0.9867,
+        "precision": 0.8287,
+        "cost": 3555.5
+      },
+      {
+        "threshold": 0.31,
+        "alerts": 20085,
+        "hits": 16655,
+        "false_alarms": 3430,
+        "missed": 230,
+        "recall": 0.9864,
+        "precision": 0.8292,
+        "cost": 3545.0
+      },
+      {
+        "threshold": 0.32,
+        "alerts": 20085,
+        "hits": 16655,
+        "false_alarms": 3430,
+        "missed": 230,
+        "recall": 0.9864,
+        "precision": 0.8292,
+        "cost": 3545.0
+      },
+      {
+        "threshold": 0.33,
+        "alerts": 20060,
+        "hits": 16642,
+        "false_alarms": 3418,
+        "missed": 243,
+        "recall": 0.9856,
+        "precision": 0.8296,
+        "cost": 3539.5
+      },
+      {
+        "threshold": 0.34,
+        "alerts": 20040,
+        "hits": 16637,
+        "false_alarms": 3403,
+        "missed": 248,
+        "recall": 0.9853,
+        "precision": 0.8302,
+        "cost": 3527.0
+      },
+      {
+        "threshold": 0.35,
+        "alerts": 19860,
+        "hits": 16569,
+        "false_alarms": 3291,
+        "missed": 316,
+        "recall": 0.9813,
+        "precision": 0.8343,
+        "cost": 3449.0
+      },
+      {
+        "threshold": 0.36,
+        "alerts": 19859,
+        "hits": 16569,
+        "false_alarms": 3290,
+        "missed": 316,
+        "recall": 0.9813,
+        "precision": 0.8343,
+        "cost": 3448.0
+      },
+      {
+        "threshold": 0.37,
+        "alerts": 19766,
+        "hits": 16555,
+        "false_alarms": 3211,
+        "missed": 330,
+        "recall": 0.9805,
+        "precision": 0.8375,
+        "cost": 3376.0
+      },
+      {
+        "threshold": 0.38,
+        "alerts": 19572,
+        "hits": 16485,
+        "false_alarms": 3087,
+        "missed": 400,
+        "recall": 0.9763,
+        "precision": 0.8423,
+        "cost": 3287.0
+      },
+      {
+        "threshold": 0.39,
+        "alerts": 19445,
+        "hits": 16448,
+        "false_alarms": 2997,
+        "missed": 437,
+        "recall": 0.9741,
+        "precision": 0.8459,
+        "cost": 3215.5
+      },
+      {
+        "threshold": 0.4,
+        "alerts": 19399,
+        "hits": 16426,
+        "false_alarms": 2973,
+        "missed": 459,
+        "recall": 0.9728,
+        "precision": 0.8467,
+        "cost": 3202.5
+      },
+      {
+        "threshold": 0.41,
+        "alerts": 19218,
+        "hits": 16322,
+        "false_alarms": 2896,
+        "missed": 563,
+        "recall": 0.9667,
+        "precision": 0.8493,
+        "cost": 3177.5
+      },
+      {
+        "threshold": 0.42,
+        "alerts": 19214,
+        "hits": 16319,
+        "false_alarms": 2895,
+        "missed": 566,
+        "recall": 0.9665,
+        "precision": 0.8493,
+        "cost": 3178.0
+      },
+      {
+        "threshold": 0.43,
+        "alerts": 19189,
+        "hits": 16313,
+        "false_alarms": 2876,
+        "missed": 572,
+        "recall": 0.9661,
+        "precision": 0.8501,
+        "cost": 3162.0
+      },
+      {
+        "threshold": 0.44,
+        "alerts": 19189,
+        "hits": 16313,
+        "false_alarms": 2876,
+        "missed": 572,
+        "recall": 0.9661,
+        "precision": 0.8501,
+        "cost": 3162.0
+      },
+      {
+        "threshold": 0.45,
+        "alerts": 19108,
+        "hits": 16289,
+        "false_alarms": 2819,
+        "missed": 596,
+        "recall": 0.9647,
+        "precision": 0.8525,
+        "cost": 3117.0
+      },
+      {
+        "threshold": 0.46,
+        "alerts": 19108,
+        "hits": 16289,
+        "false_alarms": 2819,
+        "missed": 596,
+        "recall": 0.9647,
+        "precision": 0.8525,
+        "cost": 3117.0
+      },
+      {
+        "threshold": 0.47,
+        "alerts": 19070,
+        "hits": 16277,
+        "false_alarms": 2793,
+        "missed": 608,
+        "recall": 0.964,
+        "precision": 0.8535,
+        "cost": 3097.0
+      },
+      {
+        "threshold": 0.48,
+        "alerts": 18943,
+        "hits": 16233,
+        "false_alarms": 2710,
+        "missed": 652,
+        "recall": 0.9614,
+        "precision": 0.8569,
+        "cost": 3036.0
+      },
+      {
+        "threshold": 0.49,
+        "alerts": 18820,
+        "hits": 16210,
+        "false_alarms": 2610,
+        "missed": 675,
+        "recall": 0.96,
+        "precision": 0.8613,
+        "cost": 2947.5
+      },
+      {
+        "threshold": 0.5,
+        "alerts": 18210,
+        "hits": 15957,
+        "false_alarms": 2253,
+        "missed": 928,
+        "recall": 0.945,
+        "precision": 0.8763,
+        "cost": 2717.0
+      },
+      {
+        "threshold": 0.51,
+        "alerts": 18198,
+        "hits": 15953,
+        "false_alarms": 2245,
+        "missed": 932,
+        "recall": 0.9448,
+        "precision": 0.8766,
+        "cost": 2711.0
+      },
+      {
+        "threshold": 0.52,
+        "alerts": 17996,
+        "hits": 15775,
+        "false_alarms": 2221,
+        "missed": 1110,
+        "recall": 0.9343,
+        "precision": 0.8766,
+        "cost": 2776.0
+      },
+      {
+        "threshold": 0.53,
+        "alerts": 17563,
+        "hits": 15558,
+        "false_alarms": 2005,
+        "missed": 1327,
+        "recall": 0.9214,
+        "precision": 0.8858,
+        "cost": 2668.5
+      },
+      {
+        "threshold": 0.54,
+        "alerts": 17419,
+        "hits": 15481,
+        "false_alarms": 1938,
+        "missed": 1404,
+        "recall": 0.9168,
+        "precision": 0.8887,
+        "cost": 2640.0
+      },
+      {
+        "threshold": 0.55,
+        "alerts": 17418,
+        "hits": 15480,
+        "false_alarms": 1938,
+        "missed": 1405,
+        "recall": 0.9168,
+        "precision": 0.8887,
+        "cost": 2640.5
+      },
+      {
+        "threshold": 0.56,
+        "alerts": 17137,
+        "hits": 15273,
+        "false_alarms": 1864,
+        "missed": 1612,
+        "recall": 0.9045,
+        "precision": 0.8912,
+        "cost": 2670.0
+      },
+      {
+        "threshold": 0.57,
+        "alerts": 16816,
+        "hits": 15107,
+        "false_alarms": 1709,
+        "missed": 1778,
+        "recall": 0.8947,
+        "precision": 0.8984,
+        "cost": 2598.0
+      },
+      {
+        "threshold": 0.58,
+        "alerts": 16814,
+        "hits": 15107,
+        "false_alarms": 1707,
+        "missed": 1778,
+        "recall": 0.8947,
+        "precision": 0.8985,
+        "cost": 2596.0
+      },
+      {
+        "threshold": 0.59,
+        "alerts": 16766,
+        "hits": 15079,
+        "false_alarms": 1687,
+        "missed": 1806,
+        "recall": 0.893,
+        "precision": 0.8994,
+        "cost": 2590.0
+      },
+      {
+        "threshold": 0.6,
+        "alerts": 16762,
+        "hits": 15077,
+        "false_alarms": 1685,
+        "missed": 1808,
+        "recall": 0.8929,
+        "precision": 0.8995,
+        "cost": 2589.0
+      },
+      {
+        "threshold": 0.61,
+        "alerts": 16293,
+        "hits": 14831,
+        "false_alarms": 1462,
+        "missed": 2054,
+        "recall": 0.8784,
+        "precision": 0.9103,
+        "cost": 2489.0
+      },
+      {
+        "threshold": 0.62,
+        "alerts": 16292,
+        "hits": 14830,
+        "false_alarms": 1462,
+        "missed": 2055,
+        "recall": 0.8783,
+        "precision": 0.9103,
+        "cost": 2489.5
+      },
+      {
+        "threshold": 0.63,
+        "alerts": 16106,
+        "hits": 14702,
+        "false_alarms": 1404,
+        "missed": 2183,
+        "recall": 0.8707,
+        "precision": 0.9128,
+        "cost": 2495.5
+      },
+      {
+        "threshold": 0.64,
+        "alerts": 16030,
+        "hits": 14651,
+        "false_alarms": 1379,
+        "missed": 2234,
+        "recall": 0.8677,
+        "precision": 0.914,
+        "cost": 2496.0
+      },
+      {
+        "threshold": 0.65,
+        "alerts": 16028,
+        "hits": 14649,
+        "false_alarms": 1379,
+        "missed": 2236,
+        "recall": 0.8676,
+        "precision": 0.914,
+        "cost": 2497.0
+      },
+      {
+        "threshold": 0.66,
+        "alerts": 15714,
+        "hits": 14452,
+        "false_alarms": 1262,
+        "missed": 2433,
+        "recall": 0.8559,
+        "precision": 0.9197,
+        "cost": 2478.5
+      },
+      {
+        "threshold": 0.67,
+        "alerts": 15608,
+        "hits": 14390,
+        "false_alarms": 1218,
+        "missed": 2495,
+        "recall": 0.8522,
+        "precision": 0.922,
+        "cost": 2465.5
+      },
+      {
+        "threshold": 0.68,
+        "alerts": 15542,
+        "hits": 14346,
+        "false_alarms": 1196,
+        "missed": 2539,
+        "recall": 0.8496,
+        "precision": 0.923,
+        "cost": 2465.5
+      },
+      {
+        "threshold": 0.69,
+        "alerts": 15226,
+        "hits": 14139,
+        "false_alarms": 1087,
+        "missed": 2746,
+        "recall": 0.8374,
+        "precision": 0.9286,
+        "cost": 2460.0
+      },
+      {
+        "threshold": 0.7,
+        "alerts": 15049,
+        "hits": 13970,
+        "false_alarms": 1079,
+        "missed": 2915,
+        "recall": 0.8274,
+        "precision": 0.9283,
+        "cost": 2536.5
+      },
+      {
+        "threshold": 0.71,
+        "alerts": 15044,
+        "hits": 13965,
+        "false_alarms": 1079,
+        "missed": 2920,
+        "recall": 0.8271,
+        "precision": 0.9283,
+        "cost": 2539.0
+      },
+      {
+        "threshold": 0.72,
+        "alerts": 14687,
+        "hits": 13676,
+        "false_alarms": 1011,
+        "missed": 3209,
+        "recall": 0.8099,
+        "precision": 0.9312,
+        "cost": 2615.5
+      },
+      {
+        "threshold": 0.73,
+        "alerts": 14461,
+        "hits": 13522,
+        "false_alarms": 939,
+        "missed": 3363,
+        "recall": 0.8008,
+        "precision": 0.9351,
+        "cost": 2620.5
+      },
+      {
+        "threshold": 0.74,
+        "alerts": 14185,
+        "hits": 13259,
+        "false_alarms": 926,
+        "missed": 3626,
+        "recall": 0.7853,
+        "precision": 0.9347,
+        "cost": 2739.0
+      },
+      {
+        "threshold": 0.75,
+        "alerts": 13497,
+        "hits": 12708,
+        "false_alarms": 789,
+        "missed": 4177,
+        "recall": 0.7526,
+        "precision": 0.9415,
+        "cost": 2877.5
+      },
+      {
+        "threshold": 0.76,
+        "alerts": 12799,
+        "hits": 12107,
+        "false_alarms": 692,
+        "missed": 4778,
+        "recall": 0.717,
+        "precision": 0.9459,
+        "cost": 3081.0
+      },
+      {
+        "threshold": 0.77,
+        "alerts": 12799,
+        "hits": 12107,
+        "false_alarms": 692,
+        "missed": 4778,
+        "recall": 0.717,
+        "precision": 0.9459,
+        "cost": 3081.0
+      },
+      {
+        "threshold": 0.78,
+        "alerts": 12401,
+        "hits": 11762,
+        "false_alarms": 639,
+        "missed": 5123,
+        "recall": 0.6966,
+        "precision": 0.9485,
+        "cost": 3200.5
+      },
+      {
+        "threshold": 0.79,
+        "alerts": 11962,
+        "hits": 11376,
+        "false_alarms": 586,
+        "missed": 5509,
+        "recall": 0.6737,
+        "precision": 0.951,
+        "cost": 3340.5
+      },
+      {
+        "threshold": 0.8,
+        "alerts": 11962,
+        "hits": 11376,
+        "false_alarms": 586,
+        "missed": 5509,
+        "recall": 0.6737,
+        "precision": 0.951,
+        "cost": 3340.5
+      },
+      {
+        "threshold": 0.81,
+        "alerts": 11796,
+        "hits": 11226,
+        "false_alarms": 570,
+        "missed": 5659,
+        "recall": 0.6649,
+        "precision": 0.9517,
+        "cost": 3399.5
+      },
+      {
+        "threshold": 0.82,
+        "alerts": 11589,
+        "hits": 11038,
+        "false_alarms": 551,
+        "missed": 5847,
+        "recall": 0.6537,
+        "precision": 0.9525,
+        "cost": 3474.5
+      },
+      {
+        "threshold": 0.83,
+        "alerts": 11346,
+        "hits": 10825,
+        "false_alarms": 521,
+        "missed": 6060,
+        "recall": 0.6411,
+        "precision": 0.9541,
+        "cost": 3551.0
+      },
+      {
+        "threshold": 0.84,
+        "alerts": 11334,
+        "hits": 10813,
+        "false_alarms": 521,
+        "missed": 6072,
+        "recall": 0.6404,
+        "precision": 0.954,
+        "cost": 3557.0
+      },
+      {
+        "threshold": 0.85,
+        "alerts": 11329,
+        "hits": 10810,
+        "false_alarms": 519,
+        "missed": 6075,
+        "recall": 0.6402,
+        "precision": 0.9542,
+        "cost": 3556.5
+      },
+      {
+        "threshold": 0.86,
+        "alerts": 10996,
+        "hits": 10512,
+        "false_alarms": 484,
+        "missed": 6373,
+        "recall": 0.6226,
+        "precision": 0.956,
+        "cost": 3670.5
+      },
+      {
+        "threshold": 0.87,
+        "alerts": 10518,
+        "hits": 10115,
+        "false_alarms": 403,
+        "missed": 6770,
+        "recall": 0.5991,
+        "precision": 0.9617,
+        "cost": 3788.0
+      },
+      {
+        "threshold": 0.88,
+        "alerts": 10387,
+        "hits": 9998,
+        "false_alarms": 389,
+        "missed": 6887,
+        "recall": 0.5921,
+        "precision": 0.9625,
+        "cost": 3832.5
+      },
+      {
+        "threshold": 0.89,
+        "alerts": 10387,
+        "hits": 9998,
+        "false_alarms": 389,
+        "missed": 6887,
+        "recall": 0.5921,
+        "precision": 0.9625,
+        "cost": 3832.5
+      },
+      {
+        "threshold": 0.9,
+        "alerts": 10341,
+        "hits": 9958,
+        "false_alarms": 383,
+        "missed": 6927,
+        "recall": 0.5898,
+        "precision": 0.963,
+        "cost": 3846.5
+      },
+      {
+        "threshold": 0.91,
+        "alerts": 10245,
+        "hits": 9870,
+        "false_alarms": 375,
+        "missed": 7015,
+        "recall": 0.5845,
+        "precision": 0.9634,
+        "cost": 3882.5
+      },
+      {
+        "threshold": 0.92,
+        "alerts": 9660,
+        "hits": 9334,
+        "false_alarms": 326,
+        "missed": 7551,
+        "recall": 0.5528,
+        "precision": 0.9663,
+        "cost": 4101.5
+      },
+      {
+        "threshold": 0.93,
+        "alerts": 9311,
+        "hits": 9013,
+        "false_alarms": 298,
+        "missed": 7872,
+        "recall": 0.5338,
+        "precision": 0.968,
+        "cost": 4234.0
+      },
+      {
+        "threshold": 0.94,
+        "alerts": 7822,
+        "hits": 7627,
+        "false_alarms": 195,
+        "missed": 9258,
+        "recall": 0.4517,
+        "precision": 0.9751,
+        "cost": 4824.0
+      },
+      {
+        "threshold": 0.95,
+        "alerts": 7173,
+        "hits": 7011,
+        "false_alarms": 162,
+        "missed": 9874,
+        "recall": 0.4152,
+        "precision": 0.9774,
+        "cost": 5099.0
+      }
+    ]
+  },
+  "A2": {
+    "alert_type": "A2",
+    "miss_cost_relative_to_false_alarm": 8.0,
+    "minimum_threshold": 0.15,
+    "chosen_threshold": 0.15,
+    "at_chosen": {
+      "alerts": 2208,
+      "hits": 543,
+      "false_alarms": 1665,
+      "missed": 502,
+      "catches_pct": 52.0,
+      "right_pct": 24.6
+    },
+    "curve": [
+      {
+        "threshold": 0.05,
+        "alerts": 3945,
+        "hits": 727,
+        "false_alarms": 3218,
+        "missed": 318,
+        "recall": 0.6957,
+        "precision": 0.1843,
+        "cost": 5762.0
+      },
+      {
+        "threshold": 0.06,
+        "alerts": 3932,
+        "hits": 726,
+        "false_alarms": 3206,
+        "missed": 319,
+        "recall": 0.6947,
+        "precision": 0.1846,
+        "cost": 5758.0
+      },
+      {
+        "threshold": 0.07,
+        "alerts": 3717,
+        "hits": 719,
+        "false_alarms": 2998,
+        "missed": 326,
+        "recall": 0.688,
+        "precision": 0.1934,
+        "cost": 5606.0
+      },
+      {
+        "threshold": 0.08,
+        "alerts": 3669,
+        "hits": 717,
+        "false_alarms": 2952,
+        "missed": 328,
+        "recall": 0.6861,
+        "precision": 0.1954,
+        "cost": 5576.0
+      },
+      {
+        "threshold": 0.09,
+        "alerts": 3335,
+        "hits": 691,
+        "false_alarms": 2644,
+        "missed": 354,
+        "recall": 0.6612,
+        "precision": 0.2072,
+        "cost": 5476.0
+      },
+      {
+        "threshold": 0.1,
+        "alerts": 2987,
+        "hits": 653,
+        "false_alarms": 2334,
+        "missed": 392,
+        "recall": 0.6249,
+        "precision": 0.2186,
+        "cost": 5470.0
+      },
+      {
+        "threshold": 0.11,
+        "alerts": 2986,
+        "hits": 653,
+        "false_alarms": 2333,
+        "missed": 392,
+        "recall": 0.6249,
+        "precision": 0.2187,
+        "cost": 5469.0
+      },
+      {
+        "threshold": 0.12,
+        "alerts": 2631,
+        "hits": 597,
+        "false_alarms": 2034,
+        "missed": 448,
+        "recall": 0.5713,
+        "precision": 0.2269,
+        "cost": 5618.0
+      },
+      {
+        "threshold": 0.13,
+        "alerts": 2527,
+        "hits": 582,
+        "false_alarms": 1945,
+        "missed": 463,
+        "recall": 0.5569,
+        "precision": 0.2303,
+        "cost": 5649.0
+      },
+      {
+        "threshold": 0.14,
+        "alerts": 2443,
+        "hits": 566,
+        "false_alarms": 1877,
+        "missed": 479,
+        "recall": 0.5416,
+        "precision": 0.2317,
+        "cost": 5709.0
+      },
+      {
+        "threshold": 0.15,
+        "alerts": 2208,
+        "hits": 543,
+        "false_alarms": 1665,
+        "missed": 502,
+        "recall": 0.5196,
+        "precision": 0.2459,
+        "cost": 5681.0
+      },
+      {
+        "threshold": 0.16,
+        "alerts": 2208,
+        "hits": 543,
+        "false_alarms": 1665,
+        "missed": 502,
+        "recall": 0.5196,
+        "precision": 0.2459,
+        "cost": 5681.0
+      },
+      {
+        "threshold": 0.17,
+        "alerts": 2044,
+        "hits": 520,
+        "false_alarms": 1524,
+        "missed": 525,
+        "recall": 0.4976,
+        "precision": 0.2544,
+        "cost": 5724.0
+      },
+      {
+        "threshold": 0.18,
+        "alerts": 1708,
+        "hits": 473,
+        "false_alarms": 1235,
+        "missed": 572,
+        "recall": 0.4526,
+        "precision": 0.2769,
+        "cost": 5811.0
+      },
+      {
+        "threshold": 0.19,
+        "alerts": 1557,
+        "hits": 438,
+        "false_alarms": 1119,
+        "missed": 607,
+        "recall": 0.4191,
+        "precision": 0.2813,
+        "cost": 5975.0
+      },
+      {
+        "threshold": 0.2,
+        "alerts": 1503,
+        "hits": 430,
+        "false_alarms": 1073,
+        "missed": 615,
+        "recall": 0.4115,
+        "precision": 0.2861,
+        "cost": 5993.0
+      },
+      {
+        "threshold": 0.21,
+        "alerts": 1462,
+        "hits": 425,
+        "false_alarms": 1037,
+        "missed": 620,
+        "recall": 0.4067,
+        "precision": 0.2907,
+        "cost": 5997.0
+      },
+      {
+        "threshold": 0.22,
+        "alerts": 1461,
+        "hits": 425,
+        "false_alarms": 1036,
+        "missed": 620,
+        "recall": 0.4067,
+        "precision": 0.2909,
+        "cost": 5996.0
+      },
+      {
+        "threshold": 0.23,
+        "alerts": 1276,
+        "hits": 390,
+        "false_alarms": 886,
+        "missed": 655,
+        "recall": 0.3732,
+        "precision": 0.3056,
+        "cost": 6126.0
+      },
+      {
+        "threshold": 0.24,
+        "alerts": 1257,
+        "hits": 387,
+        "false_alarms": 870,
+        "missed": 658,
+        "recall": 0.3703,
+        "precision": 0.3079,
+        "cost": 6134.0
+      },
+      {
+        "threshold": 0.25,
+        "alerts": 1169,
+        "hits": 361,
+        "false_alarms": 808,
+        "missed": 684,
+        "recall": 0.3455,
+        "precision": 0.3088,
+        "cost": 6280.0
+      },
+      {
+        "threshold": 0.26,
+        "alerts": 1159,
+        "hits": 360,
+        "false_alarms": 799,
+        "missed": 685,
+        "recall": 0.3445,
+        "precision": 0.3106,
+        "cost": 6279.0
+      },
+      {
+        "threshold": 0.27,
+        "alerts": 964,
+        "hits": 312,
+        "false_alarms": 652,
+        "missed": 733,
+        "recall": 0.2986,
+        "precision": 0.3237,
+        "cost": 6516.0
+      },
+      {
+        "threshold": 0.28,
+        "alerts": 850,
+        "hits": 292,
+        "false_alarms": 558,
+        "missed": 753,
+        "recall": 0.2794,
+        "precision": 0.3435,
+        "cost": 6582.0
+      },
+      {
+        "threshold": 0.29,
+        "alerts": 848,
+        "hits": 291,
+        "false_alarms": 557,
+        "missed": 754,
+        "recall": 0.2785,
+        "precision": 0.3432,
+        "cost": 6589.0
+      },
+      {
+        "threshold": 0.3,
+        "alerts": 529,
+        "hits": 201,
+        "false_alarms": 328,
+        "missed": 844,
+        "recall": 0.1923,
+        "precision": 0.38,
+        "cost": 7080.0
+      },
+      {
+        "threshold": 0.31,
+        "alerts": 501,
+        "hits": 195,
+        "false_alarms": 306,
+        "missed": 850,
+        "recall": 0.1866,
+        "precision": 0.3892,
+        "cost": 7106.0
+      },
+      {
+        "threshold": 0.32,
+        "alerts": 475,
+        "hits": 185,
+        "false_alarms": 290,
+        "missed": 860,
+        "recall": 0.177,
+        "precision": 0.3895,
+        "cost": 7170.0
+      },
+      {
+        "threshold": 0.33,
+        "alerts": 344,
+        "hits": 146,
+        "false_alarms": 198,
+        "missed": 899,
+        "recall": 0.1397,
+        "precision": 0.4244,
+        "cost": 7390.0
+      },
+      {
+        "threshold": 0.34,
+        "alerts": 299,
+        "hits": 132,
+        "false_alarms": 167,
+        "missed": 913,
+        "recall": 0.1263,
+        "precision": 0.4415,
+        "cost": 7471.0
+      },
+      {
+        "threshold": 0.35,
+        "alerts": 298,
+        "hits": 132,
+        "false_alarms": 166,
+        "missed": 913,
+        "recall": 0.1263,
+        "precision": 0.443,
+        "cost": 7470.0
+      },
+      {
+        "threshold": 0.36,
+        "alerts": 298,
+        "hits": 132,
+        "false_alarms": 166,
+        "missed": 913,
+        "recall": 0.1263,
+        "precision": 0.443,
+        "cost": 7470.0
+      },
+      {
+        "threshold": 0.37,
+        "alerts": 298,
+        "hits": 132,
+        "false_alarms": 166,
+        "missed": 913,
+        "recall": 0.1263,
+        "precision": 0.443,
+        "cost": 7470.0
+      },
+      {
+        "threshold": 0.38,
+        "alerts": 298,
+        "hits": 132,
+        "false_alarms": 166,
+        "missed": 913,
+        "recall": 0.1263,
+        "precision": 0.443,
+        "cost": 7470.0
+      },
+      {
+        "threshold": 0.39,
+        "alerts": 297,
+        "hits": 132,
+        "false_alarms": 165,
+        "missed": 913,
+        "recall": 0.1263,
+        "precision": 0.4444,
+        "cost": 7469.0
+      },
+      {
+        "threshold": 0.4,
+        "alerts": 216,
+        "hits": 108,
+        "false_alarms": 108,
+        "missed": 937,
+        "recall": 0.1033,
+        "precision": 0.5,
+        "cost": 7604.0
+      },
+      {
+        "threshold": 0.41,
+        "alerts": 176,
+        "hits": 91,
+        "false_alarms": 85,
+        "missed": 954,
+        "recall": 0.0871,
+        "precision": 0.517,
+        "cost": 7717.0
+      },
+      {
+        "threshold": 0.42,
+        "alerts": 175,
+        "hits": 90,
+        "false_alarms": 85,
+        "missed": 955,
+        "recall": 0.0861,
+        "precision": 0.5143,
+        "cost": 7725.0
+      },
+      {
+        "threshold": 0.43,
+        "alerts": 167,
+        "hits": 87,
+        "false_alarms": 80,
+        "missed": 958,
+        "recall": 0.0833,
+        "precision": 0.521,
+        "cost": 7744.0
+      },
+      {
+        "threshold": 0.44,
+        "alerts": 166,
+        "hits": 86,
+        "false_alarms": 80,
+        "missed": 959,
+        "recall": 0.0823,
+        "precision": 0.5181,
+        "cost": 7752.0
+      },
+      {
+        "threshold": 0.45,
+        "alerts": 166,
+        "hits": 86,
+        "false_alarms": 80,
+        "missed": 959,
+        "recall": 0.0823,
+        "precision": 0.5181,
+        "cost": 7752.0
+      },
+      {
+        "threshold": 0.46,
+        "alerts": 80,
+        "hits": 42,
+        "false_alarms": 38,
+        "missed": 1003,
+        "recall": 0.0402,
+        "precision": 0.525,
+        "cost": 8062.0
+      },
+      {
+        "threshold": 0.47,
+        "alerts": 67,
+        "hits": 36,
+        "false_alarms": 31,
+        "missed": 1009,
+        "recall": 0.0344,
+        "precision": 0.5373,
+        "cost": 8103.0
+      },
+      {
+        "threshold": 0.48,
+        "alerts": 66,
+        "hits": 36,
+        "false_alarms": 30,
+        "missed": 1009,
+        "recall": 0.0344,
+        "precision": 0.5455,
+        "cost": 8102.0
+      },
+      {
+        "threshold": 0.49,
+        "alerts": 65,
+        "hits": 35,
+        "false_alarms": 30,
+        "missed": 1010,
+        "recall": 0.0335,
+        "precision": 0.5385,
+        "cost": 8110.0
+      },
+      {
+        "threshold": 0.5,
+        "alerts": 64,
+        "hits": 34,
+        "false_alarms": 30,
+        "missed": 1011,
+        "recall": 0.0325,
+        "precision": 0.5312,
+        "cost": 8118.0
+      },
+      {
+        "threshold": 0.51,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.52,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.53,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.54,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.55,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.56,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.57,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.58,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.59,
+        "alerts": 50,
+        "hits": 28,
+        "false_alarms": 22,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.56,
+        "cost": 8158.0
+      },
+      {
+        "threshold": 0.6,
+        "alerts": 49,
+        "hits": 28,
+        "false_alarms": 21,
+        "missed": 1017,
+        "recall": 0.0268,
+        "precision": 0.5714,
+        "cost": 8157.0
+      },
+      {
+        "threshold": 0.61,
+        "alerts": 47,
+        "hits": 27,
+        "false_alarms": 20,
+        "missed": 1018,
+        "recall": 0.0258,
+        "precision": 0.5745,
+        "cost": 8164.0
+      },
+      {
+        "threshold": 0.62,
+        "alerts": 47,
+        "hits": 27,
+        "false_alarms": 20,
+        "missed": 1018,
+        "recall": 0.0258,
+        "precision": 0.5745,
+        "cost": 8164.0
+      },
+      {
+        "threshold": 0.63,
+        "alerts": 47,
+        "hits": 27,
+        "false_alarms": 20,
+        "missed": 1018,
+        "recall": 0.0258,
+        "precision": 0.5745,
+        "cost": 8164.0
+      },
+      {
+        "threshold": 0.64,
+        "alerts": 46,
+        "hits": 26,
+        "false_alarms": 20,
+        "missed": 1019,
+        "recall": 0.0249,
+        "precision": 0.5652,
+        "cost": 8172.0
+      },
+      {
+        "threshold": 0.65,
+        "alerts": 46,
+        "hits": 26,
+        "false_alarms": 20,
+        "missed": 1019,
+        "recall": 0.0249,
+        "precision": 0.5652,
+        "cost": 8172.0
+      },
+      {
+        "threshold": 0.66,
+        "alerts": 31,
+        "hits": 19,
+        "false_alarms": 12,
+        "missed": 1026,
+        "recall": 0.0182,
+        "precision": 0.6129,
+        "cost": 8220.0
+      },
+      {
+        "threshold": 0.67,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.68,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.69,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.7,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.71,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.72,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.73,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.74,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.75,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.76,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.77,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.78,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.79,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.8,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.81,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.82,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.83,
+        "alerts": 12,
+        "hits": 7,
+        "false_alarms": 5,
+        "missed": 1038,
+        "recall": 0.0067,
+        "precision": 0.5833,
+        "cost": 8309.0
+      },
+      {
+        "threshold": 0.84,
+        "alerts": 10,
+        "hits": 6,
+        "false_alarms": 4,
+        "missed": 1039,
+        "recall": 0.0057,
+        "precision": 0.6,
+        "cost": 8316.0
+      },
+      {
+        "threshold": 0.85,
+        "alerts": 10,
+        "hits": 6,
+        "false_alarms": 4,
+        "missed": 1039,
+        "recall": 0.0057,
+        "precision": 0.6,
+        "cost": 8316.0
+      },
+      {
+        "threshold": 0.86,
+        "alerts": 10,
+        "hits": 6,
+        "false_alarms": 4,
+        "missed": 1039,
+        "recall": 0.0057,
+        "precision": 0.6,
+        "cost": 8316.0
+      },
+      {
+        "threshold": 0.87,
+        "alerts": 9,
+        "hits": 5,
+        "false_alarms": 4,
+        "missed": 1040,
+        "recall": 0.0048,
+        "precision": 0.5556,
+        "cost": 8324.0
+      },
+      {
+        "threshold": 0.88,
+        "alerts": 8,
+        "hits": 5,
+        "false_alarms": 3,
+        "missed": 1040,
+        "recall": 0.0048,
+        "precision": 0.625,
+        "cost": 8323.0
+      },
+      {
+        "threshold": 0.89,
+        "alerts": 8,
+        "hits": 5,
+        "false_alarms": 3,
+        "missed": 1040,
+        "recall": 0.0048,
+        "precision": 0.625,
+        "cost": 8323.0
+      },
+      {
+        "threshold": 0.9,
+        "alerts": 7,
+        "hits": 4,
+        "false_alarms": 3,
+        "missed": 1041,
+        "recall": 0.0038,
+        "precision": 0.5714,
+        "cost": 8331.0
+      },
+      {
+        "threshold": 0.91,
+        "alerts": 7,
+        "hits": 4,
+        "false_alarms": 3,
+        "missed": 1041,
+        "recall": 0.0038,
+        "precision": 0.5714,
+        "cost": 8331.0
+      },
+      {
+        "threshold": 0.92,
+        "alerts": 7,
+        "hits": 4,
+        "false_alarms": 3,
+        "missed": 1041,
+        "recall": 0.0038,
+        "precision": 0.5714,
+        "cost": 8331.0
+      },
+      {
+        "threshold": 0.93,
+        "alerts": 7,
+        "hits": 4,
+        "false_alarms": 3,
+        "missed": 1041,
+        "recall": 0.0038,
+        "precision": 0.5714,
+        "cost": 8331.0
+      },
+      {
+        "threshold": 0.94,
+        "alerts": 7,
+        "hits": 4,
+        "false_alarms": 3,
+        "missed": 1041,
+        "recall": 0.0038,
+        "precision": 0.5714,
+        "cost": 8331.0
+      },
+      {
+        "threshold": 0.95,
+        "alerts": 7,
+        "hits": 4,
+        "false_alarms": 3,
+        "missed": 1041,
+        "recall": 0.0038,
+        "precision": 0.5714,
+        "cost": 8331.0
+      }
+    ]
+  }
+}

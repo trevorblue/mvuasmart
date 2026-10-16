@@ -1,0 +1,66 @@
+{
+  "rules_sha256": "93672e836874809861235dee16e094c3a8bc18c57957be9947e217cb9793aade",
+  "commit": "f96625e",
+  "baseline_years": [
+    2001,
+    2017
+  ],
+  "habitat": "static only, no observed flood extent",
+  "counties": [
+    {
+      "county": "wajir",
+      "human_cases_2018": 24,
+      "wards": 30,
+      "wards_ACT": 0,
+      "wards_WATCH": 29,
+      "first_ACT": null,
+      "first_WATCH": "2018-01-11",
+      "days_before_index_case": null,
+      "days_before_livestock_signs": null
+    },
+    {
+      "county": "garissa",
+      "human_cases_2018": 0,
+      "wards": 30,
+      "wards_ACT": 0,
+      "wards_WATCH": 29,
+      "first_ACT": null,
+      "first_WATCH": "2018-01-11",
+      "days_before_index_case": null,
+      "days_before_livestock_signs": null
+    },
+    {
+      "county": "mandera",
+      "human_cases_2018": 0,
+      "wards": 30,
+      "wards_ACT": 0,
+      "wards_WATCH": 13,
+      "first_ACT": null,
+      "first_WATCH": "2018-01-11",
+      "days_before_index_case": null,
+      "days_before_livestock_signs": null
+    },
+    {
+      "county": "tana_river",
+      "human_cases_2018": 0,
+      "wards": 15,
+      "wards_ACT": 0,
+      "wards_WATCH": 15,
+      "first_ACT": null,
+      "first_WATCH": "2018-01-11",
+      "days_before_index_case": null,
+      "days_before_livestock_signs": null
+    },
+    {
+      "county": "kilifi",
+      "human_cases_2018": 0,
+      "wards": 35,
+      "wards_ACT": 0,
+      "wards_WATCH": 6,
+      "first_ACT": null,
+      "first_WATCH": "2018-01-11",
+      "days_before_index_case": null,
+      "days_before_livestock_signs": null
+    }
+  ]
+}

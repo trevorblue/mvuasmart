@@ -1,0 +1,37 @@
+{
+  "county": "tana_river",
+  "verdict": "BEATS both baselines",
+  "scores": {
+    "Ngao forecast": {
+      "brier": 0.1315,
+      "pr_auc": 0.8609,
+      "roc_auc": 0.9118,
+      "skill_vs_climatology": 0.4608,
+      "skill_vs_persistence": 0.1332
+    },
+    "climatology": {
+      "brier": 0.2439,
+      "pr_auc": 0.4172,
+      "roc_auc": 0.5499,
+      "skill_vs_climatology": 0.0,
+      "skill_vs_persistence": -0.6078
+    },
+    "persistence": {
+      "brier": 0.1517,
+      "pr_auc": 0.7225,
+      "roc_auc": 0.8362,
+      "skill_vs_climatology": 0.378,
+      "skill_vs_persistence": 0.0
+    },
+    "_meta": {
+      "n": 2254,
+      "wards": 14,
+      "years": [
+        2010,
+        2025
+      ],
+      "base_rate": 0.3855,
+      "horizon_days": 48
+    }
+  }
+}

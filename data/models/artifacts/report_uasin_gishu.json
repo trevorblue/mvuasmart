@@ -1,0 +1,92 @@
+{
+  "county": "uasin_gishu",
+  "n_rows": 42687,
+  "features_common": [
+    "gfs_d1_mm",
+    "gfs_d2_mm",
+    "gfs_d3_mm",
+    "gfs_d4_mm",
+    "gfs_d5_mm",
+    "fc_total_7d_mm",
+    "fc_max_2d_mm",
+    "fc_dry_days_7",
+    "recent_rain_3d_mm",
+    "recent_rain_7d_mm",
+    "recent_rain_30d_mm",
+    "clim_dry_window",
+    "clim_heavy_rain",
+    "soil_moist_top",
+    "rh_mean_pct"
+  ],
+  "features_extra": {
+    "A1": [],
+    "A2": [
+      "emc_gap_to_safe",
+      "ens_member_0_mm",
+      "ens_member_1_mm",
+      "ens_member_2_mm",
+      "ens_member_3_mm",
+      "ens_member_4_mm",
+      "ens_agree_gt20",
+      "ens_sd_mm"
+    ]
+  },
+  "models": {
+    "A1": {
+      "target": "y_dry_window",
+      "calibrated_on": "held-aside 2020 season",
+      "raw": {
+        "brier": 0.0838,
+        "brier_climatology": 0.0924,
+        "brier_skill_score": 0.0938,
+        "auc": 0.9479,
+        "base_rate": 0.5933,
+        "n": 28458
+      },
+      "calibrated": {
+        "brier": 0.0824,
+        "brier_climatology": 0.0924,
+        "brier_skill_score": 0.1087,
+        "auc": 0.9484,
+        "base_rate": 0.5933,
+        "n": 28458
+      },
+      "seasons_tested": [
+        2017,
+        2018,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "A2": {
+      "target": "y_heavy_rain",
+      "calibrated_on": "held-aside 2020 season",
+      "raw": {
+        "brier": 0.031,
+        "brier_climatology": 0.0332,
+        "brier_skill_score": 0.0685,
+        "auc": 0.8662,
+        "base_rate": 0.0367,
+        "n": 28458
+      },
+      "calibrated": {
+        "brier": 0.0304,
+        "brier_climatology": 0.0332,
+        "brier_skill_score": 0.0853,
+        "auc": 0.8666,
+        "base_rate": 0.0367,
+        "n": 28458
+      },
+      "seasons_tested": [
+        2017,
+        2018,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    }
+  }
+}

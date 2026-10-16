@@ -6,8 +6,10 @@ node_modules/
 wallet*/
 *.zip
 data/raw/
-data/models/artifacts/
+# data/models/artifacts/ is NOT ignored: the team needs the measured results and the
+# trained model coefficients to build the dashboard. 13 MB, mostly small CSVs.
 
 # Source PDFs for the cholera scraper. 367 MB of WHO bulletins, re-downloadable
 # with: python data/pipelines/06_cholera_bulletins.py fetch
 data/reference/cholera/pdfs/
+chirps_ug.log

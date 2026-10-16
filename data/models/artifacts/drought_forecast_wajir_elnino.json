@@ -1,0 +1,37 @@
+{
+  "county": "wajir",
+  "verdict": "BEATS both baselines",
+  "scores": {
+    "Ngao forecast": {
+      "brier": 0.1636,
+      "pr_auc": 0.8369,
+      "roc_auc": 0.8616,
+      "skill_vs_climatology": 0.3279,
+      "skill_vs_persistence": 0.221
+    },
+    "climatology": {
+      "brier": 0.2434,
+      "pr_auc": 0.6139,
+      "roc_auc": 0.6087,
+      "skill_vs_climatology": 0.0,
+      "skill_vs_persistence": -0.159
+    },
+    "persistence": {
+      "brier": 0.21,
+      "pr_auc": 0.719,
+      "roc_auc": 0.7902,
+      "skill_vs_climatology": 0.1372,
+      "skill_vs_persistence": 0.0
+    },
+    "_meta": {
+      "n": 6056,
+      "wards": 30,
+      "years": [
+        2002,
+        2023
+      ],
+      "base_rate": 0.4979,
+      "horizon_days": 48
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "county": "garissa",
+  "verdict": "BEATS both baselines",
+  "scores": {
+    "Ngao forecast": {
+      "brier": 0.1301,
+      "pr_auc": 0.8114,
+      "roc_auc": 0.8892,
+      "skill_vs_climatology": 0.4043,
+      "skill_vs_persistence": 0.2836
+    },
+    "climatology": {
+      "brier": 0.2184,
+      "pr_auc": 0.4312,
+      "roc_auc": 0.6083,
+      "skill_vs_climatology": 0.0,
+      "skill_vs_persistence": -0.2026
+    },
+    "persistence": {
+      "brier": 0.1816,
+      "pr_auc": 0.6221,
+      "roc_auc": 0.7969,
+      "skill_vs_climatology": 0.1685,
+      "skill_vs_persistence": 0.0
+    },
+    "_meta": {
+      "n": 16792,
+      "wards": 30,
+      "years": [
+        2002,
+        2026
+      ],
+      "base_rate": 0.3347,
+      "horizon_days": 48
+    }
+  }
+}

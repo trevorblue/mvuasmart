@@ -1,0 +1,37 @@
+{
+  "county": "uasin_gishu",
+  "verdict": "BEATS both baselines",
+  "scores": {
+    "Ngao forecast": {
+      "brier": 0.1282,
+      "pr_auc": 0.7848,
+      "roc_auc": 0.9028,
+      "skill_vs_climatology": 0.4375,
+      "skill_vs_persistence": 0.5218
+    },
+    "climatology": {
+      "brier": 0.2279,
+      "pr_auc": 0.4971,
+      "roc_auc": 0.6288,
+      "skill_vs_climatology": 0.0,
+      "skill_vs_persistence": 0.1499
+    },
+    "persistence": {
+      "brier": 0.2681,
+      "pr_auc": 0.5241,
+      "roc_auc": 0.7177,
+      "skill_vs_climatology": -0.1764,
+      "skill_vs_persistence": 0.0
+    },
+    "_meta": {
+      "n": 5655,
+      "wards": 28,
+      "years": [
+        2002,
+        2023
+      ],
+      "base_rate": 0.3524,
+      "horizon_days": 48
+    }
+  }
+}

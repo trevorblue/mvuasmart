@@ -1,0 +1,492 @@
+{
+  "county": "uasin_gishu",
+  "ward_days": 42687,
+  "period": [
+    "2017-09-01",
+    "2026-01-31"
+  ],
+  "A1": {
+    "calibrated": {
+      "n": 28458,
+      "base_rate": 0.5933,
+      "brier": 0.0824,
+      "brier_climatology": 0.0924,
+      "brier_skill_score": 0.1087,
+      "roc_auc": 0.9484,
+      "pr_auc": 0.9553,
+      "pr_auc_lift_over_base": 1.61,
+      "expected_calibration_error": 0.0232,
+      "reliability": [
+        {
+          "bin": "0.0-0.1",
+          "n": 7711,
+          "predicted": 0.003,
+          "observed": 0.004,
+          "gap": -0.001
+        },
+        {
+          "bin": "0.1-0.2",
+          "n": 368,
+          "predicted": 0.128,
+          "observed": 0.236,
+          "gap": -0.109
+        },
+        {
+          "bin": "0.2-0.3",
+          "n": 276,
+          "predicted": 0.237,
+          "observed": 0.38,
+          "gap": -0.143
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 704,
+          "predicted": 0.364,
+          "observed": 0.332,
+          "gap": 0.032
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 1189,
+          "predicted": 0.473,
+          "observed": 0.394,
+          "gap": 0.078
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 1453,
+          "predicted": 0.541,
+          "observed": 0.608,
+          "gap": -0.067
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 1708,
+          "predicted": 0.65,
+          "observed": 0.646,
+          "gap": 0.004
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 3087,
+          "predicted": 0.751,
+          "observed": 0.84,
+          "gap": -0.089
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 1621,
+          "predicted": 0.846,
+          "observed": 0.875,
+          "gap": -0.029
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 10341,
+          "predicted": 0.96,
+          "observed": 0.963,
+          "gap": -0.003
+        }
+      ],
+      "operating_point": {
+        "threshold": 0.7,
+        "alerts_sent": 15049,
+        "hits": 13970,
+        "false_alarms": 1079,
+        "missed_events": 2915,
+        "hit_rate_recall": 0.827,
+        "precision": 0.928,
+        "false_alarm_ratio": 0.072,
+        "false_positive_rate": 0.093
+      }
+    },
+    "raw": {
+      "n": 28458,
+      "base_rate": 0.5933,
+      "brier": 0.0838,
+      "brier_climatology": 0.0924,
+      "brier_skill_score": 0.0938,
+      "roc_auc": 0.9479,
+      "pr_auc": 0.9546,
+      "pr_auc_lift_over_base": 1.61,
+      "expected_calibration_error": 0.0277,
+      "reliability": [
+        {
+          "bin": "0.0-0.1",
+          "n": 7967,
+          "predicted": 0.023,
+          "observed": 0.011,
+          "gap": 0.012
+        },
+        {
+          "bin": "0.1-0.2",
+          "n": 670,
+          "predicted": 0.148,
+          "observed": 0.331,
+          "gap": -0.183
+        },
+        {
+          "bin": "0.2-0.3",
+          "n": 596,
+          "predicted": 0.25,
+          "observed": 0.388,
+          "gap": -0.138
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 625,
+          "predicted": 0.351,
+          "observed": 0.4,
+          "gap": -0.049
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 641,
+          "predicted": 0.451,
+          "observed": 0.523,
+          "gap": -0.072
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 725,
+          "predicted": 0.551,
+          "observed": 0.546,
+          "gap": 0.005
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 971,
+          "predicted": 0.651,
+          "observed": 0.616,
+          "gap": 0.035
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 1263,
+          "predicted": 0.753,
+          "observed": 0.686,
+          "gap": 0.067
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 2400,
+          "predicted": 0.857,
+          "observed": 0.815,
+          "gap": 0.041
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 12600,
+          "predicted": 0.962,
+          "observed": 0.948,
+          "gap": 0.015
+        }
+      ],
+      "operating_point": {
+        "threshold": 0.7,
+        "alerts_sent": 16263,
+        "hits": 14764,
+        "false_alarms": 1499,
+        "missed_events": 2121,
+        "hit_rate_recall": 0.874,
+        "precision": 0.908,
+        "false_alarm_ratio": 0.092,
+        "false_positive_rate": 0.13
+      }
+    },
+    "per_season": {
+      "2017": {
+        "n": 4743,
+        "base_rate": 0.5693,
+        "brier_skill_score": 0.0162,
+        "pr_auc": 0.9455,
+        "roc_auc": 0.9531
+      },
+      "2018": {
+        "n": 4743,
+        "base_rate": 0.6947,
+        "brier_skill_score": 0.0759,
+        "pr_auc": 0.9765,
+        "roc_auc": 0.9646
+      },
+      "2022": {
+        "n": 4743,
+        "base_rate": 0.549,
+        "brier_skill_score": 0.1502,
+        "pr_auc": 0.9496,
+        "roc_auc": 0.9494
+      },
+      "2023": {
+        "n": 4743,
+        "base_rate": 0.5745,
+        "brier_skill_score": 0.0726,
+        "pr_auc": 0.9507,
+        "roc_auc": 0.9505
+      },
+      "2024": {
+        "n": 4743,
+        "base_rate": 0.6013,
+        "brier_skill_score": 0.1242,
+        "pr_auc": 0.951,
+        "roc_auc": 0.9416
+      },
+      "2025": {
+        "n": 4743,
+        "base_rate": 0.5712,
+        "brier_skill_score": 0.1748,
+        "pr_auc": 0.9444,
+        "roc_auc": 0.9461
+      }
+    },
+    "verdict": "modest skill over the seasonal baseline (+0.109); well calibrated (gap 0.0232).",
+    "abstention": {
+      "rule": "abstain when forecasts agree on fewer than 60% of days 1-7",
+      "share_abstained": 0.119,
+      "brier_when_silent": 0.106,
+      "brier_when_speaking": 0.0719,
+      "note": "a higher Brier when silent means abstention is catching the hard cases"
+    }
+  },
+  "A2": {
+    "calibrated": {
+      "n": 28458,
+      "base_rate": 0.0367,
+      "brier": 0.032,
+      "brier_climatology": 0.0332,
+      "brier_skill_score": 0.0389,
+      "roc_auc": 0.8359,
+      "pr_auc": 0.2094,
+      "pr_auc_lift_over_base": 5.7,
+      "expected_calibration_error": 0.0071,
+      "reliability": [
+        {
+          "bin": "0.0-0.1",
+          "n": 25955,
+          "predicted": 0.016,
+          "observed": 0.02,
+          "gap": -0.004
+        },
+        {
+          "bin": "0.1-0.2",
+          "n": 910,
+          "predicted": 0.128,
+          "observed": 0.123,
+          "gap": 0.005
+        },
+        {
+          "bin": "0.2-0.3",
+          "n": 896,
+          "predicted": 0.255,
+          "observed": 0.199,
+          "gap": 0.056
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 488,
+          "predicted": 0.333,
+          "observed": 0.334,
+          "gap": -0.001
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 48,
+          "predicted": 0.428,
+          "observed": 0.333,
+          "gap": 0.094
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 130,
+          "predicted": 0.525,
+          "observed": 0.346,
+          "gap": 0.179
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 4,
+          "predicted": 0.657,
+          "observed": 0.0,
+          "gap": 0.657
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 13,
+          "predicted": 0.735,
+          "observed": 0.385,
+          "gap": 0.35
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 5,
+          "predicted": 0.842,
+          "observed": 0.0,
+          "gap": 0.842
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 9,
+          "predicted": 0.991,
+          "observed": 0.556,
+          "gap": 0.435
+        }
+      ],
+      "operating_point": {
+        "threshold": 0.6,
+        "alerts_sent": 39,
+        "hits": 12,
+        "false_alarms": 27,
+        "missed_events": 1033,
+        "hit_rate_recall": 0.011,
+        "precision": 0.308,
+        "false_alarm_ratio": 0.692,
+        "false_positive_rate": 0.001
+      }
+    },
+    "raw": {
+      "n": 28458,
+      "base_rate": 0.0367,
+      "brier": 0.0325,
+      "brier_climatology": 0.0332,
+      "brier_skill_score": 0.0232,
+      "roc_auc": 0.8394,
+      "pr_auc": 0.2086,
+      "pr_auc_lift_over_base": 5.68,
+      "expected_calibration_error": 0.0085,
+      "reliability": [
+        {
+          "bin": "0.0-0.1",
+          "n": 26112,
+          "predicted": 0.017,
+          "observed": 0.021,
+          "gap": -0.004
+        },
+        {
+          "bin": "0.1-0.2",
+          "n": 1311,
+          "predicted": 0.139,
+          "observed": 0.162,
+          "gap": -0.024
+        },
+        {
+          "bin": "0.2-0.3",
+          "n": 487,
+          "predicted": 0.247,
+          "observed": 0.265,
+          "gap": -0.018
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 222,
+          "predicted": 0.342,
+          "observed": 0.252,
+          "gap": 0.09
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 122,
+          "predicted": 0.45,
+          "observed": 0.303,
+          "gap": 0.147
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 91,
+          "predicted": 0.544,
+          "observed": 0.352,
+          "gap": 0.192
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 50,
+          "predicted": 0.646,
+          "observed": 0.28,
+          "gap": 0.366
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 31,
+          "predicted": 0.744,
+          "observed": 0.516,
+          "gap": 0.228
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 24,
+          "predicted": 0.846,
+          "observed": 0.292,
+          "gap": 0.554
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 8,
+          "predicted": 0.934,
+          "observed": 0.375,
+          "gap": 0.559
+        }
+      ],
+      "operating_point": {
+        "threshold": 0.6,
+        "alerts_sent": 113,
+        "hits": 40,
+        "false_alarms": 73,
+        "missed_events": 1005,
+        "hit_rate_recall": 0.038,
+        "precision": 0.354,
+        "false_alarm_ratio": 0.646,
+        "false_positive_rate": 0.003
+      }
+    },
+    "per_season": {
+      "2017": {
+        "n": 4743,
+        "base_rate": 0.0299,
+        "brier_skill_score": -0.0419,
+        "pr_auc": 0.1403,
+        "roc_auc": 0.7236
+      },
+      "2018": {
+        "n": 4743,
+        "base_rate": 0.0221,
+        "brier_skill_score": 0.054,
+        "pr_auc": 0.1153,
+        "roc_auc": 0.8714
+      },
+      "2022": {
+        "n": 4743,
+        "base_rate": 0.035,
+        "brier_skill_score": 0.0383,
+        "pr_auc": 0.158,
+        "roc_auc": 0.8326
+      },
+      "2023": {
+        "n": 4743,
+        "base_rate": 0.0512,
+        "brier_skill_score": -0.0124,
+        "pr_auc": 0.2007,
+        "roc_auc": 0.8275
+      },
+      "2024": {
+        "n": 4743,
+        "base_rate": 0.0464,
+        "brier_skill_score": 0.1054,
+        "pr_auc": 0.301,
+        "roc_auc": 0.8627
+      },
+      "2025": {
+        "n": 4743,
+        "base_rate": 0.0356,
+        "brier_skill_score": 0.082,
+        "pr_auc": 0.269,
+        "roc_auc": 0.8847
+      }
+    },
+    "verdict": "slight skill over the seasonal baseline (+0.039); well calibrated (gap 0.0071).",
+    "abstention": {
+      "rule": "abstain when forecasts agree on fewer than 60% of days 1-7",
+      "share_abstained": 0.119,
+      "brier_when_silent": 0.0195,
+      "brier_when_speaking": 0.0349,
+      "note": "a higher Brier when silent means abstention is catching the hard cases"
+    }
+  }
+}

@@ -110,6 +110,10 @@ def emit(county: str) -> str:
     for path in files:
         with open(path) as fh:
             m = json.load(fh)
+        # model_health_<county>.json matches the same glob and is a diagnostics file,
+        # not a model, so it has no alert_type. Skip anything that is not a model.
+        if "alert_type" not in m or "coefficients" not in m:
+            continue
         code = m["alert_type"]
         parts.append(f"\n-- ===== {code} =====")
         parts.append(f"DELETE FROM model_coefficients WHERE alert_type = '{code}';")
@@ -150,7 +154,7 @@ def main():
     ap.add_argument("--county", default="uasin_gishu")
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, "03_model_scoring.sql")
+    path = os.path.join(OUT, "04_model_scoring.sql")
     with open(path, "w") as fh:
         fh.write(emit(a.county))
     print(f"wrote {path}")
