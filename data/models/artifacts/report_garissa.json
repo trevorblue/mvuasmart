@@ -1,0 +1,92 @@
+{
+  "county": "garissa",
+  "n_rows": 45900,
+  "features_common": [
+    "gfs_d1_mm",
+    "gfs_d2_mm",
+    "gfs_d3_mm",
+    "gfs_d4_mm",
+    "gfs_d5_mm",
+    "fc_total_7d_mm",
+    "fc_max_2d_mm",
+    "fc_dry_days_7",
+    "recent_rain_3d_mm",
+    "recent_rain_7d_mm",
+    "recent_rain_30d_mm",
+    "clim_dry_window",
+    "clim_heavy_rain",
+    "soil_moist_top",
+    "rh_mean_pct"
+  ],
+  "features_extra": {
+    "A1": [],
+    "A2": [
+      "emc_gap_to_safe",
+      "ens_member_0_mm",
+      "ens_member_1_mm",
+      "ens_member_2_mm",
+      "ens_member_3_mm",
+      "ens_member_4_mm",
+      "ens_agree_gt20",
+      "ens_sd_mm"
+    ]
+  },
+  "models": {
+    "A1": {
+      "target": "y_dry_window",
+      "calibrated_on": "held-aside 2020 season",
+      "raw": {
+        "brier": 0.0535,
+        "brier_climatology": 0.0485,
+        "brier_skill_score": -0.1042,
+        "auc": 0.914,
+        "base_rate": 0.9026,
+        "n": 31920
+      },
+      "calibrated": {
+        "brier": 0.0547,
+        "brier_climatology": 0.0485,
+        "brier_skill_score": -0.1293,
+        "auc": 0.9125,
+        "base_rate": 0.9026,
+        "n": 31920
+      },
+      "seasons_tested": [
+        2017,
+        2018,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    },
+    "A2": {
+      "target": "y_heavy_rain",
+      "calibrated_on": "held-aside 2020 season",
+      "raw": {
+        "brier": 0.034,
+        "brier_climatology": 0.0315,
+        "brier_skill_score": -0.079,
+        "auc": 0.8959,
+        "base_rate": 0.0371,
+        "n": 32130
+      },
+      "calibrated": {
+        "brier": 0.0392,
+        "brier_climatology": 0.0315,
+        "brier_skill_score": -0.2449,
+        "auc": 0.8997,
+        "base_rate": 0.0371,
+        "n": 32130
+      },
+      "seasons_tested": [
+        2017,
+        2018,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    }
+  }
+}
