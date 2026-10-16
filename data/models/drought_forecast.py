@@ -294,6 +294,8 @@ def report(p: pd.DataFrame) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--county", default="uasin_gishu")
+    ap.add_argument("--test-years", help="comma-separated years to score on, e.g. La Nina years")
+    ap.add_argument("--label", default="", help="tag for the output filename")
     a = ap.parse_args()
 
     panel = build_panel(a.county)
@@ -305,6 +307,18 @@ def main() -> None:
     preds = leave_one_year_out(panel)
     if preds.empty:
         raise SystemExit("not enough data to score")
+
+    # Scoring on a subset of test years does not change training: each fold still trains
+    # on every other year. It asks a different question - how does the forecast behave
+    # in these particular years - which is how a La Nina check has to be done, since
+    # there are far too few La Nina years to train on them alone.
+    if a.test_years:
+        want = {int(y) for y in a.test_years.split(",")}
+        preds = preds[preds.year.isin(want)]
+        if preds.empty or preds.y_drought.nunique() < 2:
+            raise SystemExit(f"no usable rows for years {sorted(want)}")
+        print(f"scoring restricted to {sorted(set(preds.year))} "
+              f"({len(preds):,} ward-composites)")
     res = report(preds)
 
     print(f"{'':16} {'Brier':>8} {'PR-AUC':>8} {'ROC-AUC':>8} {'vs clim':>9} {'vs persist':>11}")
@@ -321,12 +335,13 @@ def main() -> None:
     print(f"\nverdict: {verdict}")
 
     os.makedirs(ARTIFACTS, exist_ok=True)
-    path = os.path.join(ARTIFACTS, f"drought_forecast_{a.county}.json")
+    tag = f"_{a.label}" if a.label else ""
+    path = os.path.join(ARTIFACTS, f"drought_forecast_{a.county}{tag}.json")
     with open(path, "w") as fh:
         json.dump({"county": a.county, "verdict": verdict, "scores": res}, fh, indent=2)
     preds[["ward_id", "ward_name", "issue_date", "feature_date", "vci3m",
            "p_cal", "clim_drought", "persistence", "y_drought"]].to_csv(
-        os.path.join(ARTIFACTS, f"drought_forecast_preds_{a.county}.csv"), index=False)
+        os.path.join(ARTIFACTS, f"drought_forecast_preds_{a.county}{tag}.csv"), index=False)
     print(f"wrote {path}")
 
 
