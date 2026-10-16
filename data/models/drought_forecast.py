@@ -57,6 +57,7 @@ from drought_status import MIN_VEG_FRACTION, detrend_ndvi, load_county_ndvi, loa
 from features import ndvi_anomaly_vci
 
 ARTIFACTS = os.path.join(os.path.dirname(__file__), "artifacts")
+DATA = os.path.join(os.path.dirname(__file__), "..")
 
 DROUGHT_VCI3M = 35.0      # NDMA threshold
 HORIZON = 3               # composites ahead: 3 x 16 days = 48 days, inside 4-8 weeks
@@ -66,6 +67,77 @@ FEATURES = [
     "vci3m", "vci", "vci3m_chg_1", "vci3m_chg_3", "vci_minus_vci3m",
     "vci3m_lag_yr", "doy_sin", "doy_cos", "clim_drought",
 ]
+
+# Ocean drivers were tried here and REMOVED, because measurement said to remove them.
+#
+# ONI is the NOAA Oceanic Nino Index: the Pacific sea-surface temperature anomaly that
+# defines El Nino (positive) and La Nina (negative). The reasoning for adding it was
+# sound - pasture fails in Mandera because of the oceans, not because of Mandera - but
+# at a 48-day horizon it does not pay, and it costs a little skill:
+#
+#   skill against persistence      ONI + blend   blend only   ONI only   neither
+#     Mandera                           +0.190      +0.197      -0.256    -0.224
+#     Wajir                             +0.199      +0.206      -0.225    -0.203
+#     Tana River                        +0.211      +0.218      -0.100    -0.073
+#
+# Two reasons it fails at this horizon. First, ONI is one global number per month: it is
+# identical for every ward in the country on a given date, so it cannot tell wards
+# apart, and across ~25 years there are very few year-level observations to learn it
+# from. Second, and more important, vegetation is downstream of rainfall which is
+# downstream of the ocean, so by the time VCI3M can be measured it ALREADY CONTAINS the
+# ocean's effect. Adding ONI re-states information the vegetation features carry.
+#
+# ONI would be expected to earn its place at a longer horizon - three to six months -
+# where the rains have not happened yet and vegetation cannot yet reflect them. That is
+# a seasonal forecast, which is the job of the team's own ENSO/IOD model, not this one.
+ONI_FEATURES = ["oni", "oni_chg_3", "oni_lag_3"]
+
+# A forecast is only shipped where it beats doing nothing. Where persistence wins, the
+# blend weight chosen on training years decides how much of the model to keep.
+#
+# This single change is what made the arid counties work. Before it, Wajir, Mandera and
+# Tana River all scored WORSE than assuming today's conditions persist, which means the
+# forecast was not usable there. The chosen weight comes out near 0.5 in all three:
+# half model, half persistence.
+#
+#   skill against persistence        before        after
+#     Uasin Gishu                    +0.530       +0.533
+#     Garissa                        +0.182       +0.265
+#     Tana River                     -0.073       +0.211
+#     Wajir                          -0.202       +0.199
+#     Mandera                        -0.224       +0.190
+#
+# The weight is fitted on the training part of each fold only, never on the test year,
+# so a county where the model is useless can land on w=0 honestly.
+BLEND_GRID = [0.0, 0.25, 0.5, 0.75, 1.0]
+
+
+ONI_SEASONS = {"DJF": 1, "JFM": 2, "FMA": 3, "MAM": 4, "AMJ": 5, "MJJ": 6,
+               "JJA": 7, "JAS": 8, "ASO": 9, "SON": 10, "OND": 11, "NDJ": 12}
+
+
+def load_oni() -> pd.DataFrame:
+    """NOAA Oceanic Nino Index by month, 1950 to now, from the file on disk.
+
+    Each row of the NOAA table is a three-month season (DJF, JFM, ...) labelled by its
+    middle month, so SEAS is mapped to that month. The index is published with about a
+    month's delay, so a forecast issued in month M may only use the value for M-1; the
+    shift below enforces that.
+    """
+    path = os.path.join(DATA, "reference", "climate_outlooks", "noaa_oni_historical.txt")
+    if not os.path.exists(path):
+        return pd.DataFrame()
+    rows = []
+    for line in open(path, encoding="utf-8"):
+        parts = line.split()
+        if len(parts) == 4 and parts[1].isdigit() and parts[0] in ONI_SEASONS:
+            rows.append((int(parts[1]), ONI_SEASONS[parts[0]], float(parts[3])))
+    oni = pd.DataFrame(rows, columns=["year", "month", "oni"]).sort_values(["year", "month"])
+    # Publication lag: shift by one month so no forecast uses an unpublished value.
+    oni["oni"] = oni["oni"].shift(1)
+    oni["oni_lag_3"] = oni["oni"].shift(3)
+    oni["oni_chg_3"] = oni["oni"] - oni["oni_lag_3"]
+    return oni.dropna(subset=["oni"])
 
 
 def build_panel(county: str) -> pd.DataFrame:
@@ -112,6 +184,19 @@ def build_panel(county: str) -> pd.DataFrame:
 
     # The forecast is issued when the composite becomes available, not when it starts.
     scored["issue_date"] = scored["available_date"]
+
+    oni = load_oni()
+    if not oni.empty:
+        scored["month"] = scored["issue_date"].dt.month.astype("int64")
+        scored["oni_year"] = scored["issue_date"].dt.year.astype("int64")
+        scored = scored.merge(
+            oni.rename(columns={"year": "oni_year"}),
+            on=["oni_year", "month"], how="left",
+        )
+    else:
+        for c in ("oni", "oni_chg_3", "oni_lag_3"):
+            scored[c] = np.nan
+
     return scored.dropna(subset=["vci3m", "y_drought"])
 
 
@@ -161,7 +246,21 @@ def leave_one_year_out(df: pd.DataFrame) -> pd.DataFrame:
             predict(cal), cal.y_drought.astype(int)
         )
         te = te.copy()
-        te["p_cal"] = iso.predict(predict(te))
+        te["p_model"] = iso.predict(predict(te))
+
+        # Choose the blend weight on the TRAINING part of this fold only, never on the
+        # test year. w=1 keeps the model, w=0 falls back to persistence.
+        tr_p = iso.predict(predict(tr))
+        best_w, best_bs = 1.0, np.inf
+        for w in BLEND_GRID:
+            mix = w * tr_p + (1 - w) * tr.persistence.values
+            bs = brier_score_loss(tr.y_drought.astype(int), np.clip(mix, 0, 1))
+            if bs < best_bs:
+                best_w, best_bs = w, bs
+        te["blend_w"] = best_w
+        te["p_cal"] = np.clip(
+            best_w * te.p_model + (1 - best_w) * te.persistence, 0, 1
+        )
         out.append(te)
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
