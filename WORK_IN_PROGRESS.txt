@@ -117,20 +117,34 @@ This is the most visible remaining problem. It is also about an hour of work.
     flood ground truth to score it against, so this is a physics correction, not a
     validated improvement, and it must not be claimed as one.
 
-3e. B1 river flood - THRESHOLD TESTED, FORECAST LEAD TIME NOT
-    Done since the first version of this file. The GloFAS reanalysis 1997-2007 shows
-    the threshold behaves correctly: it fires through the 1997-98 El Nino river floods
+3e. B1 river flood - THRESHOLD TESTED, AND A WATCH LEVEL NOW CHOSEN BY MEASUREMENT
+    The threshold behaves correctly. It fires through the 1997-98 El Nino river floods
     (peak 1588 m3/s, 107 days above the 5-year level of 1045) and stays SILENT through
-    the 2006 Horn of Africa floods (peak 692, only 66% of the level) - even though
-    MODIS measured 11.9-25.3% of ward area newly flooded in 2006.
-    That is not a miss. The 2006 flooding in these counties was rain-driven, not a Tana
-    main-channel flood, so a river-gauge threshold was right to stay quiet, and that
-    flooding is what A4 and B2 are for. B1 and A4/B2 detect different things.
-    STILL OPEN: the ensemble forecast we hold covers only the next 30 days, so the
-    FORECAST lead time cannot be replayed historically - only the threshold has been
-    tested. Also unresolved: the reanalysis crosses the threshold in May 2003 and we
-    hold no event record for it, so that is either an undocumented flood or a false
-    alarm and we cannot yet say which.
+    the 2006 Horn of Africa floods (peak 692, 66% of the level) - even though MODIS
+    measured 11.9-25.3% of ward area newly flooded in 2006. That is not a miss: the 2006
+    flooding was rain-driven, not a Tana main-channel flood, so a river gauge was right
+    to stay quiet and A4/B2 are what cover it.
+
+    NEW: B1 now has a WATCH level, and it was chosen by measurement rather than by
+    guess. The reanalysis was checked for how long the river sits at a given fraction of
+    its 5-year level before crossing, over four exceedance episodes:
+
+        fraction of RL5     1998-01   1998-02   1998-05   2003-05   median
+        50%                      57        60        60         7       58
+        70%                      54        35        60         5       45
+        80%                       3        32         3         3        3
+
+    At 80% the river gives three days in three of four episodes - too late to move
+    families and herds off a flood plain. At 70% the median is about 45 days and the
+    worst case is 5. So RIVER_WATCH_FRACTION = 0.70. ACT stays on GloFAS's own rule,
+    over 30% of members above the full 5-year level.
+
+    STILL OPEN: this measures the lead time the RIVER provides, not the lead time a
+    FORECAST provides - it asks how long the water was already high, using observed
+    discharge. Testing the ensemble's own lead time needs GloFAS reforecasts from the
+    Copernicus CDS archive, which needs a free API key nobody on the team has yet.
+    Also unresolved: the May 2003 crossing has no event record, so it is either an
+    undocumented flood or a false alarm.
     Reproduce: python data/models/replay_river_flood.py
 
 

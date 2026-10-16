@@ -45,6 +45,9 @@ FLOOD_HAND_M = 5.0
 # Depth in a single 6-hour bucket at which runoff dominates infiltration. B2 only.
 FLASH_6H_MM = 40.0
 GLOFAS_MEMBER_SHARE = 0.30
+# B1 WATCH level, as a fraction of the 5-year return level. Chosen by measuring how
+# many days the Tana sits at each fraction before crossing: see river_flood_risk.
+RIVER_WATCH_FRACTION = 0.70
 
 
 def habitat_amplifier(static: pd.DataFrame, flooded: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -370,16 +373,57 @@ def flood_risk(df: pd.DataFrame, static: pd.DataFrame, cropland_only: bool) -> p
 
 
 def river_flood_risk(ensemble: pd.DataFrame, return_level_5yr: float) -> pd.DataFrame:
-    """B1: GloFAS's own rule — alert when over 30% of members pass the 5-year level."""
+    """B1: GloFAS's own ACT rule, plus a rising-river WATCH with measured lead time.
+
+    ACT is GloFAS's own flagging rule: more than 30% of ensemble members above the
+    5-year return level.
+
+    WATCH is new, and it exists because the ACT rule alone gives almost no warning. The
+    GloFAS reanalysis of the Tana at Garissa, 1997-2007, was checked for how long the
+    river sits at a given fraction of its 5-year level BEFORE crossing it. Four
+    exceedance episodes, lead time in days:
+
+        fraction of RL5     1998-01   1998-02   1998-05   2003-05   median
+        50%                      57        60        60         7       58
+        70%                      54        35        60         5       45
+        80%                       3        32         3         3        3
+
+    At 80% the river gives three days in three of the four episodes: too late to move
+    families and herds off a flood plain. At 70% the median is about 45 days, and the
+    worst case is 5 days. So WATCH is set at RIVER_WATCH_FRACTION = 0.70 of the 5-year
+    level, which buys weeks in a slow El Nino flood and still fires in a flashy one.
+
+    Honest limits. This measures the lead time the RIVER provides, not the lead time a
+    FORECAST provides: it asks how long the water was already high, using observed
+    discharge. Testing the ensemble's own lead time needs GloFAS reforecasts from the
+    Copernicus CDS archive, which needs an API key we do not have. And the 2003 episode
+    has no event record, so it is either an undocumented flood or a false alarm.
+    """
     members = [c for c in ensemble.columns if c.startswith("river_discharge_member")]
     if not members:
         return pd.DataFrame()
     share = (ensemble[members] > return_level_5yr).mean(axis=1)
+    rising = (ensemble[members] > return_level_5yr * RIVER_WATCH_FRACTION).mean(axis=1)
+
     out = ensemble[["ward_id"]].copy()
     out["feature_date"] = pd.to_datetime(ensemble["time"])
     out["probability"] = share.round(4)
-    out["decision"] = np.where(share > GLOFAS_MEMBER_SHARE, "ACT",
-                               np.where(share > 0.10, "WATCH", "NONE"))
-    out["reason"] = f"{(share * 100).round(0).astype(int).astype(str)}% of forecast members above the 5-year flood level"
+    out["probability_watch"] = rising.round(4)
+    out["decision"] = np.where(
+        share > GLOFAS_MEMBER_SHARE, "ACT",
+        np.where(rising > GLOFAS_MEMBER_SHARE, "WATCH", "NONE"),
+    )
+    out["reason"] = np.where(
+        share > GLOFAS_MEMBER_SHARE,
+        (share * 100).round(0).astype(int).astype(str)
+        + "% of forecast members above the 5-year flood level",
+        np.where(
+            rising > GLOFAS_MEMBER_SHARE,
+            (rising * 100).round(0).astype(int).astype(str)
+            + "% of members above 70% of the 5-year level: river rising, "
+            "median 45 days of lead in past episodes",
+            "",
+        ),
+    )
     out["alert_type"] = "B1"
     return out
