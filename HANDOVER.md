@@ -87,7 +87,7 @@ Validation status travels with the data, in the `validation` column of the score
 
 | Code | Alert | Honest status |
 |---|---|---|
-| **B1** | River flood at Garissa | Uses GloFAS's own 5-year-threshold rule and the data is on disk, but it has **never been tested against an observed flood**. No number exists. |
+| **B1** | River flood at Garissa | **Threshold now tested.** Fires through the 1997-98 El Nino river floods (peak 1588 m3/s, 107 days above the 5-year level) and stays silent through 2006 (peak 692, 66% of the level) when the flooding was rain-driven, not a Tana main-channel flood. The *forecast lead time* is still untested, because the ensemble we hold covers only the next 30 days. See `artifacts/replay_b1_river_flood.json`. |
 | **B3** | Rift Valley fever | **Failed its independent test.** See §5. Now two-stage, and stage 2 cannot fire at all without livestock reports, so every row is WATCH at most. |
 | **C1** | Cholera | **County level only, uncalibrated.** `probability` is deliberately null. Ward-level is refused by the code. |
 | **C2 / C3** | Human RVF / food safety | Pure routing of B3 and A3 to health audiences. **C2 inherits B3's failed test and must carry the same caveat.** |
@@ -116,6 +116,8 @@ Validation status travels with the data, in the `validation` column of the score
 | `artifacts/model_shootout_uasin_gishu.json` | XGBoost, LightGBM, CatBoost, random forest and an ensemble all tested. Logistic won on Brier skill |
 | `artifacts/thresholds_uasin_gishu.json` | The cost curve behind A2 = 0.15 |
 | `data/GLOSSARY.md` | Every term in plain English. **Read this before the pitch.** |
+| `data/SEASONAL_MODEL_v3.md` | **Team Daraja's seasonal model: where it goes, what it answers, what it must not be compared to.** Read before putting any AUC on a slide. |
+| `artifacts/replay_b1_river_flood.json` | B1's threshold test: catches 1998, correctly silent in 2006 |
 
 ---
 

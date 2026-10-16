@@ -1,0 +1,45 @@
+{
+  "return_level_5yr_m3s": 1045.0,
+  "record": [
+    "1997-01-01",
+    "2007-04-30"
+  ],
+  "events": [
+    {
+      "event": "1997-98 El Nino floods",
+      "window": "1997-10-01..1998-06-30",
+      "note": "catastrophic river flooding, documented",
+      "peak_m3s": 1588,
+      "pct_of_rl5": 152,
+      "days_above_rl5": 107,
+      "b1_fires": true
+    },
+    {
+      "event": "2006 Horn of Africa floods",
+      "window": "2006-10-01..2006-12-31",
+      "note": "measured from MODIS: 11.9-25.3% of ward area",
+      "peak_m3s": 692,
+      "pct_of_rl5": 66,
+      "days_above_rl5": 0,
+      "b1_fires": false
+    },
+    {
+      "event": "2003 threshold crossing",
+      "window": "2003-04-15..2003-06-15",
+      "note": "no event record held",
+      "peak_m3s": 1121,
+      "pct_of_rl5": 107,
+      "days_above_rl5": 12,
+      "b1_fires": true
+    }
+  ],
+  "modis_2006_extent_pct": {
+    "Garissa": 17.1,
+    "Kilifi": 25.3,
+    "Mandera": 11.9,
+    "Tana River": 22.6,
+    "Wajir": 16.3
+  },
+  "tested": "threshold only; ensemble forecast lead time NOT tested",
+  "verdict": "B1's threshold is correct for RIVER flooding and does not detect RAIN-DRIVEN flooding. It fires through the 1997-98 El Nino river floods (peak 1588 m3/s, 107 days above the 5-year level) and stays silent through the 2006 Horn of Africa floods (peak 692 m3/s, 66% of the level, 0 days above) even though MODIS measured 11.9-25.3% of ward area newly flooded in 2006. The 2006 event in these counties was pluvial, not a Tana main-channel flood, so a river-gauge threshold was right to stay quiet - and that flooding is what A4 and B2 are for. B1 and A4/B2 are therefore not alternatives; a ward can need one and not the other. Unresolved: the reanalysis crosses the threshold in May 2003, for which we hold no event record, so that is either an undocumented flood or a false alarm and we cannot yet say which."
+}

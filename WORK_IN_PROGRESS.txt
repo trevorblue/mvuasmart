@@ -103,10 +103,21 @@ This is the most visible remaining problem. It is also about an hour of work.
     GFS does publish 6-hourly steps and we already sum them, so a 6-hour maximum
     intensity feature is available and not yet built.
 
-3e. B1 river flood - NEVER TESTED
-    The rule uses GloFAS's own 5-year-threshold flagging and glofas_daily.csv is on
-    disk, but it has never been replayed against an observed flood, so there is no
-    accuracy number. The 2018 Tana floods would be the obvious test.
+3e. B1 river flood - THRESHOLD TESTED, FORECAST LEAD TIME NOT
+    Done since the first version of this file. The GloFAS reanalysis 1997-2007 shows
+    the threshold behaves correctly: it fires through the 1997-98 El Nino river floods
+    (peak 1588 m3/s, 107 days above the 5-year level of 1045) and stays SILENT through
+    the 2006 Horn of Africa floods (peak 692, only 66% of the level) - even though
+    MODIS measured 11.9-25.3% of ward area newly flooded in 2006.
+    That is not a miss. The 2006 flooding in these counties was rain-driven, not a Tana
+    main-channel flood, so a river-gauge threshold was right to stay quiet, and that
+    flooding is what A4 and B2 are for. B1 and A4/B2 detect different things.
+    STILL OPEN: the ensemble forecast we hold covers only the next 30 days, so the
+    FORECAST lead time cannot be replayed historically - only the threshold has been
+    tested. Also unresolved: the reanalysis crosses the threshold in May 2003 and we
+    hold no event record for it, so that is either an undocumented flood or a false
+    alarm and we cannot yet say which.
+    Reproduce: python data/models/replay_river_flood.py
 
 
 =====================================================================
