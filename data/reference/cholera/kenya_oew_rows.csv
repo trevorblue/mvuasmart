@@ -1,0 +1,24 @@
+source_file,status,year,week,country,disease,grade,date_first_case,date_event_start,data_as_of,cases_total,cases_confirmed,deaths,case_fatality_rate,cfr_consistent,counties_named,raw_numbers
+OEW_2023_wk04.pdf,parsed,2023,4,Kenya,Chikungunya,Ungraded,3-Mar-22,14-Nov-21,11-Dec-22,291,5,1,0.3,Y,Garissa;Homa Bay;Kajiado;Kiambu;Kitui;Machakos;Meru;Nairobi;Nakuru;Nyeri;Tana River;Wajir,291 5 1
+OEW_2023_wk04.pdf,parsed,2023,4,Kenya,Cholera,Ungraded,19-Oct-22,16-Oct-22,8-Jan-23,3939,142,70,1.8,Y,Garissa;Homa Bay;Kajiado;Kiambu;Kitui;Machakos;Meru;Nairobi;Nakuru;Nyeri;Tana River;Wajir,3 939 142 70
+OEW_2023_wk04.pdf,parsed,2023,4,Kenya,Measles,Ungraded,29-Jun-22,26-Jun-22,8-Jan-23,392,85,2,0.5,Y,Garissa;Isiolo;Mandera;Marsabit;Nairobi;Turkana;Wajir,392 85 2
+OEW_2023_wk04.pdf,parsed,2023,4,Kenya,Yellow Fever,Grade 2,3-Mar-22,12-Jan-22,16-Dec-22,141,3,11,7.8,Y,Garissa;Isiolo,141 3 11
+OEW_2023_wk05.pdf,no Kenya row found,2023,5,,,,,,,,,,,,,
+OEW_2023_wk38.pdf,parsed,2023,38,Kenya,Cholera,Grade 3,19-Oct-22,5-Oct-22,10-Sep-23,12102,577,202,1.7,Y,,12102 577 202
+OEW_2023_wk38.pdf,parsed,2023,38,Kenya,Measles,Ungraded,29-Jun-22,1-Jan-23,10-Sep-23,1244,180,18,1.4,Y,,1244 180 18
+OEW_2023_wk45.pdf,parsed,2023,45,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,10/22/2023,12121,577,202,-,,,12 121 577 202
+OEW_2023_wk45.pdf,parsed,2023,45,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,259,23,-,,,1 325 259 23
+OEW_2023_wk46.pdf,parsed,2023,46,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,10/22/2023,12121,577,202,-,,,"12,121 577 202"
+OEW_2023_wk46.pdf,parsed,2023,46,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,259,23,-,,,"1,325 259 23"
+OEW_2023_wk47.pdf,parsed,2023,47,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,12/18/2023,12121,577,202,-,,,12 121 577 202
+OEW_2023_wk47.pdf,parsed,2023,47,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,256,23,-,,,1 325 256 23
+OEW_2023_wk49.pdf,parsed,2023,49,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,10/22/2023,12121,577,202,-,,,12 121 577 202
+OEW_2023_wk49.pdf,parsed,2023,49,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,259,23,-,,,1 325 259 23
+OEW_2023_wk50.pdf,parsed,2023,50,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,10/22/2023,12121,577,202,-,,,"12,121 577 202"
+OEW_2023_wk50.pdf,parsed,2023,50,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,259,23,-,,,"1,325 259 23"
+OEW_2023_wk51.pdf,parsed,2023,51,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,12/18/2023,12121,577,202,-,,,12 121 577 202
+OEW_2023_wk51.pdf,parsed,2023,51,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,256,23,-,,,1 325 256 23
+OEW_2023_wk52.pdf,parsed,2023,52,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,11/19/2023,12172,577,203,1.70,Y,Baringo;Garissa;Kitui;Mandera;Marsabit;West Pokot,"12,172 577 203"
+OEW_2023_wk52.pdf,parsed,2023,52,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,256,23,1.70,Y,,"1,325 256 23"
+OEW_2023_wk52.pdf,parsed,2023,52,Kenya,Cholera,Grade 3,10/19/2022,10/5/2022,12/18/2023,12121,577,202,-,,,12 121 577 202
+OEW_2023_wk52.pdf,parsed,2023,52,Kenya,Measles,Ungraded,6/29/2022,1/1/2023,10/22/2023,1325,256,23,-,,,1 325 256 23
