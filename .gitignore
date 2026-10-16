@@ -7,3 +7,7 @@ wallet*/
 *.zip
 data/raw/
 data/models/artifacts/
+
+# Source PDFs for the cholera scraper. 367 MB of WHO bulletins, re-downloadable
+# with: python data/pipelines/06_cholera_bulletins.py fetch
+data/reference/cholera/pdfs/
