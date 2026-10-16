@@ -31,6 +31,13 @@ HABITAT_FLOOR = 0.0           # habitat multiplies directly: no low ground, no o
 RVF_W_VEG = 0.55
 RVF_W_RAIN = 0.45
 
+# Stage two of B3. A weather signal alone cannot reach ACT: it needs a livestock
+# syndromic report in the ward, which is what actually precedes human cases. In 2018
+# that signal led the index case by about a week, while the weather signal trailed it by
+# a week. The window is how stale a report may be and still count.
+SYNDROMIC_MIN_REPORTS = 1
+SYNDROMIC_WINDOW_DAYS = 21
+
 AFLA_RH = 85.0                # humidity that keeps grain above safe water activity
 AFLA_T_LO, AFLA_T_HI = 25.0, 37.0
 
@@ -85,8 +92,9 @@ def rvf_risk(
     static: pd.DataFrame | None = None,
     flooded: pd.DataFrame | None = None,
     rain_lag_days: int = RAIN_LAG_DAYS,
+    syndromic: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """B3: Rift Valley fever risk per ward per composite date.
+    """B3: Rift Valley fever risk per ward per composite date, in two stages.
 
     Three things must line up, which is what makes this a rule about an outbreak rather
     than a greenness detector:
@@ -161,21 +169,86 @@ def rvf_risk(
     df["weather_score"] = weather.round(4)
     df["probability"] = (weather * df.habitat_scaled).round(4)
 
-    df["decision"] = np.where(
-        df.probability >= RVF_ACT, "ACT",
-        np.where(df.probability >= RVF_WATCH, "WATCH", "NONE"),
+    # ------------------------------------------------------------------ the two stages
+    #
+    # The 2018 Wajir test (see artifacts/RVF_2018_RESULT.md) showed what this rule can
+    # and cannot do. It put the outbreak county highest of five, but it reached ACT one
+    # day before the first human case, seven days AFTER herders were already reporting
+    # abortions, and two case-free counties reached ACT sixteen days earlier.
+    #
+    # Researching how Kenya actually works explains all three at once. The Directorate
+    # of Veterinary Services activated its community syndromic surveillance system in
+    # early May 2018 *because rainfall reports indicated flooding risk* - which is
+    # exactly what this rule computes. So the weather signal is the right trigger to
+    # SWITCH SURVEILLANCE ON, and the wrong trigger to tell a herder to vaccinate. Used
+    # as the latter it is regionally broad (correct for suitability, wrong for an
+    # outbreak) and arrives too late to act on.
+    #
+    # So the stages are now separated by what the evidence supports, not by score alone:
+    #
+    #   SURVEILLANCE  weather and habitat only. Addressed to vets and DVS: start
+    #                 watching these wards. Weeks of lead time, and firing across a
+    #                 region is correct here, because suitability IS regional.
+    #   ACT           requires a livestock syndromic report - abortions or deaths of
+    #                 young animals - in the ward. Addressed to herders: vaccinate now.
+    #                 Locally precise, days of lead time.
+    #
+    # Without syndromic reports the rule cannot reach ACT at all, and says so. That is
+    # the honest position: the 2018 abortion signal led the human index case by about a
+    # week, so this stage is where the usable warning lives, and we do not have the feed
+    # yet. `syndromic` is an optional frame of ward_id / report_date / reports.
+    df["weather_stage"] = np.where(
+        df.probability >= RVF_ACT, "SURVEILLANCE_HIGH",
+        np.where(df.probability >= RVF_WATCH, "SURVEILLANCE", "NONE"),
     )
-    df["reason"] = np.where(
+
+    if syndromic is not None and not syndromic.empty:
+        sy = syndromic[["ward_id", "report_date", "reports"]].copy()
+        sy["report_date"] = pd.to_datetime(sy["report_date"])
+        sy = sy.sort_values("report_date")
+        df = pd.merge_asof(
+            df.sort_values("available_date"), sy,
+            left_on="available_date", right_on="report_date", by="ward_id",
+            direction="backward", tolerance=pd.Timedelta(days=SYNDROMIC_WINDOW_DAYS),
+        )
+        df["syndromic_reports"] = df["reports"].fillna(0)
+        df = df.drop(columns=[c for c in ("reports", "report_date") if c in df])
+    else:
+        df["syndromic_reports"] = np.nan
+
+    has_reports = df["syndromic_reports"].fillna(0) >= SYNDROMIC_MIN_REPORTS
+    df["decision"] = np.where(
+        (df.weather_stage != "NONE") & has_reports, "ACT",
+        np.where(df.weather_stage == "NONE", "NONE", "WATCH"),
+    )
+    df["stage"] = np.where(
+        df.decision.eq("ACT"), "2_outbreak_starting",
+        np.where(df.decision.eq("WATCH"), "1_conditions_suitable", "0_none"),
+    )
+    df["audience"] = np.where(
+        df.decision.eq("ACT"), "herder,vet",
+        np.where(df.decision.eq("WATCH"), "vet,dvs", ""),
+    )
+    weather_reason = np.where(
         df.veg_signal.eq(1) & df.rain_signal.eq(1),
         "rain well above normal, then vegetation above normal for 3 composites",
         np.where(df.veg_signal.eq(1), "vegetation above normal, rain near normal",
                  np.where(df.rain_signal.eq(1), "rain above normal, vegetation not yet", "")),
     )
+    df["reason"] = np.where(
+        df.decision.eq("ACT"),
+        weather_reason + "; livestock abortions or young-animal deaths reported here",
+        np.where(df.decision.eq("WATCH"),
+                 weather_reason + "; conditions suitable - start surveillance, no "
+                 "livestock reports yet",
+                 ""),
+    )
     df["alert_type"] = "B3"
     return df[[
         "ward_id", "feature_date", "available_date", "ndvi", "ndvi_anom", "rain_30d_mm",
         "rain_ratio", "veg_signal", "rain_signal", "habitat", "habitat_scaled", "weather_score",
-        "probability", "decision", "reason", "alert_type",
+        "probability", "weather_stage", "syndromic_reports", "stage", "audience",
+        "decision", "reason", "alert_type",
     ]]
 
 
