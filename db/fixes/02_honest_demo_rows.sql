@@ -8,8 +8,25 @@
 -- This marks every unreal row as a demo row and rebuilds v_scorecard to exclude them.
 -- Safe to re-run.
 
-ALTER TABLE alerts   ADD (is_demo CHAR(1) DEFAULT 'N' CHECK (is_demo IN ('Y','N')));
-ALTER TABLE messages ADD (is_demo CHAR(1) DEFAULT 'N' CHECK (is_demo IN ('Y','N')));
+-- Guarded so the script really is safe to re-run: a bare ALTER TABLE ADD fails with
+-- ORA-01430 once the column exists, which would stop the rest of the script.
+DECLARE
+  n NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO n FROM user_tab_columns
+   WHERE table_name = 'ALERTS' AND column_name = 'IS_DEMO';
+  IF n = 0 THEN
+    EXECUTE IMMEDIATE 'ALTER TABLE alerts ADD (is_demo CHAR(1) DEFAULT ''N'' '
+      || 'CHECK (is_demo IN (''Y'',''N'')))';
+  END IF;
+  SELECT COUNT(*) INTO n FROM user_tab_columns
+   WHERE table_name = 'MESSAGES' AND column_name = 'IS_DEMO';
+  IF n = 0 THEN
+    EXECUTE IMMEDIATE 'ALTER TABLE messages ADD (is_demo CHAR(1) DEFAULT ''N'' '
+      || 'CHECK (is_demo IN (''Y'',''N'')))';
+  END IF;
+END;
+/
 
 -- Messages invented by the load script carry the DEMO- provider id.
 UPDATE messages SET is_demo = 'Y'
