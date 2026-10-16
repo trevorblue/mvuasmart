@@ -66,8 +66,19 @@ HIGH, WATCH = 0.60, 0.35
 
 
 def load_static() -> pd.DataFrame:
-    files = glob.glob(os.path.join(RAW, "*", "ngao_static_*.csv"))
-    return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    """Ward static layers for the Ngao counties only.
+
+    The national exports under _kenya00.._kenya05 cover all 47 counties and are used by
+    the calibration test. They also contain the Ngao counties, so globbing everything
+    counted each of those wards twice and doubled their population - Mandera showed 60
+    wards instead of 30. The national chunks are excluded here on purpose.
+    """
+    files = [
+        f for f in glob.glob(os.path.join(RAW, "*", "ngao_static_*.csv"))
+        if "_kenya" not in os.path.basename(os.path.dirname(f))
+    ]
+    d = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    return d.drop_duplicates(subset=["ward_id"])
 
 
 def load_flood() -> pd.DataFrame:
