@@ -412,10 +412,10 @@ ward_id,score_date,alert_type,raw_score,probability,decision,model_version,confi
 27029,2026-10-15,A4,0.0609,0.0609,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,"ward ranking validated on 3 held-out floods (2007, 2011, 2015)"
 27030,2026-10-15,A4,0.1092,0.1092,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,"ward ranking validated on 3 held-out floods (2007, 2011, 2015)"
 27031,2026-10-15,A4,0.0611,0.0611,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,"ward ranking validated on 3 held-out floods (2007, 2011, 2015)"
-27001,2026-10-15,B2,0.1483,0.1483,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
+27001,2026-10-15,B2,0.1484,0.1484,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27002,2026-10-15,B2,0.0694,0.0694,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27003,2026-10-15,B2,0.0789,0.0789,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
-27004,2026-10-15,B2,0.0754,0.0754,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
+27004,2026-10-15,B2,0.0755,0.0755,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27005,2026-10-15,B2,0.0689,0.0689,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27006,2026-10-15,B2,0.0765,0.0765,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27007,2026-10-15,B2,0.0809,0.0809,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
@@ -430,16 +430,16 @@ ward_id,score_date,alert_type,raw_score,probability,decision,model_version,confi
 27016,2026-10-15,B2,0.1412,0.1412,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27017,2026-10-15,B2,0.1084,0.1084,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27018,2026-10-15,B2,0.1095,0.1095,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
-27019,2026-10-15,B2,0.0773,0.0773,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
+27019,2026-10-15,B2,0.0785,0.0785,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27020,2026-10-15,B2,0.0779,0.0779,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27021,2026-10-15,B2,0.0789,0.0789,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27022,2026-10-15,B2,0.0752,0.0752,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27023,2026-10-15,B2,0.0751,0.0751,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27024,2026-10-15,B2,0.0853,0.0853,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27025,2026-10-15,B2,0.0757,0.0757,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
-27026,2026-10-15,B2,0.1167,0.1167,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
+27026,2026-10-15,B2,0.1177,0.1177,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27027,2026-10-15,B2,0.1114,0.1114,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
-27028,2026-10-15,B2,0.1592,0.1592,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
+27028,2026-10-15,B2,0.1598,0.1598,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27029,2026-10-15,B2,0.074,0.074,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27030,2026-10-15,B2,0.1483,0.1483,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available
 27031,2026-10-15,B2,0.0722,0.0722,NONE,ngao-flood-rule-2026.10,,"none: rule, not a calibrated model",N,N,ward ranking validated on 3 held-out floods; sub-daily rain not available

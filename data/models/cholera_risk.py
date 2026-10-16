@@ -113,6 +113,40 @@ def load_recent_rain(as_of: pd.Timestamp) -> pd.DataFrame:
     return out
 
 
+def load_outbreak_history() -> dict[str, dict]:
+    """Counties named in a past WHO cholera bulletin, from the regional OEW series.
+
+    This is HISTORY, not current cases, and the two must not be mixed. A county named
+    in the 2022-23 outbreak is a county where cholera has demonstrably taken hold when
+    conditions allowed; it says nothing about whether anyone is sick there today.
+
+    So it raises susceptibility and it does NOT satisfy the blueprint's "outbreak in a
+    neighbouring ward" condition for ACT. Only a current case count can do that, and we
+    hold none for 2026.
+
+    Source: data/pipelines/09_oew_kenya_rows.py over the bulletins fetched by 08.
+    """
+    path = os.path.join(REF, "kenya_oew_rows.csv")
+    if not os.path.exists(path):
+        return {}
+    d = pd.read_csv(path)
+    d = d[(d.get("disease") == "Cholera") & d.get("counties_named").notna()]
+    out: dict[str, dict] = {}
+    for _, r in d.iterrows():
+        for county in str(r["counties_named"]).split(";"):
+            county = county.strip()
+            if not county:
+                continue
+            prev = out.get(county, {"bulletins": 0, "peak_national_cases": 0})
+            prev["bulletins"] += 1
+            prev["peak_national_cases"] = max(
+                prev["peak_national_cases"], int(r.get("cases_total") or 0)
+            )
+            prev["last_seen"] = f"{int(r['year'])} week {int(r['week'])}"
+            out[county] = prev
+    return out
+
+
 def load_county_cases() -> pd.DataFrame:
     path = os.path.join(REF, "kenya_cholera_by_county.csv")
     if not os.path.exists(path):
@@ -177,6 +211,20 @@ def county_risk(as_of: pd.Timestamp) -> pd.DataFrame:
     else:
         agg["cases_reported"] = 0
 
+    hist = load_outbreak_history()
+    agg["past_outbreak"] = agg.county.map(lambda c: "Y" if c in hist else "N")
+    agg["past_outbreak_last_seen"] = agg.county.map(
+        lambda c: hist.get(c, {}).get("last_seen")
+    )
+    # A documented past outbreak raises the conditions index by a tenth of the gap to 1.
+    # Deliberately small: it is evidence that cholera can establish here, not evidence
+    # that it is here now.
+    agg["conditions_index"] = np.where(
+        agg.past_outbreak.eq("Y"),
+        (agg.conditions_index + 0.10 * (1 - agg.conditions_index)).round(4),
+        agg.conditions_index,
+    )
+
     # The blueprint wants conditions AND (flooding OR an outbreak nearby). Reported
     # cases raise the level; they do not create risk on their own, and conditions alone
     # can only reach WATCH, because conditions are not an outbreak.
@@ -193,7 +241,12 @@ def county_risk(as_of: pd.Timestamp) -> pd.DataFrame:
     agg["reason"] = np.where(
         has_cases,
         "wet, flood-prone, populated conditions AND cholera cases reported in this county",
-        "wet, flood-prone, populated conditions; no reported cases in this county",
+        np.where(
+            agg.past_outbreak.eq("Y"),
+            "wet, flood-prone, populated conditions; cholera established here in a past "
+            "outbreak (" + agg.past_outbreak_last_seen.fillna("") + "); no current cases held",
+            "wet, flood-prone, populated conditions; no reported cases in this county",
+        ),
     )
     return agg.sort_values("conditions_index", ascending=False).reset_index(drop=True)
 
