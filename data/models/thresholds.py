@@ -42,6 +42,20 @@ MISS_COST_RATIO = {
 }
 
 # Floors from the blueprint, so cost optimisation cannot produce an absurd threshold.
+#
+# A2 = 0.15 is a ratified team decision, taken on 15 October 2026, and it replaces the
+# 60% in the blueprint's trigger column. The measurement behind it, on training seasons:
+#
+#     threshold   alerts in 9 seasons   heavy-rain events caught   right when it fires
+#     0.60 (blueprint)            49                        3%                    57%
+#     0.15 (decided)           2,208                       52%                    25%
+#
+# Heavy rain falls on 3.7% of ward-days. A calibrated model almost never reports 60%
+# confidence in an event that rare, because saying so would be false, so at the
+# blueprint threshold A2 fires 49 times in nine seasons and misses 97% of storms: the
+# alert exists on paper and does nothing in the field. The asymmetry justifies the low
+# threshold — a false alarm costs a farmer a few minutes with a tarpaulin, a miss costs
+# maize to mould and then aflatoxin — and it is why MISS_COST_RATIO["A2"] is 8.
 MIN_THRESHOLD = {"A1": 0.50, "A2": 0.15}
 
 

@@ -251,35 +251,81 @@ def cmd_fetch() -> None:
             print(f"  FAIL {url}: {type(exc).__name__}: {exc}")
 
 
-def cmd_discover() -> None:
-    """List candidate bulletin PDF links from the WHO AFRO Kenya publication pages."""
+def _get(url: str, timeout: int = 90) -> str:
     import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "ignore")
 
-    seeds = [
-        "https://www.afro.who.int/countries/kenya/publications",
-        "https://www.afro.who.int/publications/kenya-emergency-preparedness-and-response-weekly-bulletin",
-    ]
-    found: set[str] = set()
-    for seed in seeds:
+
+def _get(url: str, timeout: int = 90) -> str:
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "ignore")
+
+
+def cmd_discover() -> None:
+    """Crawl the WHO AFRO Kenya publications listing two levels deep.
+
+    The listing page carries no PDF links at all. What it carries is one landing page
+    per publication, of the form /countries/kenya/publication/<slug>, and the PDF link
+    lives on that landing page. A one-level scrape for href="*.pdf" therefore finds
+    nothing, which is why the first version of this function reported zero URLs and the
+    page looked JavaScript-rendered when it is not.
+
+    So: page through the listing, keep landing pages whose slug looks like a weekly
+    bulletin or situation report, then fetch each landing page and take its PDF link.
+    """
+    import time
+
+    BASE = "https://www.afro.who.int"
+    WANT = re.compile(r"bulletin|situation|outbreak|emergenc|epidemiolog", re.I)
+
+    landings: set[str] = set()
+    for page in range(0, 25):
+        url = BASE + "/countries/kenya/publications?page=" + str(page)
         try:
-            req = urllib.request.Request(seed, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                html = r.read().decode("utf-8", "ignore")
+            html = _get(url)
         except Exception as exc:
-            print(f"  FAIL {seed}: {type(exc).__name__}: {exc}")
+            print("  listing page", page, type(exc).__name__, exc)
+            break
+        hits = set(re.findall(r'href="(/countries/kenya/publication/[^"#?]+)"', html))
+        if not hits:
+            print("  listing page", page, "no publication links, stopping")
+            break
+        landings |= {BASE + h for h in hits}
+        print("  listing page", page, ":", len(hits), "publications (total", len(landings), ")")
+        time.sleep(0.5)
+
+    wanted = sorted(u for u in landings if WANT.search(u))
+    print("")
+    print(len(landings), "publications found,", len(wanted), "look like bulletins")
+
+    pdfs: set[str] = set()
+    for i, url in enumerate(wanted, 1):
+        slug = url.rsplit("/", 1)[-1][:60]
+        try:
+            html = _get(url)
+        except Exception as exc:
+            print("  [", i, "/", len(wanted), "] FAIL", slug, type(exc).__name__)
             continue
-        for href in re.findall(r'href="([^"]+\.pdf[^"]*)"', html, re.IGNORECASE):
+        for href in re.findall(r'href="([^"]+\.pdf[^"]*)"', html, re.I):
             if href.startswith("/"):
-                href = "https://www.afro.who.int" + href
-            found.add(href)
-        print(f"  {seed}: {len(found)} PDF links so far")
+                href = BASE + href
+            if href.lower().startswith("http"):
+                pdfs.add(href)
+        print("  [", i, "/", len(wanted), "]", slug, "->", len(pdfs), "PDFs so far")
+        time.sleep(0.3)
 
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, "discovered_urls.txt")
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(sorted(found)))
-    print(f"wrote {len(found)} candidate URLs -> {path}")
-    print("review it, copy the bulletin ones into urls.txt, then run fetch")
+        fh.write(chr(10).join(sorted(pdfs)))
+    print("")
+    print("wrote", len(pdfs), "PDF URLs ->", path)
+    if pdfs:
+        print("copy the ones you want into urls.txt, or: cp discovered_urls.txt urls.txt")
 
 
 if __name__ == "__main__":
