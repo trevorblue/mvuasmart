@@ -72,6 +72,18 @@ between the two is the measurement — it is what tuning on your test set costs.
    honestly. Kenya 1997–98 is available for the rainfall arm, though MODIS vegetation
    only begins in 2000.
 
+## A true negative, added later
+
+The 2018 test used a season with an outbreak. The rule was also run over
+**October–December 2017**, a La Niña season with **no outbreak**: **0 of 140 wards
+reached ACT**, and the peak weather score was **0.450** against the old single-stage ACT
+threshold of 0.60 — so it would not have fired even before the redesign. The same score
+reached 0.63 in Wajir at the 2018 outbreak.
+
+So the rule does separate a real event from a quiet season, and it is not an always-on
+alarm. It still put **65 of 140 wards on WATCH** in that quiet season, which remains its
+weakest property. See `RVF_TRUE_NEGATIVE_2017.md`.
+
 ## Reproduce
 
     python data/models/replay_rvf_2018.py
