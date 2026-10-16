@@ -1,0 +1,224 @@
+"""C1: cholera conditions index, at county level, with no invented ward precision.
+
+The blueprint's C1 trigger is "high conditions index plus flooding or an outbreak in a
+neighbouring ward". Two parts of that are not available and one is:
+
+  conditions index        buildable. Flooding, standing water, population density and
+                          the state of the rains are all on disk per ward.
+  outbreak nearby         only at COUNTY level. The finest public geography for Kenya
+                          cholera cases is the county, from the WHO AFRO weekly
+                          bulletins (see data/reference/cholera/README.md).
+  ward-level case counts  not public. Needs Ministry of Health line lists.
+
+So this module does what the data supports and refuses the rest. It emits a county-level
+risk, and its ward column exists only to say which wards contributed the conditions
+part. `geography = "county"` is on every row, so no screen can quietly present it as a
+ward figure.
+
+What the conditions index is made of, and why each term
+------------------------------------------------------
+Cholera after flooding is a water and sanitation story: faecal contamination of drinking
+water, made worse by crowding and by surface water that does not drain.
+
+    flood_term        the share of the county newly flooded, or its flood
+                      susceptibility when no event is measured. Floods contaminate
+                      shallow wells and displace people.
+    standing_water    JRC long-run surface water occurrence. Water that sits is water
+                      people use.
+    density_term      population per square kilometre, from WorldPop, log-scaled.
+                      Transmission needs people.
+    rain_term         30-day rainfall against the county normal. Wet season, not dry.
+
+Honesty
+-------
+**This index is NOT calibrated against cholera cases.** With two bulletins extracted it
+cannot be. It is a published-mechanism weighting, so it is a conditions index and must
+be labelled one. `calibrated = "no"` is on every row, and `probability` is deliberately
+left null: a number between 0 and 1 here would look like a probability of an outbreak,
+which it is not.
+
+What would make it a real forecast: enough bulletins to have a case history per county
+per week, then fit the weights and score it leave-one-outbreak-out. The scraper for that
+exists; it needs the bulletin back-catalogue extracted.
+
+Usage: python cholera_risk.py --as-of 2026-10-15
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+
+import numpy as np
+import pandas as pd
+
+DATA = os.path.join(os.path.dirname(__file__), "..")
+RAW = os.path.join(DATA, "raw_exports")
+REF = os.path.join(DATA, "reference", "cholera")
+ARTIFACTS = os.path.join(os.path.dirname(__file__), "artifacts")
+
+# Weights are a reading of the published mechanism, not a fit. They are equal-ish on
+# purpose: pretending to a tuned weighting we have not validated would be worse.
+W_FLOOD, W_WATER, W_DENSITY, W_RAIN = 0.35, 0.20, 0.25, 0.20
+
+HIGH, WATCH = 0.60, 0.35
+
+
+def load_static() -> pd.DataFrame:
+    files = glob.glob(os.path.join(RAW, "*", "ngao_static_*.csv"))
+    return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+
+
+def load_flood() -> pd.DataFrame:
+    """Mean newly flooded share per ward across every measured event."""
+    files = glob.glob(os.path.join(RAW, "*", "ngao_flood_*.csv"))
+    if not files:
+        return pd.DataFrame()
+    d = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    return d.groupby("ward_id", as_index=False).flooded_frac.mean()
+
+
+def load_recent_rain(as_of: pd.Timestamp) -> pd.DataFrame:
+    """30-day rain to the as-of date against the ward's long-run monthly normal."""
+    rows, normals = [], []
+    for county_dir in sorted(glob.glob(os.path.join(RAW, "*"))):
+        if not os.path.isdir(county_dir):
+            continue
+        for f in glob.glob(os.path.join(county_dir, "raw_chirps_daily_*.csv")):
+            d = pd.read_csv(f)
+            d["feature_date"] = pd.to_datetime(d["feature_date"])
+            rows.append(d[["ward_id", "feature_date", "rain_mm"]])
+        for f in glob.glob(os.path.join(county_dir, "raw_chirps_monthly_*.csv")):
+            m = pd.read_csv(f)
+            m["month_start"] = pd.to_datetime(m["month"])
+            m["month_num"] = m.month_start.dt.month
+            normals.append(m[["ward_id", "month_num", "rain_mm"]])
+    if not rows:
+        return pd.DataFrame()
+
+    daily = pd.concat(rows, ignore_index=True).drop_duplicates(["ward_id", "feature_date"])
+    window = daily[(daily.feature_date <= as_of)
+                   & (daily.feature_date > as_of - pd.Timedelta(days=30))]
+    got = window.groupby("ward_id", as_index=False).rain_mm.sum().rename(
+        columns={"rain_mm": "rain_30d_mm"})
+    if not normals:
+        got["rain_ratio"] = np.nan
+        return got
+    norm = pd.concat(normals, ignore_index=True)
+    norm = norm[norm.month_num == as_of.month].groupby(
+        "ward_id", as_index=False).rain_mm.mean().rename(columns={"rain_mm": "rain_normal_mm"})
+    out = got.merge(norm, on="ward_id", how="left")
+    out["rain_ratio"] = out.rain_30d_mm / out.rain_normal_mm.replace(0, np.nan)
+    return out
+
+
+def load_county_cases() -> pd.DataFrame:
+    path = os.path.join(REF, "kenya_cholera_by_county.csv")
+    if not os.path.exists(path):
+        return pd.DataFrame()
+    d = pd.read_csv(path)
+    return d.groupby("county", as_index=False).cases_cumulative.max()
+
+
+def conditions_index(as_of: pd.Timestamp) -> pd.DataFrame:
+    static = load_static()
+    flood = load_flood()
+    rain = load_recent_rain(as_of)
+
+    df = static.copy()
+    if not flood.empty:
+        df = df.merge(flood, on="ward_id", how="left")
+    else:
+        df["flooded_frac"] = np.nan
+    if not rain.empty:
+        df = df.merge(rain[["ward_id", "rain_30d_mm", "rain_ratio"]], on="ward_id", how="left")
+    else:
+        df["rain_30d_mm"] = np.nan
+        df["rain_ratio"] = np.nan
+
+    # Fall back to susceptibility where no flood event was measured for that ward.
+    occ = df.get("water_occurrence_pct", pd.Series(0, index=df.index)).fillna(0)
+    often = df.get("frac_often_water", pd.Series(0, index=df.index)).fillna(0)
+    susceptibility = (0.5 * (occ.clip(0, 20) / 20) + 0.5 * (often.clip(0, 0.2) / 0.2))
+    df["flood_term"] = df["flooded_frac"].fillna(susceptibility).clip(0, 1)
+    df["standing_water"] = susceptibility.clip(0, 1)
+
+    pop = df.get("population_2020_sum", pd.Series(np.nan, index=df.index))
+    df["density_term"] = (np.log1p(pop.fillna(0)) / np.log1p(pop.max() or 1)).clip(0, 1)
+    df["rain_term"] = (df["rain_ratio"].fillna(1.0) / 2.0).clip(0, 1)
+
+    df["conditions_index"] = (
+        W_FLOOD * df.flood_term
+        + W_WATER * df.standing_water
+        + W_DENSITY * df.density_term
+        + W_RAIN * df.rain_term
+    ).round(4)
+    return df
+
+
+def county_risk(as_of: pd.Timestamp) -> pd.DataFrame:
+    wards = conditions_index(as_of)
+    cases = load_county_cases()
+
+    agg = wards.groupby("county", as_index=False).agg(
+        wards=("ward_id", "nunique"),
+        conditions_index=("conditions_index", "mean"),
+        worst_ward_index=("conditions_index", "max"),
+        mean_flood_term=("flood_term", "mean"),
+        population=("population_2020_sum", "sum"),
+    )
+    agg["conditions_index"] = agg.conditions_index.round(4)
+
+    if not cases.empty:
+        agg = agg.merge(cases, on="county", how="left")
+        agg["cases_reported"] = agg.cases_cumulative.fillna(0).astype(int)
+        agg = agg.drop(columns=["cases_cumulative"])
+    else:
+        agg["cases_reported"] = 0
+
+    # The blueprint wants conditions AND (flooding OR an outbreak nearby). Reported
+    # cases raise the level; they do not create risk on their own, and conditions alone
+    # can only reach WATCH, because conditions are not an outbreak.
+    has_cases = agg.cases_reported > 0
+    agg["decision"] = np.where(
+        (agg.conditions_index >= WATCH) & has_cases, "ACT",
+        np.where(agg.conditions_index >= WATCH, "WATCH", "NONE"),
+    )
+    agg["alert_type"] = "C1"
+    agg["geography"] = "county"
+    agg["calibrated"] = "no"
+    agg["probability"] = np.nan        # deliberately null: see the module docstring
+    agg["as_of"] = as_of.date().isoformat()
+    agg["reason"] = np.where(
+        has_cases,
+        "wet, flood-prone, populated conditions AND cholera cases reported in this county",
+        "wet, flood-prone, populated conditions; no reported cases in this county",
+    )
+    return agg.sort_values("conditions_index", ascending=False).reset_index(drop=True)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--as-of", required=True)
+    a = ap.parse_args()
+    as_of = pd.Timestamp(a.as_of)
+
+    out = county_risk(as_of)
+    print(f"C1 cholera conditions index, as of {as_of.date()}  "
+          f"(COUNTY level, NOT calibrated to cases)\n")
+    cols = ["county", "wards", "conditions_index", "worst_ward_index",
+            "cases_reported", "decision"]
+    print(out[cols].to_string(index=False))
+    print(f"\nreported-case source: {os.path.join(REF, 'kenya_cholera_by_county.csv')}")
+    print("probability is null on every row on purpose: this is a conditions index,")
+    print("not a calibrated outbreak probability.")
+
+    os.makedirs(ARTIFACTS, exist_ok=True)
+    path = os.path.join(ARTIFACTS, f"cholera_risk_{as_of.date().isoformat()}.csv")
+    out.to_csv(path, index=False)
+    print(f"\nwrote {path}")
+
+
+if __name__ == "__main__":
+    main()
