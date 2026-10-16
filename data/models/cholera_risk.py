@@ -251,6 +251,26 @@ def county_risk(as_of: pd.Timestamp) -> pd.DataFrame:
     return agg.sort_values("conditions_index", ascending=False).reset_index(drop=True)
 
 
+def expand_to_wards(county_rows: pd.DataFrame) -> pd.DataFrame:
+    """Repeat each county's figure on every ward in it, labelled as a county figure.
+
+    The dashboard draws by ward, and C1 is a county assessment. Those two facts have to
+    be reconciled somewhere, and the honest reconciliation is to give every ward in a
+    county the SAME value and say on the row that it is the county's.
+
+    What this is NOT is a ward-level estimate. `ward_value_is_county_level` is 'Y' on
+    every row and `geography` stays 'county', so a screen can colour all 30 Garissa
+    wards and still say "Garissa County" when one is clicked. What must never appear is
+    a per-ward cholera number that differs between wards, because nothing in the public
+    data supports one.
+    """
+    static = load_static()[["ward_id", "ward_name", "county"]].drop_duplicates()
+    out = static.merge(county_rows, on="county", how="inner")
+    out["ward_value_is_county_level"] = "Y"
+    out["display_label"] = out["county"] + " County"
+    return out.sort_values(["county", "ward_name"]).reset_index(drop=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--as-of", required=True)
@@ -271,6 +291,14 @@ def main() -> None:
     path = os.path.join(ARTIFACTS, f"cholera_risk_{as_of.date().isoformat()}.csv")
     out.to_csv(path, index=False)
     print(f"\nwrote {path}")
+
+    wards = expand_to_wards(out)
+    wpath = os.path.join(ARTIFACTS, f"cholera_risk_by_ward_{as_of.date().isoformat()}.csv")
+    wards.to_csv(wpath, index=False)
+    print(f"wrote {len(wards)} ward rows -> {wpath}")
+    print("every ward row carries the COUNTY value, flagged "
+          "ward_value_is_county_level=Y, so a ward map can be drawn without "
+          "inventing ward-level precision")
 
 
 if __name__ == "__main__":

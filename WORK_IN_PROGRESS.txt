@@ -159,10 +159,22 @@ This is the most visible remaining problem. It is also about an hour of work.
     worst case is 5. So RIVER_WATCH_FRACTION = 0.70. ACT stays on GloFAS's own rule,
     over 30% of members above the full 5-year level.
 
-    STILL OPEN: this measures the lead time the RIVER provides, not the lead time a
-    FORECAST provides - it asks how long the water was already high, using observed
-    discharge. Testing the ensemble's own lead time needs GloFAS reforecasts from the
-    Copernicus CDS archive, which needs a free API key nobody on the team has yet.
+    DONE since this was written. GloFAS reforecasts were obtained (CEMS Early Warning
+    Data Store, two licences accepted) and the forecast lead time is now MEASURED on the
+    April 2018 Tana flood, which crossed the 5-year level on 20 April at a peak of
+    1883 m3/s:
+
+      issued      ACT (>30% members >1045)      WATCH (>30% members >731)
+      08 Apr      0% peak, never fires          10% peak, never fires
+      11 Apr      0% peak, never fires          70% peak, FIRES at 11d lead
+      15 Apr      20% peak, never fires         90% peak, FIRES at 7d lead
+      18 Apr      100% peak, FIRES at 4d lead   100% peak, fires at 1d lead
+
+    GloFAS's own ACT rule gives 2 days of warning. Our WATCH level gives 9. That is
+    what the watch level was added for, and this confirms it on the forecast side after
+    it was chosen from observed discharge.
+    Reproduce: python data/models/replay_b1_forecast_lead.py
+    Remaining: only one event tested. The 2019-12 and 2020-04 crossings are available.
     Also unresolved: the May 2003 crossing has no event record, so it is either an
     undocumented flood or a false alarm.
     Reproduce: python data/models/replay_river_flood.py

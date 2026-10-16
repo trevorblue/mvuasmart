@@ -1,0 +1,47 @@
+{
+  "event": "Tana at Garissa, crossing 2018-04-20, peak 1883 m3/s",
+  "return_level_5yr_m3s": 1045.0,
+  "watch_fraction": 0.7,
+  "member_share_rule": 0.3,
+  "act_warning_days": 2,
+  "watch_warning_days": 9,
+  "by_issue_date": [
+    {
+      "issued": "2018-04-08",
+      "days_before_crossing": 12,
+      "act_peak_member_share": 0.0,
+      "act_lead_days": null,
+      "watch_peak_member_share": 0.1,
+      "watch_lead_days": null
+    },
+    {
+      "issued": "2018-04-11",
+      "days_before_crossing": 9,
+      "act_peak_member_share": 0.0,
+      "act_lead_days": null,
+      "watch_peak_member_share": 0.7,
+      "watch_lead_days": 11
+    },
+    {
+      "issued": "2018-04-15",
+      "days_before_crossing": 5,
+      "act_peak_member_share": 0.2,
+      "act_lead_days": null,
+      "watch_peak_member_share": 0.9,
+      "watch_lead_days": 7
+    },
+    {
+      "issued": "2018-04-18",
+      "days_before_crossing": 2,
+      "act_peak_member_share": 1.0,
+      "act_lead_days": 4,
+      "watch_peak_member_share": 1.0,
+      "watch_lead_days": 1
+    }
+  ],
+  "limits": [
+    "one event only; 2019 and 2020 crossings untested",
+    "reforecast archive frozen since Nov 2024",
+    "reforecasts are not operational forecasts"
+  ]
+}
