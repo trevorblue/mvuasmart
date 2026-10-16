@@ -38,7 +38,11 @@
 --
 -- Safe to re-run.
 
-CREATE OR REPLACE VIEW v_rvf_syndromic AS
+-- Dropped first, for the same reason as the views in 01_schema.sql.
+DROP VIEW IF EXISTS v_rvf_decision  CASCADE;
+DROP VIEW IF EXISTS v_rvf_syndromic CASCADE;
+
+CREATE VIEW v_rvf_syndromic AS
 SELECT
     r.ward_id,
     r.created_at::date                      AS report_date,
@@ -69,7 +73,7 @@ COMMENT ON VIEW v_rvf_syndromic IS 'Vet-confirmed livestock syndromic reports pe
 -- B3 as it is actually issued. Stage 1 alone can only ever say WATCH, and the ACT message
 -- is structurally unreachable without a confirmed report on the ground. That is not a
 -- policy written in a document, it is the CASE expression below.
-CREATE OR REPLACE VIEW v_rvf_decision AS
+CREATE VIEW v_rvf_decision AS
 SELECT r.ward_id, r.score_date, r.probability AS weather_probability,
        COALESCE(s.reports, 0)        AS confirmed_reports_21d,
        COALESCE(s.animals, 0)        AS animals_affected_21d,

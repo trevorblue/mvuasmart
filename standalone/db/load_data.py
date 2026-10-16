@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import glob
+import json
 import os
 import sys
 
@@ -69,6 +70,54 @@ def load_wards(cur) -> int:
     )
     print(f"wards: {len(seen)} from {len(paths)} county files")
     return len(seen)
+
+
+def load_boundaries(cur) -> int:
+    """Load the ward outlines from data/raw_exports/<county>/wards.geojson.
+
+    These are geoBoundaries ADM3 polygons, the same source as the ward register, so the
+    ward_id in each feature's properties already matches. 196 polygons, about 600 KB in
+    total, which is small enough to store whole rather than simplified.
+
+    The combined _kenya* and _east_combined files are skipped. They cover all 1,449
+    Kenyan wards and would load the 1,253 that are not in the ward register at all,
+    failing the foreign key - and on Windows they would also be matched twice, because
+    the filesystem is case-insensitive.
+    """
+    paths = [p for p in sorted(glob.glob(
+                 os.path.join(ROOT, "data", "raw_exports", "*", "wards.geojson")))
+             if not os.path.basename(os.path.dirname(p)).startswith("_")]
+    if not paths:
+        print("boundaries: no wards.geojson found, skipped")
+        return 0
+
+    rows: dict[int, tuple] = {}
+    for path in paths:
+        with open(path, encoding="utf-8") as fh:
+            fc = json.load(fh)
+        for feat in fc.get("features", []):
+            wid = feat.get("properties", {}).get("ward_id")
+            geom = feat.get("geometry")
+            if wid is None or not geom:
+                continue
+            rows[int(wid)] = (json.dumps(geom), int(wid))
+
+    psycopg2.extras.execute_batch(
+        cur, "UPDATE wards SET boundary = %s::jsonb WHERE ward_id = %s",
+        list(rows.values()), page_size=200)
+
+    cur.execute("SELECT COUNT(*) FROM wards WHERE boundary IS NOT NULL")
+    done = cur.fetchone()[0]
+    cur.execute("SELECT COUNT(*) FROM wards")
+    total = cur.fetchone()[0]
+    print(f"boundaries: {done} of {total} wards have an outline, "
+          f"from {len(paths)} county files")
+    if done < total:
+        cur.execute("""SELECT county, COUNT(*) FROM wards WHERE boundary IS NULL
+                        GROUP BY county ORDER BY county""")
+        for county, n in cur.fetchall():
+            print(f"  no outline: {county} ({n} wards) - the map will skip these")
+    return done
 
 
 def load_cooperatives(cur) -> int:
@@ -128,6 +177,144 @@ def load_cooperatives(cur) -> int:
     for u in unresolved:
         print(f"  ward name did not match the ward register: {u}")
     return len(fresh)
+
+
+def load_dryers(cur) -> int:
+    """Load the dryer register and the booking plan, keeping real and demo apart.
+
+    Two files:
+      dryer_sites.csv       4 NCPB sites, each with a cited source. Capacity, hours,
+                            phone and coordinates are BLANK, because none is published.
+      dryer_sites_demo.csv  the same 4 sites with those blanks filled in, and a
+                            demo_fields column naming exactly which fields were invented.
+
+    The demo file is the one loaded, because a site with a guessed capacity is still
+    more useful than a site with no capacity at all - a router cannot allocate against
+    NULL. What makes that acceptable rather than dishonest is that demo_fields travels
+    with the row, so every screen can say which half of it is real.
+
+    is_placeholder is TRUE when any field was invented. That is the coarse flag the
+    schema already had; demo_fields is the precise answer.
+    """
+    real_path = os.path.join(ROOT, "data", "reference", "dryers", "dryer_sites.csv")
+    demo_path = os.path.join(ROOT, "data", "reference", "dryers", "dryer_sites_demo.csv")
+    path = demo_path if os.path.exists(demo_path) else real_path
+    if not os.path.exists(path):
+        print("dryers: no dryer_sites file, skipped")
+        return 0
+
+    cur.execute("SELECT ward_id FROM wards")
+    known = {w for (w,) in cur.fetchall()}
+
+    rows, unmatched = [], []
+    with open(path, newline="", encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            demo = (r.get("demo_fields") or "").strip()
+            wid = _num(r.get("ward_id"))
+            wid = int(wid) if wid is not None else None
+            if wid is not None and wid not in known:
+                unmatched.append(f"{r['site_id']} -> ward {wid}")
+                wid = None
+            cap = _num(r.get("capacity_tonnes_per_day"))
+            hours = r.get("operating_hours") or ""
+            # The schema stores tonnes per HOUR and hours per DAY; the register gives
+            # tonnes per day and an opening window. Convert rather than mislabel.
+            hrs_per_day = None
+            if "-" in hours:
+                try:
+                    a, b = hours.split("-")
+                    hrs_per_day = (int(b.split(":")[0]) - int(a.split(":")[0])) or None
+                except (ValueError, IndexError):
+                    hrs_per_day = None
+            rows.append((
+                r["site_id"], (r.get("site_name") or "")[:60], r.get("operator"),
+                r.get("county"), wid, r.get("has_dryer"),
+                (r.get("aflatoxin_lab") or "").strip().lower() == "yes",
+                cap / hrs_per_day if (cap and hrs_per_day) else None,
+                hrs_per_day, hours or None,
+                _num(r.get("charge_kes_per_moisture_point")),
+                _num(r.get("intake_moisture_target_pct")),
+                _num(r.get("max_accepted_moisture_pct")),
+                _num(r.get("latitude")), _num(r.get("longitude")),
+                (r.get("contact_phone") or "")[:16] or None,
+                r.get("data_status"), r.get("evidence"),
+                demo or None, bool(demo),
+            ))
+
+    psycopg2.extras.execute_values(
+        cur,
+        """INSERT INTO dryers
+             (site_id, name, operator, county, ward_id, has_dryer, aflatoxin_lab,
+              tonnes_per_hour, hours_per_day, operating_hours,
+              charge_kes_per_moisture_point, intake_moisture_target_pct,
+              max_accepted_moisture_pct, lat, lon, operator_phone, data_status,
+              evidence, demo_fields, is_placeholder)
+           VALUES %s
+           ON CONFLICT (site_id) DO UPDATE SET
+             name = EXCLUDED.name, ward_id = EXCLUDED.ward_id,
+             has_dryer = EXCLUDED.has_dryer, aflatoxin_lab = EXCLUDED.aflatoxin_lab,
+             tonnes_per_hour = EXCLUDED.tonnes_per_hour,
+             hours_per_day = EXCLUDED.hours_per_day,
+             operating_hours = EXCLUDED.operating_hours,
+             charge_kes_per_moisture_point = EXCLUDED.charge_kes_per_moisture_point,
+             intake_moisture_target_pct = EXCLUDED.intake_moisture_target_pct,
+             max_accepted_moisture_pct = EXCLUDED.max_accepted_moisture_pct,
+             lat = EXCLUDED.lat, lon = EXCLUDED.lon,
+             operator_phone = EXCLUDED.operator_phone,
+             data_status = EXCLUDED.data_status, evidence = EXCLUDED.evidence,
+             demo_fields = EXCLUDED.demo_fields,
+             is_placeholder = EXCLUDED.is_placeholder""",
+        rows)
+
+    real = sum(1 for r in rows if not r[19])
+    print(f"dryers: {len(rows)} sites ({real} with nothing invented, "
+          f"{len(rows) - real} with some fields filled from demo data)")
+    for u in unmatched:
+        print(f"  ward not in the register, left NULL: {u}")
+
+    # The plan. Newest file per date, so re-running does not duplicate.
+    plans = sorted(glob.glob(os.path.join(ROOT, "data", "models", "artifacts",
+                                          "dryer_plan_*.csv")))
+    total = 0
+    for pp in plans:
+        with open(pp, newline="", encoding="utf-8-sig") as fh:
+            pr = [r for r in csv.DictReader(fh)]
+        keep = []
+        for r in pr:
+            wid = _num(r.get("ward_id"))
+            if wid is None or int(wid) not in known:
+                continue
+            keep.append((
+                r["plan_date"], int(wid), r.get("alert_type"),
+                _num(r.get("probability")), r.get("site_id"),
+                (r.get("site_name") or "")[:60], _num(r.get("distance_km")),
+                r.get("leave_home_by"), r.get("slot_start"), r.get("slot_end"),
+                _num(r.get("bags_allocated")),
+                _num(r.get("charge_kes_per_moisture_point")),
+                _num(r.get("intake_moisture_target_pct")),
+                (r.get("contact_phone") or "")[:20] or None,
+                _flag(r.get("uses_demo_data")), r.get("demo_fields") or None,
+            ))
+        if keep:
+            psycopg2.extras.execute_values(
+                cur,
+                """INSERT INTO dryer_plan
+                     (plan_date, ward_id, alert_type, probability, site_id, site_name,
+                      distance_km, leave_home_by, slot_start, slot_end, bags_allocated,
+                      charge_kes_per_moisture_point, intake_moisture_target_pct,
+                      contact_phone, uses_demo_data, demo_fields)
+                   VALUES %s
+                   ON CONFLICT (plan_date, ward_id, site_id) DO UPDATE SET
+                     bags_allocated = EXCLUDED.bags_allocated,
+                     slot_start = EXCLUDED.slot_start, slot_end = EXCLUDED.slot_end,
+                     leave_home_by = EXCLUDED.leave_home_by,
+                     uses_demo_data = EXCLUDED.uses_demo_data,
+                     demo_fields = EXCLUDED.demo_fields""",
+                keep)
+            total += len(keep)
+    if plans:
+        print(f"dryer plan: {total} ward-slots from {len(plans)} plan file(s)")
+    return len(rows)
 
 
 def _flag(v: str | None) -> bool:
@@ -206,7 +393,9 @@ def main() -> None:
     try:
         with conn, conn.cursor() as cur:
             load_wards(cur)
+            load_boundaries(cur)     # needs wards, to attach outlines by ward_id
             load_cooperatives(cur)   # needs wards, to resolve ward names to ids
+            load_dryers(cur)         # needs wards, for the ward_id foreign key
             # alert_types must exist before risk_scores can reference it.
             cur.execute("SELECT COUNT(*) FROM alert_types")
             if cur.fetchone()[0] == 0:

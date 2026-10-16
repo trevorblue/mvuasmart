@@ -32,8 +32,16 @@ CREATE TABLE IF NOT EXISTS wards (
   ward_name      VARCHAR(100) NOT NULL,
   centroid_lat   NUMERIC(9,6),
   centroid_lon   NUMERIC(9,6),
-  area_km2       NUMERIC
+  area_km2       NUMERIC,
+  -- The ward outline, as a GeoJSON geometry. docs/ARCHITECTURE.md and the APEX page
+  -- spec both call for a polygon layer coloured by decision, not a scatter of dots, and
+  -- a herder needs to see which PART of the ward floods. Oracle held this in
+  -- SDO_GEOMETRY and the APEX map read SDO_UTIL.TO_GEOJSON(boundary); storing the
+  -- GeoJSON directly skips that conversion and needs no spatial extension.
+  boundary       JSONB
 );
+
+ALTER TABLE wards ADD COLUMN IF NOT EXISTS boundary JSONB;
 
 CREATE TABLE IF NOT EXISTS alert_types (
   -- 6, not 3. B4_OBS is a real code: the OBSERVED drought index, as opposed to B4's
@@ -265,6 +273,61 @@ CREATE TABLE IF NOT EXISTS dryers (
   is_placeholder  BOOLEAN DEFAULT TRUE   -- label demo capacity honestly
 );
 
+-- The real dryer register, from data/reference/dryers/dryer_sites.csv.
+--
+-- Four NCPB sites are documented, each with a cited source in `evidence`. What is NOT
+-- documented anywhere is their throughput, their opening hours, their phone number and
+-- their exact coordinates - so those fields are filled from the demo file and
+-- `demo_fields` names, per site, exactly which ones were invented.
+--
+-- That per-FIELD honesty is the point. A site is not simply "real" or "fake": NCPB Ziwa
+-- is a real depot with a real dryer at a guessed capacity. Marking the whole row demo
+-- would throw away a true fact; marking it real would launder an invented one. So the
+-- row is loaded with both, and anything reading it can tell which half is which.
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS site_id      VARCHAR(20);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS operator     VARCHAR(60);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS county       VARCHAR(60);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS ward_id      BIGINT REFERENCES wards;
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS has_dryer    VARCHAR(12);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS aflatoxin_lab BOOLEAN;
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS charge_kes_per_moisture_point NUMERIC;
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS intake_moisture_target_pct NUMERIC;
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS max_accepted_moisture_pct  NUMERIC;
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS lat          NUMERIC(9,6);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS lon          NUMERIC(9,6);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS operating_hours VARCHAR(20);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS data_status  VARCHAR(40);
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS evidence     TEXT;
+ALTER TABLE dryers ADD COLUMN IF NOT EXISTS demo_fields  TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_dryer_site ON dryers (site_id);
+
+-- The booking plan data/models/dryer_booking.py produces: which ward goes to which site,
+-- when to leave, how many bags. uses_demo_data carries through from the site, so a plan
+-- built on an invented capacity says so on its own row.
+CREATE TABLE IF NOT EXISTS dryer_plan (
+  plan_id        BIGSERIAL PRIMARY KEY,
+  plan_date      DATE NOT NULL,
+  ward_id        BIGINT NOT NULL REFERENCES wards,
+  alert_type     VARCHAR(6),
+  probability    NUMERIC,
+  site_id        VARCHAR(20),
+  site_name      VARCHAR(60),
+  distance_km    NUMERIC,
+  leave_home_by  VARCHAR(8),
+  slot_start     VARCHAR(8),
+  slot_end       VARCHAR(8),
+  bags_allocated NUMERIC,
+  charge_kes_per_moisture_point NUMERIC,
+  intake_moisture_target_pct    NUMERIC,
+  contact_phone  VARCHAR(20),
+  uses_demo_data BOOLEAN DEFAULT FALSE,
+  demo_fields    TEXT,
+  CONSTRAINT uq_dryer_plan UNIQUE (plan_date, ward_id, site_id)
+);
+
+CREATE INDEX IF NOT EXISTS ix_dryer_plan_date ON dryer_plan (plan_date);
+
 CREATE TABLE IF NOT EXISTS routes (
   route_id   BIGSERIAL PRIMARY KEY,
   dryer_id   BIGINT NOT NULL REFERENCES dryers,
@@ -335,10 +398,23 @@ CREATE INDEX IF NOT EXISTS ix_rep_ward     ON reports (ward_id, created_at);
 CREATE INDEX IF NOT EXISTS ix_wfd_avail    ON ward_features_daily (available_date);
 
 -- ===== Read contract =====
+-- Dropped before being recreated, deliberately. CREATE OR REPLACE VIEW in PostgreSQL can
+-- only ADD columns at the end: changing a column's name, type or position fails with
+-- "cannot change name of view column". That turns an ordinary edit to a view into a hard
+-- error on the second run, which is the opposite of safe to re-run. CASCADE because
+-- v_rvf_decision in 04_rvf_syndromic.sql reads these, and it is recreated there anyway.
+DROP VIEW IF EXISTS v_alert_audience   CASCADE;
+DROP VIEW IF EXISTS v_scorecard        CASCADE;
+DROP VIEW IF EXISTS v_wet_maize_points CASCADE;
+DROP VIEW IF EXISTS v_review_queue     CASCADE;
+DROP VIEW IF EXISTS v_reports_inbox    CASCADE;
+DROP VIEW IF EXISTS v_ward_risk_map    CASCADE;
+
 -- The API and the dashboard read these views and nothing else. Same shape the APEX pages
 -- used, minus the geometry column.
 CREATE OR REPLACE VIEW v_ward_risk_map AS
 SELECT w.ward_id, w.ward_name, w.county, w.centroid_lat AS lat, w.centroid_lon AS lon,
+       w.boundary AS boundary_geojson, w.area_km2,
        t.service, t.name AS alert_name, t.hazard,
        r.score_id, r.alert_type, r.score_date, r.probability, r.confidence_pct,
        r.confidence_basis, r.decision, r.abstain_reason, r.model_version,
