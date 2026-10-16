@@ -96,12 +96,26 @@ This is the most visible remaining problem. It is also about an hour of work.
     and every output row names them in a demo_fields column.
     One phone call to the NCPB North Rift regional office in Eldoret closes this.
 
-3d. B2 flash flood - SUB-DAILY RAINFALL
-    B2 shares A4's code and inherits its validated ward ranking, but the blueprint asks
-    for "flash flood within 2 days" and we only use DAILY rain totals. A flash flood is
-    a two-hour event. Daily data cannot see it.
-    GFS does publish 6-hourly steps and we already sum them, so a 6-hour maximum
-    intensity feature is available and not yet built.
+3d. B2 flash flood - FIXED, RE-EXPORT RUNNING
+    DONE since the first version of this file.
+    The problem was real: B2 asks for "flash flood within 2 days" and the rule used a
+    DAILY total. A daily sum cannot tell 60 mm spread over 24 hours, which soaks in,
+    from 60 mm in one 6-hour burst, which runs off and fills a seasonal channel. B2 was
+    the one alert whose own specification its inputs could not meet.
+    The fix cost no extra download. The GFS export already fetches four 6-hour buckets
+    per day to build the day total; it now also keeps the MAX bucket as
+    gfs_d{k}_max6h_mm. B2 is driven by the heaviest single 6-hour bucket in the next two
+    days, against a FLASH_6H_MM = 40 threshold.
+    A4 deliberately KEEPS the 3-day total. Cropland flooding is a volume problem - a
+    field goes under because enough water arrived over several days onto wet ground -
+    so A4 and B2 now use different rain terms for different physics, and each row
+    records which in a rain_basis column.
+    STILL RUNNING: the GFS re-export for Uasin Gishu, 2017-2025. The other six counties
+    need the same re-export before B2 uses 6-hourly data there; until then the code
+    falls back to the 3-day total automatically and says so in rain_basis.
+    NOT YET MEASURED: whether the 6-hour term actually improves B2. There is no flash
+    flood ground truth to score it against, so this is a physics correction, not a
+    validated improvement, and it must not be claimed as one.
 
 3e. B1 river flood - THRESHOLD TESTED, FORECAST LEAD TIME NOT
     Done since the first version of this file. The GloFAS reanalysis 1997-2007 shows

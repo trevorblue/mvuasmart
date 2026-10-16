@@ -42,6 +42,8 @@ AFLA_RH = 85.0                # humidity that keeps grain above safe water activ
 AFLA_T_LO, AFLA_T_HI = 25.0, 37.0
 
 FLOOD_HAND_M = 5.0
+# Depth in a single 6-hour bucket at which runoff dominates infiltration. B2 only.
+FLASH_6H_MM = 40.0
 GLOFAS_MEMBER_SHARE = 0.30
 
 
@@ -323,8 +325,31 @@ def flood_risk(df: pd.DataFrame, static: pd.DataFrame, cropland_only: bool) -> p
     ).fillna(0)
     wet = df.get("soil_moist_top", pd.Series(np.nan, index=df.index)).fillna(0.25)
 
+    # B2 is a flash flood, which is an intensity event, not a volume event. A daily
+    # total cannot tell 60 mm spread over 24 hours (soaks in) from 60 mm in one 6-hour
+    # burst (runs off, fills a seasonal channel), and the blueprint asks B2 for "flash
+    # flood within 2 days". So where the 6-hourly peak is available, B2 is driven by
+    # the heaviest single 6-hour bucket in the next two days instead of a 3-day sum.
+    #
+    # A4 keeps the 3-day total on purpose. Cropland flooding IS a volume problem: a
+    # field goes under because enough water arrived over several days onto ground that
+    # was already wet.
+    peak_cols = [c for c in ("gfs_d2_max6h_mm", "gfs_d3_max6h_mm") if c in df]
+    peak6h = df[peak_cols].max(axis=1) if peak_cols else pd.Series(np.nan, index=df.index)
+    has_peak = peak6h.notna()
+
+    if cropland_only or not has_peak.any():
+        rain_term = (fc3 / 80).clip(0, 1)
+        rain_basis = "3-day forecast total"
+    else:
+        # FLASH_6H_MM is the 6-hour depth at which runoff dominates infiltration on the
+        # dry, crusted soils of northern Kenya. Set from the rule's own 60 mm/day
+        # starting point, concentrated into one bucket.
+        rain_term = (peak6h.fillna(fc3 / 3) / FLASH_6H_MM).clip(0, 1)
+        rain_basis = "heaviest 6-hour forecast bucket in the next 2 days"
+
     p = (
-        (fc3 / 80).clip(0, 1) * 0.5
+        rain_term * 0.5
         + (wet / 0.45).clip(0, 1) * 0.25
         + low.clip(0, 1) * 0.25
     )
@@ -335,7 +360,12 @@ def flood_risk(df: pd.DataFrame, static: pd.DataFrame, cropland_only: bool) -> p
         out.probability >= 0.60, "ACT", np.where(out.probability >= 0.35, "WATCH", "NONE")
     )
     out["alert_type"] = "A4" if cropland_only else "B2"
-    out["reason"] = "heavy rain forecast onto wet, flood-prone ground"
+    out["rain_basis"] = rain_basis
+    out["reason"] = (
+        "heavy rain forecast onto wet, flood-prone ground"
+        if cropland_only else
+        f"intense rain forecast onto wet, flood-prone ground ({rain_basis})"
+    )
     return out
 
 

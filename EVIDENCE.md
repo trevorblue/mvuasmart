@@ -186,7 +186,7 @@ against ground truth.
 | "Rift Valley fever detection works" | **Tested and failed.** 1 day of warning |
 | "B1 gives days of river-flood warning" | Only the **threshold** is tested. The forecast lead time is not |
 | "Cholera risk by ward" | County is the finest public geography, permanently |
-| "Flash floods within 2 days" | We use daily rain. A flash flood is a two-hour event |
+| "Flash floods within 2 days are validated" | The rule now uses the heaviest 6-hour forecast bucket instead of a daily total, which is the right physics, but there is **no flash-flood ground truth to score it against**. A physics correction, not a measured improvement |
 | "A1/A2 work for herder counties" | Trained on **Uasin Gishu only** |
 | "The flood rule works in La Niña" | All four measured flood events are El Niño or neutral |
 | "Soil-aware advice" | **Specified and not built.** See §9 |

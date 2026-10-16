@@ -93,6 +93,25 @@ def gfs_daily(start: str, end: str) -> ee.ImageCollection:
             ).rename(f"gfs_d{k}_mm")
             bands.append(tot.float())
             bands.append(ee.Image.constant(n).rename(f"gfs_d{k}_n").float())
+
+            # Heaviest single 6-hour bucket in the day, for B2 flash flood.
+            #
+            # A day total cannot see a flash flood. 60 mm spread evenly over 24 hours
+            # soaks in; 60 mm in one 6-hour burst runs off and fills a seasonal river
+            # channel. The blueprint asks B2 for "flash flood within 2 days" and a daily
+            # sum is physically unable to distinguish the two cases, which is why B2 was
+            # the one alert whose own specification it could not meet.
+            #
+            # The buckets are already being fetched to build the day total, so this
+            # costs one extra reducer and no extra download.
+            peak = ee.Image(
+                ee.Algorithms.If(
+                    n.eq(4),
+                    sub.max(),
+                    ee.Image.constant(0).updateMask(ee.Image.constant(0)),
+                )
+            ).rename(f"gfs_d{k}_max6h_mm")
+            bands.append(peak.float())
         avail = d.advance(GFS_LAG_HOURS, "hour")
         return (
             ee.Image.cat(bands)
@@ -412,7 +431,9 @@ def main():
 
     if a.command == "gfs":
         y0, y1 = (int(x) for x in a.seasons.split("-"))
-        sel = COMMON + [f"gfs_d{k}_mm" for k in range(1, 8)] + [f"gfs_d{k}_n" for k in range(1, 8)]
+        sel = (COMMON + [f"gfs_d{k}_mm" for k in range(1, 8)]
+               + [f"gfs_d{k}_max6h_mm" for k in range(1, 8)]
+               + [f"gfs_d{k}_n" for k in range(1, 8)])
         for y in range(y0, y1 + 1):
             s, e = f"{y}-09-01", f"{y + 1}-02-01"
             if y == 2017:
