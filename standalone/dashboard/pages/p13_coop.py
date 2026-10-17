@@ -107,7 +107,7 @@ else:
         kk[0].metric("Alert types scored", int(rows.alert_type.nunique()))
         kk[1].metric("Live now", len(live))
         kk[2].metric("Quiet", len(rows) - len(live))
-        ward_map(rows, height=420, key="coop")
+        ward_map(rows, height=520, key="coop")
         st.divider()
         risk_table(rows)
 

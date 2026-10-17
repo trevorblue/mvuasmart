@@ -65,7 +65,7 @@ c[2].metric("Confirmed on the ground", int((rvf.confirmed_reports_21d > 0).sum()
 c[3].metric("At ACT", int((rvf.decision == "ACT").sum()),
             help="Requires both the weather signal and a vet-confirmed report.")
 
-ward_map(rvf, height=460, key="p41")
+ward_map(rvf, height=560, key="p41")
 
 st.divider()
 st.subheader("Go here first")

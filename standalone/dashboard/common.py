@@ -89,16 +89,23 @@ def explain_blank(col: str) -> str:
     return BLANK_REASON.get(col, "No value recorded.")
 
 
+def legend_row() -> None:
+    """One slim line of chips under a map. Takes no vertical space worth mentioning."""
+    chips = "".join(
+        f"<span style='background:{DECISION_COLOUR[k]};color:#fff;padding:3px 10px;"
+        f"border-radius:12px;font-size:11.5px;margin-right:6px;white-space:nowrap'>"
+        f"<b>{k}</b> {short.lower()}</span>"
+        for k, (short, _) in DECISION_MEANING.items())
+    st.markdown(
+        f"<div style='padding:2px 0 4px'>{chips}"
+        f"<span style='font-size:11.5px;color:#6B7C72'>click a ward for detail</span>"
+        f"</div>", unsafe_allow_html=True)
+
+
 def legend(expanded: bool = False) -> None:
-    """The colour key, with what each word means. On every page that shows a decision."""
-    cols = st.columns(4)
-    for col, (k, (short, _)) in zip(cols, DECISION_MEANING.items()):
-        col.markdown(
-            f"<div style='background:{DECISION_COLOUR[k]};color:#fff;padding:6px 10px;"
-            f"border-radius:4px;text-align:center'>"
-            f"<b>{k}</b><br/><span style='font-size:12px'>{short}</span></div>",
-            unsafe_allow_html=True)
-    with st.expander("What these four words mean, and why a blank cell is a blank cell",
+    """The full key, for pages that want the explanation as well as the colours."""
+    legend_row()
+    with st.expander("What these words mean, and why some cells are empty",
                      expanded=expanded):
         for k, (short, long) in DECISION_MEANING.items():
             st.markdown(f"**{k} — {short}.** {long}")
@@ -106,6 +113,85 @@ def legend(expanded: bool = False) -> None:
         st.markdown("**Why you see empty cells**")
         for col, why in BLANK_REASON.items():
             st.markdown(f"- `{col}` — {why}")
+
+
+def kpi(items: list[tuple]) -> None:
+    """A row of figures that reads at a glance.
+
+    Each item is (label, value, note, accent). Streamlit's st.metric cannot carry a
+    note and an accent colour, and on these pages the note is usually the point - a
+    number with no unit or baseline beside it is decoration.
+    """
+    cols = st.columns(len(items), gap="small")
+    for col, (label, value, note, accent) in zip(cols, items):
+        col.markdown(
+            f"<div style='background:#fff;border:1px solid #DCE5DF;"
+            f"border-top:3px solid {accent};border-radius:8px;padding:10px 12px'>"
+            f"<div style='font-size:11px;letter-spacing:.06em;text-transform:uppercase;"
+            f"color:#6B7C72'>{label}</div>"
+            f"<div style='font-size:26px;font-weight:650;line-height:1.15;"
+            f"color:#15241C'>{value}</div>"
+            f"<div style='font-size:11.5px;color:#6B7C72'>{note}</div></div>",
+            unsafe_allow_html=True)
+
+
+def decision_bar(df: pd.DataFrame, by: str = "county", height: int = 300) -> None:
+    """Stacked bars of decisions by county or alert type, in the decision colours.
+
+    A table of 196 wards does not show that one county carries almost all the risk. This
+    does, in one glance, which is the whole reason to draw a chart instead of listing
+    rows.
+    """
+    if df.empty or by not in df.columns:
+        return
+    try:
+        import altair as alt
+    except ImportError:
+        st.bar_chart(df.groupby([by, "decision"]).size().unstack(fill_value=0))
+        return
+
+    g = (df.groupby([by, "decision"]).size().rename("wards").reset_index())
+    order = [k for k in ("ACT", "WATCH", "ABSTAIN", "NONE") if k in set(g.decision)]
+    chart = (alt.Chart(g)
+             .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+             .encode(
+                 x=alt.X(f"{by}:N", title=None,
+                         sort=alt.EncodingSortField("wards", op="sum", order="descending"),
+                         axis=alt.Axis(labelAngle=-30)),
+                 y=alt.Y("wards:Q", title="wards", stack="zero"),
+                 color=alt.Color("decision:N", title=None,
+                                 scale=alt.Scale(domain=order,
+                                                 range=[DECISION_COLOUR[k] for k in order]),
+                                 legend=alt.Legend(orient="top")),
+                 tooltip=[by, "decision", "wards"])
+             .properties(height=height))
+    st.altair_chart(chart, use_container_width=True)
+
+
+def probability_hist(df: pd.DataFrame, height: int = 220) -> None:
+    """Where the probabilities actually sit.
+
+    This is the chart that exposes a miscalibrated model: if every ward scores 0.6, the
+    model is not discriminating and the map is just a flat colour.
+    """
+    s = pd.to_numeric(df.get("probability"), errors="coerce").dropna()
+    if s.empty:
+        st.caption("No probabilities to plot - this alert type carries an index, not a "
+                   "probability.")
+        return
+    try:
+        import altair as alt
+    except ImportError:
+        st.bar_chart(s.value_counts(bins=20).sort_index())
+        return
+    chart = (alt.Chart(pd.DataFrame({"probability": s}))
+             .mark_bar(color="#1B7F4B")
+             .encode(x=alt.X("probability:Q", bin=alt.Bin(maxbins=24),
+                             title="calibrated probability"),
+                     y=alt.Y("count():Q", title="wards"),
+                     tooltip=["count():Q"])
+             .properties(height=height))
+    st.altair_chart(chart, use_container_width=True)
 
 
 def boot(title: str, icon: str = "shield") -> None:
@@ -223,73 +309,76 @@ def _pct(v) -> str:
 
 
 def ward_panel(row: pd.Series, all_for_ward: pd.DataFrame | None = None) -> None:
-    """The detail panel: everything known about one ward, beside the map.
+    """One ward, as a compact horizontal card strip UNDER the map.
 
-    This exists because a hover tooltip is the wrong place for it. A tooltip has room for
-    four short lines, disappears when the mouse moves, and cannot hold the one thing that
-    matters most here - WHY a number is missing. So the map selects, and the panel
-    explains.
+    It used to sit in a right-hand column, which took two fifths of the width and left
+    the map too small to navigate. The map is the instrument on these pages, so it gets
+    the whole width and this goes beneath it: four cards across, then the explanation.
     """
     d = row.get("decision") or "NONE"
     short, long = DECISION_MEANING.get(d, ("", ""))
-
-    st.markdown(
-        f"<div style='background:{DECISION_COLOUR.get(d, '#555')};color:#fff;"
-        f"padding:10px 14px;border-radius:6px'>"
-        f"<div style='font-size:19px;font-weight:600'>{row['ward_name']}</div>"
-        f"<div style='font-size:13px;opacity:.9'>{row.get('county','')} County</div>"
-        f"<div style='margin-top:8px;font-size:15px'><b>{d}</b> &mdash; {short}</div>"
-        f"</div>", unsafe_allow_html=True)
-    st.caption(long)
-
-    alert = row.get("alert_name") or row.get("alert_type") or ""
-    code = row.get("alert_type") or ""
-    st.markdown(f"#### {code} &nbsp; {alert}")
-
+    colour = DECISION_COLOUR.get(d, "#555")
     p = row.get("probability")
-    if pd.notna(p):
-        st.metric("Probability", _pct(p))
-        st.progress(min(max(float(p), 0.0), 1.0))
-        st.caption(f"Out of 100 days that look like today, about "
-                   f"{float(p) * 100:.0f} would see this happen.")
-    else:
-        st.metric("Probability", "not a probability")
-        st.caption(explain_blank("probability"))
-        if pd.notna(row.get("raw_score")):
-            st.metric("Index value", f"{float(row['raw_score']):.3f}")
-
     conf = row.get("confidence_pct")
-    if pd.notna(conf):
-        st.metric("Confidence", f"{int(conf)}%")
-        st.caption(row.get("confidence_basis") or "")
-    else:
-        st.metric("Confidence", "none given")
-        st.caption(row.get("confidence_basis") or explain_blank("confidence_pct"))
+
+    def card(title: str, value: str, note: str, accent: str = "#E3E9E5") -> str:
+        return (
+            f"<div style='background:#fff;border:1px solid #DCE5DF;border-left:4px solid "
+            f"{accent};border-radius:8px;padding:12px 14px;height:100%'>"
+            f"<div style='font-size:11px;letter-spacing:.06em;text-transform:uppercase;"
+            f"color:#6B7C72'>{title}</div>"
+            f"<div style='font-size:22px;font-weight:650;color:#15241C;margin:2px 0 4px'>"
+            f"{value}</div>"
+            f"<div style='font-size:11.5px;color:#6B7C72;line-height:1.35'>{note}</div>"
+            f"</div>")
+
+    cols = st.columns(4, gap="small")
+    cols[0].markdown(
+        card("Ward", row["ward_name"],
+             f"{row.get('county', '')} County", "#1B7F4B"), unsafe_allow_html=True)
+    cols[1].markdown(
+        card("Decision", f"{d}", f"{short}. {long}", colour), unsafe_allow_html=True)
+    cols[2].markdown(
+        card("Probability",
+             _pct(p) if pd.notna(p) else "not a probability",
+             (f"Out of 100 days like today, about {float(p) * 100:.0f} see this"
+              if pd.notna(p) else explain_blank("probability")),
+             "#2E7D32" if pd.notna(p) else "#9E9E9E"), unsafe_allow_html=True)
+    cols[3].markdown(
+        card("Confidence",
+             f"{int(conf)}%" if pd.notna(conf) else "none given",
+             row.get("confidence_basis") or explain_blank("confidence_pct"),
+             "#2E7D32" if pd.notna(conf) else "#9E9E9E"), unsafe_allow_html=True)
+
+    st.write("")
+    alert = row.get("alert_name") or row.get("alert_type") or ""
+    st.markdown(f"**{row.get('alert_type', '')} · {alert}**")
+
+    if pd.notna(p):
+        st.progress(min(max(float(p), 0.0), 1.0))
 
     if row.get("abstain_reason"):
         st.warning(row["abstain_reason"], icon=":material/pause_circle:")
-
-    v = row.get("validation")
-    if v:
-        (st.success if str(v).startswith("validated") else st.error)(
-            f"**How this was tested** — {v}",
-            icon=":material/verified:" if str(v).startswith("validated")
-            else ":material/science:")
-    else:
-        st.info(explain_blank("validation"))
-
-    if row.get("model_version"):
-        st.caption(f"Model `{row['model_version']}`  ·  scored {row.get('score_date','')}")
     if row.get("is_demo"):
-        st.error("This row is DEMO data. It fills a screen and never counts as a "
-                 "measurement.", icon=":material/dangerous:")
+        st.warning("This row is demo data and never counts as a measurement.",
+                   icon=":material/science:")
+
+    bits = []
+    if row.get("model_version"):
+        bits.append(f"model `{row['model_version']}`")
+    if row.get("score_date"):
+        bits.append(f"scored {row['score_date']}")
+    if row.get("validation"):
+        bits.append(str(row["validation"]))
+    if bits:
+        st.caption("  ·  ".join(bits))
 
     if all_for_ward is not None and len(all_for_ward) > 1:
-        st.divider()
-        st.markdown("**Every alert for this ward**")
-        show = all_for_ward[["alert_type", "decision", "probability"]].copy()
+        show = all_for_ward[["alert_type", "alert_name", "decision",
+                             "probability"]].copy()
         show["probability"] = show["probability"].map(_pct)
-        st.dataframe(show, width="stretch", hide_index=True)
+        with st.expander(f"All {len(show)} alerts for {row['ward_name']}"):
+            st.dataframe(show, width="stretch", hide_index=True)
 
 
 def ward_map(df: pd.DataFrame, height: int = 560, key: str = "map",
@@ -368,55 +457,48 @@ def ward_map(df: pd.DataFrame, height: int = 560, key: str = "map",
                            "fontSize": "12px", "maxWidth": "300px"}},
     )
 
-    if not panel:
+    # The map gets the full width. It is the instrument on these pages, and a map you
+    # cannot navigate is worse than a table.
+    try:
+        ev = st.pydeck_chart(deck, height=height, key=key,
+                             on_select="rerun", selection_mode="single-object")
+        picked = None
+        objs = (ev.selection or {}).get("objects", {}) if ev else {}
+        for feats in objs.values():
+            if feats:
+                picked = (feats[0].get("properties", {}) or feats[0]).get("ward_id")
+                break
+    except TypeError:
+        # Older Streamlit: the chart is not selectable, so the list below is the only way
+        # to choose a ward.
         st.pydeck_chart(deck, height=height)
-        legend()
+        picked = None
+
+    legend_row()
+    if missing:
+        st.caption(f"{missing} ward(s) have no outline and are not drawn.")
+
+    if not panel:
         return None
 
-    left, right = st.columns([3, 2], gap="medium")
-    with left:
-        # on_select makes the map an input, not a picture. selection_mode is single
-        # because the panel describes one ward.
-        try:
-            ev = st.pydeck_chart(deck, height=height, key=key,
-                                 on_select="rerun", selection_mode="single-object")
-            picked = None
-            objs = (ev.selection or {}).get("objects", {}) if ev else {}
-            for feats in objs.values():
-                if feats:
-                    picked = (feats[0].get("properties", {}) or feats[0]).get("ward_id")
-                    break
-        except TypeError:
-            # Older Streamlit: the chart is not selectable, so fall back to the list.
-            st.pydeck_chart(deck, height=height)
-            picked = None
-        legend()
-        st.caption(
-            "Hover for a summary, click a ward for the full panel. "
-            + (f"{missing} ward(s) have no outline and are not drawn." if missing else ""))
+    options = have.sort_values(["county", "ward_name"])
+    ids = options.ward_id.tolist()
+    if picked is None or int(picked) not in ids:
+        picked = st.session_state.get(f"{key}_ward", ids[0])
+        if picked not in ids:
+            picked = ids[0]
+    st.session_state[f"{key}_ward"] = int(picked)
 
-    with right:
-        options = have.sort_values(["county", "ward_name"])
-        ids = options.ward_id.tolist()
-        if picked is None or int(picked) not in ids:
-            picked = st.session_state.get(f"{key}_ward", ids[0])
-            if picked not in ids:
-                picked = ids[0]
-        picked = int(picked)
-        st.session_state[f"{key}_ward"] = picked
+    names = {int(r.ward_id): f"{r.ward_name} ({r.county})" for r in options.itertuples()}
+    sel_col, _ = st.columns([2, 3])
+    chosen = int(sel_col.selectbox(
+        "Click a ward on the map, or pick one here",
+        ids, index=ids.index(int(picked)),
+        format_func=lambda i: names[int(i)], key=f"{key}_select"))
+    st.session_state[f"{key}_ward"] = chosen
 
-        names = {int(r.ward_id): f"{r.ward_name} ({r.county})"
-                 for r in options.itertuples()}
-        chosen = st.selectbox("Ward", ids, index=ids.index(picked),
-                              format_func=lambda i: names[int(i)], key=f"{key}_select")
-        chosen = int(chosen)
-        st.session_state[f"{key}_ward"] = chosen
-
-        row = have[have.ward_id == chosen].iloc[0]
-        siblings = df[df.ward_id == chosen]
-        ward_panel(row, siblings)
-
-    return st.session_state[f"{key}_ward"]
+    ward_panel(have[have.ward_id == chosen].iloc[0], df[df.ward_id == chosen])
+    return chosen
 
 
 def risk_table(df: pd.DataFrame, cols: list[str] | None = None) -> None:

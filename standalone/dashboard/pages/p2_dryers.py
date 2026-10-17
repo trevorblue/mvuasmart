@@ -40,7 +40,7 @@ c[3].metric("Threshold", "0.15", help="The operating point A2's 52% catch rate w
                                       "measured at.")
 
 if not a2.empty:
-    ward_map(a2, height=420, key="p21")
+    ward_map(a2, height=520, key="p21")
 
 st.divider()
 st.subheader("Collection points")

@@ -1,0 +1,19 @@
+# Ngao dashboard theme.
+#
+# Green is the base because the service is agricultural, and the alert colours
+# (red, amber, grey) have to stay reserved for decisions - so nothing in the chrome
+# is allowed to be red or amber, or a heading would read as a warning.
+
+[theme]
+primaryColor = "#1B7F4B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F6F3"
+textColor = "#15241C"
+font = "sans serif"
+
+[server]
+headless = true
+fileWatcherType = "auto"
+
+[browser]
+gatherUsageStats = false

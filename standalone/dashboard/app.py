@@ -58,6 +58,9 @@ def p(f: str, title: str, icon: str, default: bool = False):
 
 
 nav = st.navigation({
+    "Try it": [
+        p("p0_ussd.py", "Try it on a phone", ":material/dialpad:"),
+    ],
     "Today": [
         p("p1_ward_map.py", "Ward risk map", ":material/map:", default=True),
         p("p9_ward.py", "One ward", ":material/location_on:"),
@@ -91,6 +94,29 @@ nav = st.navigation({
 
 st.sidebar.title("Ngao")
 st.sidebar.caption("Ward-level early warnings for Kenya")
+st.sidebar.page_link(os.path.join(HERE, "pages", "p0_ussd.py"),
+                     label="**Try it on a phone**", icon=":material/dialpad:")
+
+# A little chrome, so the pages read as one product rather than as default Streamlit:
+# tighter top padding (the map is the point, not the header), restrained tabs, and
+# cards that do not fight the alert colours.
+st.markdown("""
+<style>
+  .block-container{padding-top:2.2rem;padding-bottom:3rem;max-width:1500px}
+  h1{font-size:1.9rem!important;font-weight:680!important;letter-spacing:-.015em}
+  h2,h3{font-weight:650!important}
+  h5{font-size:.95rem!important;font-weight:650!important;color:#15241C;
+     text-transform:none;margin-bottom:.35rem}
+  [data-testid="stMetricValue"]{font-size:1.65rem;font-weight:650}
+  [data-testid="stMetricLabel"]{font-size:.72rem;letter-spacing:.05em;
+     text-transform:uppercase;color:#6B7C72}
+  .stTabs [data-baseweb="tab-list"]{gap:2px}
+  .stTabs [data-baseweb="tab"]{padding:8px 14px;font-size:.9rem}
+  hr{margin:1.1rem 0;border-color:#E3E9E5}
+  [data-testid="stDataFrame"]{border:1px solid #DCE5DF;border-radius:8px}
+  section[data-testid="stSidebar"]{border-right:1px solid #DCE5DF}
+</style>
+""", unsafe_allow_html=True)
 
 nav.run()
 

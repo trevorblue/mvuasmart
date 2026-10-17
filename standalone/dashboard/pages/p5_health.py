@@ -49,7 +49,7 @@ else:
     c[0].metric("Wards", int(rows.ward_id.nunique()))
     c[1].metric("At ACT", int((rows.decision == "ACT").sum()))
     c[2].metric("At WATCH", int((rows.decision == "WATCH").sum()))
-    ward_map(rows, height=460, key="p51")
+    ward_map(rows, height=560, key="p51")
     st.divider()
     risk_table(rows)
 
