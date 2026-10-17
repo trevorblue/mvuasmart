@@ -60,7 +60,7 @@ if detail.empty:
             "their data supports - there is no forecast training data outside Uasin "
             "Gishu, so A1 and A2 do not exist there.")
 else:
-    ward_map(detail.head(1), height=320)
+    ward_map(detail.head(1), height=320, key="p91")
     st.subheader("Every alert for this ward")
     st.dataframe(
         detail[["alert_type", "alert_name", "service", "decision", "probability",

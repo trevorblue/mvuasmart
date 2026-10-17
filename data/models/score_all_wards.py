@@ -76,6 +76,12 @@ VALIDATION = {
     "B2": "ward ranking validated on 3 held-out floods; sub-daily rain not available",
     "B3": "UNVALIDATED: failed the 2018 Wajir test, 1 day of warning. Stage 2 needs livestock reports",
     "B4": "validated: beats climatology and persistence in 5 counties, both ENSO phases",
+    # B4_OBS needs its own entry. Stripping "_OBS" and reusing B4's text let a
+    # MEASUREMENT inherit a FORECAST's validation, which is the single most misleading
+    # thing this file could do: nothing was validated here, because there is no
+    # prediction to be right or wrong about. The threshold is NDMA's, published.
+    "B4_OBS": "not a forecast: observed VCI3M against NDMA's published drought "
+              "threshold of 35. Nothing to validate - it is a measurement",
     "C1": "UNCALIBRATED conditions index, county level only",
 }
 
@@ -464,8 +470,10 @@ def main() -> None:
     scores = pd.concat([p for p in parts if not p.empty], ignore_index=True)
     scores["is_replay"] = "N"
     scores["is_demo"] = "N"
-    scores["validation"] = scores.alert_type.str.replace("_OBS", "", regex=False).map(
-        VALIDATION).fillna("see data/models/artifacts")
+    # Mapped on the alert type AS IT IS. No stripping of suffixes: every type states its
+    # own evidence, and a type with no entry says so rather than borrowing a neighbour's.
+    scores["validation"] = scores.alert_type.map(VALIDATION).fillna(
+        "no measured result recorded for this alert type")
 
     path = os.path.join(OUT, f"risk_scores_{as_of.date().isoformat()}.csv")
     scores.to_csv(path, index=False)

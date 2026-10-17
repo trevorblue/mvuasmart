@@ -61,9 +61,11 @@ nav = st.navigation({
     "Today": [
         p("p1_ward_map.py", "Ward risk map", ":material/map:", default=True),
         p("p9_ward.py", "One ward", ":material/location_on:"),
+        p("p11_seasonal.py", "The season ahead", ":material/public:"),
     ],
     "Farmers": [
         p("p2_dryers.py", "Wet maize and dryers", ":material/grain:"),
+        p("p15_routing.py", "Tomorrow's lorry run", ":material/local_shipping:"),
     ],
     "Herders": [
         p("p6_drought.py", "Drought and grazing", ":material/water_drop:"),
@@ -72,12 +74,18 @@ nav = st.navigation({
     "Health": [
         p("p5_health.py", "Health watch", ":material/health_and_safety:"),
     ],
+    "The people it serves": [
+        p("p12_farmer.py", "What a farmer sees", ":material/smartphone:"),
+        p("p13_coop.py", "Cooperative view", ":material/groups:"),
+    ],
     "Operations": [
         p("p3_reports.py", "Reports from the ground", ":material/inbox:"),
         p("p8_approvals.py", "Alert approvals", ":material/how_to_reg:"),
     ],
-    "Public": [
+    "Evidence": [
         p("p7_scorecard.py", "How good is it", ":material/verified:"),
+        p("p10_proof.py", "The proof", ":material/lock:"),
+        p("p14_insurer.py", "For insurers and lenders", ":material/payments:"),
     ],
 })
 

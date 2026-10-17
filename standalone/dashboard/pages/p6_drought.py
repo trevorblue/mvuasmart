@@ -52,7 +52,7 @@ with fc_tab:
         c[1].metric("At ACT", int((b4.decision == "ACT").sum()))
         c[2].metric("At WATCH", int((b4.decision == "WATCH").sum()))
         c[3].metric("Lead time", "48 days")
-        ward_map(b4, height=440)
+        ward_map(b4, height=440, key="p61")
         st.caption("The confidence column here is the blend weight chosen for that "
                    "county: how much of the forecast is model and how much is "
                    "persistence. That is a real measured quantity, so it is shown.")
@@ -90,7 +90,7 @@ with now_tab:
         c[1].metric("Below 35 (drought)", int((vci < 35).sum()))
         c[2].metric("Lowest VCI3M", f"{vci.min():.1f}" if vci.notna().any() else "n/a")
         c[3].metric("Median VCI3M", f"{vci.median():.1f}" if vci.notna().any() else "n/a")
-        ward_map(obs, height=440)
+        ward_map(obs, height=440, key="p62")
         st.dataframe(
             obs[["county", "ward_name", "vci3m", "decision"]].sort_values("vci3m"),
             width="stretch", hide_index=True,

@@ -261,8 +261,39 @@ CREATE TABLE IF NOT EXISTS collection_points (
   ward_id    BIGINT NOT NULL REFERENCES wards,
   point_name VARCHAR(100) NOT NULL,
   lat NUMERIC(9,6), lon NUMERIC(9,6),
-  kind       VARCHAR(20) CHECK (kind IN ('market','coop_store','school','depot'))
+  kind       VARCHAR(20)
 );
+
+-- 'ward_centroid' is added to the allowed kinds, and it is an honest category rather
+-- than a fudge. Nobody publishes a list of the markets, co-op stores and school yards
+-- where Kenyan farmers actually bring grain, so routing had nothing to route BETWEEN.
+--
+-- A ward centroid is a real, computed point - the middle of a real boundary polygon -
+-- so a route built on it has true distances and a true ordering. What it is not is the
+-- actual spot a lorry should stop. Naming the kind 'ward_centroid' keeps that distinction
+-- on the row, so nobody mistakes it for a surveyed location, and replacing it later with
+-- a real market list changes the data and not the code.
+ALTER TABLE collection_points DROP CONSTRAINT IF EXISTS collection_points_kind_check;
+ALTER TABLE collection_points DROP CONSTRAINT IF EXISTS ck_cp_kind;
+ALTER TABLE collection_points ADD CONSTRAINT ck_cp_kind
+  CHECK (kind IN ('market','coop_store','school','depot','ward_centroid'));
+
+ALTER TABLE collection_points ADD COLUMN IF NOT EXISTS is_derived BOOLEAN DEFAULT FALSE;
+ALTER TABLE collection_points ADD COLUMN IF NOT EXISTS source VARCHAR(200);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cp_ward_name
+  ON collection_points (ward_id, point_name);
+
+-- Route stops need a distance and a running time for the route to mean anything.
+ALTER TABLE route_stops ADD COLUMN IF NOT EXISTS leg_km        NUMERIC;
+ALTER TABLE route_stops ADD COLUMN IF NOT EXISTS cumulative_km NUMERIC;
+ALTER TABLE route_stops ADD COLUMN IF NOT EXISTS ward_id       BIGINT REFERENCES wards;
+ALTER TABLE routes      ADD COLUMN IF NOT EXISTS total_km      NUMERIC;
+ALTER TABLE routes      ADD COLUMN IF NOT EXISTS uses_demo_data BOOLEAN DEFAULT FALSE;
+ALTER TABLE routes      ADD COLUMN IF NOT EXISTS notes         TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_route_day ON routes (dryer_id, route_date);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_route_stop ON route_stops (route_id, point_id);
 
 CREATE TABLE IF NOT EXISTS dryers (
   dryer_id        BIGSERIAL PRIMARY KEY,

@@ -56,7 +56,7 @@ else:
     st.caption("No single alert chosen, so each ward is painted by its most urgent "
                "alert. Pick one alert in the sidebar to see that one on its own.")
 
-ward_map(to_draw)
+ward_map(to_draw, key="p11")
 
 st.divider()
 acting = rows[rows.decision.isin(["ACT", "WATCH"])].sort_values(

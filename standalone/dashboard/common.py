@@ -50,6 +50,63 @@ SERVICES = {
     "HEALTH": "Ngao Afya - health",
 }
 
+# What the four words actually mean, in plain language. Nobody should have to guess what
+# "ACT" is, and a colour key that only gives the word is not a legend, it is a riddle.
+DECISION_MEANING = {
+    "ACT": ("Do it now",
+            "The threshold is crossed. An SMS goes out telling people to take the "
+            "action - harvest, cover the maize, move the animals, boil the water."),
+    "WATCH": ("Get ready",
+              "Conditions are building but the threshold is not crossed. People are told "
+              "to prepare, not to act. Costs them nothing if it passes."),
+    "ABSTAIN": ("We will not say",
+                "The model refuses to answer, and the reason is recorded. An honest "
+                "refusal is worth more than a guess dressed up as a number."),
+    "NONE": ("Nothing to send",
+             "Conditions are normal. No message goes out, which is the right answer most "
+             "days and is why a quiet map is not a broken one."),
+}
+
+# Why a cell is empty. Each of these is a deliberate blank, not missing data, and the
+# dashboard says which it is instead of printing n/a and leaving you to wonder.
+BLANK_REASON = {
+    "confidence_pct":
+        "Blank on purpose. The probability already IS the uncertainty - a second "
+        "number beside it would be decoration. It is filled only where something real "
+        "was measured: for A2 the share of five forecast runs that agree, for B4 the "
+        "blend weight between model and persistence.",
+    "probability":
+        "Blank on purpose for C1 and B4_OBS. C1 is an uncalibrated index, not a "
+        "frequency, so '0.40' does not mean '40 in 100'. B4_OBS is a measurement of "
+        "today, and a measurement has no probability.",
+    "validation":
+        "No measured result exists for this alert type yet, and it says so rather than "
+        "borrowing another alert's number.",
+}
+
+
+def explain_blank(col: str) -> str:
+    return BLANK_REASON.get(col, "No value recorded.")
+
+
+def legend(expanded: bool = False) -> None:
+    """The colour key, with what each word means. On every page that shows a decision."""
+    cols = st.columns(4)
+    for col, (k, (short, _)) in zip(cols, DECISION_MEANING.items()):
+        col.markdown(
+            f"<div style='background:{DECISION_COLOUR[k]};color:#fff;padding:6px 10px;"
+            f"border-radius:4px;text-align:center'>"
+            f"<b>{k}</b><br/><span style='font-size:12px'>{short}</span></div>",
+            unsafe_allow_html=True)
+    with st.expander("What these four words mean, and why a blank cell is a blank cell",
+                     expanded=expanded):
+        for k, (short, long) in DECISION_MEANING.items():
+            st.markdown(f"**{k} — {short}.** {long}")
+        st.divider()
+        st.markdown("**Why you see empty cells**")
+        for col, why in BLANK_REASON.items():
+            st.markdown(f"- `{col}` — {why}")
+
 
 def boot(title: str, icon: str = "shield") -> None:
     """Every page starts the same way, so the chrome does not drift between pages."""
@@ -161,13 +218,89 @@ def where_clause(f: dict) -> tuple[str, dict]:
     return " AND ".join(parts), params
 
 
-def ward_map(df: pd.DataFrame, height: int = 560,
-             tooltip_extra: str = "") -> None:
-    """Filled ward polygons, coloured by decision, with a hover tooltip.
+def _pct(v) -> str:
+    return f"{float(v) * 100:.0f}%" if pd.notna(v) else "-"
 
-    df needs: boundary_geojson, ward_name, county, decision, and ideally probability.
-    Wards with no outline are dropped rather than drawn in the wrong place, and the
-    caption says how many, so a missing ward is visible instead of silently absent.
+
+def ward_panel(row: pd.Series, all_for_ward: pd.DataFrame | None = None) -> None:
+    """The detail panel: everything known about one ward, beside the map.
+
+    This exists because a hover tooltip is the wrong place for it. A tooltip has room for
+    four short lines, disappears when the mouse moves, and cannot hold the one thing that
+    matters most here - WHY a number is missing. So the map selects, and the panel
+    explains.
+    """
+    d = row.get("decision") or "NONE"
+    short, long = DECISION_MEANING.get(d, ("", ""))
+
+    st.markdown(
+        f"<div style='background:{DECISION_COLOUR.get(d, '#555')};color:#fff;"
+        f"padding:10px 14px;border-radius:6px'>"
+        f"<div style='font-size:19px;font-weight:600'>{row['ward_name']}</div>"
+        f"<div style='font-size:13px;opacity:.9'>{row.get('county','')} County</div>"
+        f"<div style='margin-top:8px;font-size:15px'><b>{d}</b> &mdash; {short}</div>"
+        f"</div>", unsafe_allow_html=True)
+    st.caption(long)
+
+    alert = row.get("alert_name") or row.get("alert_type") or ""
+    code = row.get("alert_type") or ""
+    st.markdown(f"#### {code} &nbsp; {alert}")
+
+    p = row.get("probability")
+    if pd.notna(p):
+        st.metric("Probability", _pct(p))
+        st.progress(min(max(float(p), 0.0), 1.0))
+        st.caption(f"Out of 100 days that look like today, about "
+                   f"{float(p) * 100:.0f} would see this happen.")
+    else:
+        st.metric("Probability", "not a probability")
+        st.caption(explain_blank("probability"))
+        if pd.notna(row.get("raw_score")):
+            st.metric("Index value", f"{float(row['raw_score']):.3f}")
+
+    conf = row.get("confidence_pct")
+    if pd.notna(conf):
+        st.metric("Confidence", f"{int(conf)}%")
+        st.caption(row.get("confidence_basis") or "")
+    else:
+        st.metric("Confidence", "none given")
+        st.caption(row.get("confidence_basis") or explain_blank("confidence_pct"))
+
+    if row.get("abstain_reason"):
+        st.warning(row["abstain_reason"], icon=":material/pause_circle:")
+
+    v = row.get("validation")
+    if v:
+        (st.success if str(v).startswith("validated") else st.error)(
+            f"**How this was tested** — {v}",
+            icon=":material/verified:" if str(v).startswith("validated")
+            else ":material/science:")
+    else:
+        st.info(explain_blank("validation"))
+
+    if row.get("model_version"):
+        st.caption(f"Model `{row['model_version']}`  ·  scored {row.get('score_date','')}")
+    if row.get("is_demo"):
+        st.error("This row is DEMO data. It fills a screen and never counts as a "
+                 "measurement.", icon=":material/dangerous:")
+
+    if all_for_ward is not None and len(all_for_ward) > 1:
+        st.divider()
+        st.markdown("**Every alert for this ward**")
+        show = all_for_ward[["alert_type", "decision", "probability"]].copy()
+        show["probability"] = show["probability"].map(_pct)
+        st.dataframe(show, width="stretch", hide_index=True)
+
+
+def ward_map(df: pd.DataFrame, height: int = 560, key: str = "map",
+             panel: bool = True) -> int | None:
+    """Filled ward polygons coloured by decision. Click one to open its panel.
+
+    Returns the selected ward_id, or None.
+
+    df needs: ward_id, boundary_geojson, ward_name, county, decision. Wards with no
+    outline are dropped rather than drawn in the wrong place, and the caption says how
+    many, so a missing ward is visible rather than silently absent.
     """
     import json
 
@@ -175,36 +308,34 @@ def ward_map(df: pd.DataFrame, height: int = 560,
 
     if df.empty:
         st.info("Nothing to draw for these filters.")
-        return
+        return None
 
     have = df[df["boundary_geojson"].notna()].copy()
     missing = len(df) - len(have)
     if have.empty:
         st.warning("No ward outlines are loaded. Run: python standalone/db/load_data.py")
-        return
+        return None
 
     def feature(r) -> dict:
         geom = r["boundary_geojson"]
         if isinstance(geom, str):
             geom = json.loads(geom)
-        p = r.get("probability")
-        pct = f"{float(p) * 100:.0f}%" if pd.notna(p) else "n/a"
+        d = r.get("decision") or "NONE"
         conf = r.get("confidence_pct")
         return {
             "type": "Feature",
             "geometry": geom,
             "properties": {
+                "ward_id": int(r["ward_id"]),
                 "name": f"{r['ward_name']}, {r.get('county', '')}",
-                "decision": r.get("decision") or "NONE",
-                "alert": r.get("alert_name") or r.get("alert_type") or "",
-                "prob": pct,
-                # An absent confidence is shown as absent, with the reason, rather than
-                # as a blank or a zero.
-                "conf": (f"{int(conf)}%" if pd.notna(conf)
-                         else (r.get("confidence_basis") or "no separate confidence")),
-                "note": r.get("abstain_reason") or r.get("validation") or "",
-                "fill": DECISION_RGBA.get(r.get("decision") or "NONE",
-                                          DECISION_RGBA["NONE"]),
+                "decision": f"{d} - {DECISION_MEANING.get(d, ('', ''))[0]}",
+                "alert": f"{r.get('alert_type', '')} {r.get('alert_name', '')}".strip(),
+                # Every field says what it is rather than printing n/a. "not a
+                # probability" is information; "n/a" is not.
+                "prob": (_pct(r.get("probability")) if pd.notna(r.get("probability"))
+                         else "index, not a probability"),
+                "conf": (f"{int(conf)}%" if pd.notna(conf) else "none given - see panel"),
+                "fill": DECISION_RGBA.get(d, DECISION_RGBA["NONE"]),
             },
         }
 
@@ -212,38 +343,80 @@ def ward_map(df: pd.DataFrame, height: int = 560,
           "features": [feature(r) for _, r in have.iterrows()]}
 
     layer = pdk.Layer(
-        "GeoJsonLayer", fc,
+        "GeoJsonLayer", fc, id="wards",
         pickable=True, stroked=True, filled=True,
         get_fill_color="properties.fill",
-        get_line_color=[255, 255, 255, 200],
+        get_line_color=[255, 255, 255, 210],
         line_width_min_pixels=1,
         auto_highlight=True,
+        highlight_color=[33, 150, 243, 210],
     )
 
     lat = pd.to_numeric(have["lat"], errors="coerce").mean()
     lon = pd.to_numeric(have["lon"], errors="coerce").mean()
-    # One county fills the screen at zoom 8; the whole set of seven needs 5.5.
     zoom = 8 if have["county"].nunique() == 1 else 5.5
 
-    st.pydeck_chart(pdk.Deck(
+    deck = pdk.Deck(
         layers=[layer],
         initial_view_state=pdk.ViewState(latitude=float(lat), longitude=float(lon),
                                          zoom=zoom),
         map_style="road",
-        tooltip={"html": "<b>{name}</b><br/>{alert}<br/>"
-                         "<b>{decision}</b> &nbsp; probability {prob}<br/>"
-                         "confidence: {conf}<br/><i>{note}</i>" + tooltip_extra,
+        tooltip={"html": "<b>{name}</b><br/>{alert}<br/><b>{decision}</b><br/>"
+                         "probability {prob}<br/>confidence {conf}"
+                         "<br/><i>click for the full panel</i>",
                  "style": {"backgroundColor": "#111", "color": "white",
-                           "fontSize": "12px", "maxWidth": "320px"}},
-        height=height,
-    ))
+                           "fontSize": "12px", "maxWidth": "300px"}},
+    )
 
-    legend = " &nbsp; ".join(
-        f"<span style='background:{c};color:#fff;padding:2px 8px;border-radius:3px;"
-        f"font-size:12px'>{k}</span>" for k, c in DECISION_COLOUR.items())
-    st.markdown(legend, unsafe_allow_html=True)
-    st.caption("Hover a ward for its alert, probability and confidence. "
-               + (f"{missing} ward(s) had no outline and are not drawn." if missing else ""))
+    if not panel:
+        st.pydeck_chart(deck, height=height)
+        legend()
+        return None
+
+    left, right = st.columns([3, 2], gap="medium")
+    with left:
+        # on_select makes the map an input, not a picture. selection_mode is single
+        # because the panel describes one ward.
+        try:
+            ev = st.pydeck_chart(deck, height=height, key=key,
+                                 on_select="rerun", selection_mode="single-object")
+            picked = None
+            objs = (ev.selection or {}).get("objects", {}) if ev else {}
+            for feats in objs.values():
+                if feats:
+                    picked = (feats[0].get("properties", {}) or feats[0]).get("ward_id")
+                    break
+        except TypeError:
+            # Older Streamlit: the chart is not selectable, so fall back to the list.
+            st.pydeck_chart(deck, height=height)
+            picked = None
+        legend()
+        st.caption(
+            "Hover for a summary, click a ward for the full panel. "
+            + (f"{missing} ward(s) have no outline and are not drawn." if missing else ""))
+
+    with right:
+        options = have.sort_values(["county", "ward_name"])
+        ids = options.ward_id.tolist()
+        if picked is None or int(picked) not in ids:
+            picked = st.session_state.get(f"{key}_ward", ids[0])
+            if picked not in ids:
+                picked = ids[0]
+        picked = int(picked)
+        st.session_state[f"{key}_ward"] = picked
+
+        names = {int(r.ward_id): f"{r.ward_name} ({r.county})"
+                 for r in options.itertuples()}
+        chosen = st.selectbox("Ward", ids, index=ids.index(picked),
+                              format_func=lambda i: names[int(i)], key=f"{key}_select")
+        chosen = int(chosen)
+        st.session_state[f"{key}_ward"] = chosen
+
+        row = have[have.ward_id == chosen].iloc[0]
+        siblings = df[df.ward_id == chosen]
+        ward_panel(row, siblings)
+
+    return st.session_state[f"{key}_ward"]
 
 
 def risk_table(df: pd.DataFrame, cols: list[str] | None = None) -> None:
