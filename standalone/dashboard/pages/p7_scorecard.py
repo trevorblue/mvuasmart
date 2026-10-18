@@ -34,10 +34,10 @@ c = cov.iloc[0]
 subs = q("SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE is_demo) AS demo FROM subscribers")
 
 kpi([
-    ("Wards covered", f"{int(c.wards)}", f"in {int(c.counties)} counties", "#1B7F4B"),
+    ("Wards covered", f"{int(c.wards)}", f"in {int(c.counties)} counties", "#2a78d6"),
     ("Alert types", f"{int(c.types)}", "scored every day", "#2E7D32"),
     ("Daily risk rows", f"{int(c.rows):,}", "one per ward per alert", "#2E7D32"),
-    ("Languages", "2", "Kiswahili and English, the user chooses", "#1B7F4B"),
+    ("Languages", "2", "Kiswahili and English, the user chooses", "#2a78d6"),
 ])
 
 st.write("")
@@ -64,13 +64,13 @@ lead = pd.DataFrame([
 try:
     import altair as alt
     chart = (alt.Chart(lead)
-             .mark_bar(cornerRadiusEnd=4, color="#1B7F4B")
+             .mark_bar(cornerRadiusEnd=4, color="#2a78d6")
              .encode(x=alt.X("days:Q", title="days of warning"),
                      y=alt.Y("alert:N", title=None,
                              sort=alt.EncodingSortField("days", order="descending")),
                      tooltip=["alert", "warning", "what you do with it"])
              .properties(height=180))
-    text = chart.mark_text(align="left", dx=5, color="#15241C").encode(
+    text = chart.mark_text(align="left", dx=5, color="#0b0b0b").encode(
         text="warning:N")
     st.altair_chart(chart + text, use_container_width=True)
 except ImportError:
@@ -159,7 +159,7 @@ kpi([
     ("Alerts sent", f"{int(s.sent):,}", f"to {int(s.wards_touched)} wards",
      DECISION_COLOUR["ACT"] if int(s.sent) else "#9E9E9E"),
     ("Messages delivered", f"{int(mm.delivered):,}", f"of {int(mm.out):,} sent",
-     "#1B7F4B"),
+     "#2a78d6"),
     ("Reports from the ground", f"{int(rr.total):,}",
      f"{int(rr.confirmed):,} confirmed by an officer", "#2E7D32"),
 ])
@@ -178,9 +178,9 @@ st.divider()
 st.subheader("What it costs to run")
 
 kpi([
-    ("Per ward, per day", "1 SMS", "plus one database query", "#1B7F4B"),
-    ("Input data", "KES 0", "GFS, MODIS, CHIRPS, ERA5 and GloFAS are open", "#1B7F4B"),
-    ("Servers for scoring", "none", "the models run inside the database", "#1B7F4B"),
+    ("Per ward, per day", "1 SMS", "plus one database query", "#2a78d6"),
+    ("Input data", "KES 0", "GFS, MODIS, CHIRPS, ERA5 and GloFAS are open", "#2a78d6"),
+    ("Servers for scoring", "none", "the models run inside the database", "#2a78d6"),
     ("Message length", "160 chars", "every alert fits one SMS segment", "#2E7D32"),
 ])
 st.caption("The models are stored as coefficients and a lookup table, so scoring is a "

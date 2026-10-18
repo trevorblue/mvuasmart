@@ -1,15 +1,16 @@
 # Ngao dashboard theme.
 #
-# Green is the base because the service is agricultural, and the alert colours
-# (red, amber, grey) have to stay reserved for decisions - so nothing in the chrome
-# is allowed to be red or amber, or a heading would read as a warning.
+# Values are the reference palette's chrome-and-ink rows, not invented. The base accent
+# is categorical slot 1 (blue). It is deliberately NOT green: the decision palette owns
+# red, amber and green, and a green button beside a green "NONE" ward would make the
+# chrome read as a status. See the note on DECISION_RGBA in dashboard/common.py.
 
 [theme]
-primaryColor = "#1B7F4B"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F6F3"
-textColor = "#15241C"
-font = "sans serif"
+primaryColor            = "#2a78d6"
+backgroundColor         = "#fcfcfb"
+secondaryBackgroundColor = "#f3f2ee"
+textColor               = "#0b0b0b"
+font                    = "sans serif"
 
 [server]
 headless = true

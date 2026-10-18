@@ -38,7 +38,7 @@ import streamlit as st
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-st.set_page_config(page_title="Ngao", page_icon="🛡", layout="wide",
+st.set_page_config(page_title="Ngao", page_icon=None, layout="wide",
                    initial_sidebar_state="expanded")
 
 from config import load_env  # noqa: E402
@@ -95,26 +95,50 @@ nav = st.navigation({
 st.sidebar.title("Ngao")
 st.sidebar.caption("Ward-level early warnings for Kenya")
 st.sidebar.page_link(os.path.join(HERE, "pages", "p0_ussd.py"),
-                     label="**Try it on a phone**", icon=":material/dialpad:")
+                     label="Try it on a phone", icon=":material/dialpad:")
 
-# A little chrome, so the pages read as one product rather than as default Streamlit:
-# tighter top padding (the map is the point, not the header), restrained tabs, and
-# cards that do not fight the alert colours.
+# The chrome: ink, hairlines and one type scale. Deliberately contains no status colour -
+# red, amber and green belong to the decision palette, and a green button beside a green
+# NONE ward would make the furniture read as a result. See common.py on DECISION_RGBA.
 st.markdown("""
 <style>
-  .block-container{padding-top:2.2rem;padding-bottom:3rem;max-width:1500px}
-  h1{font-size:1.9rem!important;font-weight:680!important;letter-spacing:-.015em}
-  h2,h3{font-weight:650!important}
-  h5{font-size:.95rem!important;font-weight:650!important;color:#15241C;
-     text-transform:none;margin-bottom:.35rem}
-  [data-testid="stMetricValue"]{font-size:1.65rem;font-weight:650}
-  [data-testid="stMetricLabel"]{font-size:.72rem;letter-spacing:.05em;
-     text-transform:uppercase;color:#6B7C72}
-  .stTabs [data-baseweb="tab-list"]{gap:2px}
-  .stTabs [data-baseweb="tab"]{padding:8px 14px;font-size:.9rem}
-  hr{margin:1.1rem 0;border-color:#E3E9E5}
-  [data-testid="stDataFrame"]{border:1px solid #DCE5DF;border-radius:8px}
-  section[data-testid="stSidebar"]{border-right:1px solid #DCE5DF}
+  .block-container{padding-top:2rem;padding-bottom:4rem;max-width:1560px}
+
+  h1{font-size:1.75rem!important;font-weight:650!important;letter-spacing:-.02em;
+     color:#0b0b0b;margin-bottom:.15rem!important}
+  h2{font-size:1.2rem!important;font-weight:620!important;letter-spacing:-.01em}
+  h3{font-size:1.02rem!important;font-weight:620!important}
+  h5{font-size:.7rem!important;font-weight:620!important;letter-spacing:.09em;
+     text-transform:uppercase;color:#898781;margin:.2rem 0 .5rem!important}
+
+  [data-testid="stCaptionContainer"] p{color:#52514e;font-size:.8rem;line-height:1.5}
+
+  [data-testid="stMetricValue"]{font-size:1.5rem;font-weight:650;color:#0b0b0b;
+     font-variant-numeric:tabular-nums}
+  [data-testid="stMetricLabel"]{font-size:.68rem;letter-spacing:.08em;
+     text-transform:uppercase;color:#898781;font-weight:550}
+  [data-testid="stMetricDelta"]{font-size:.72rem}
+
+  hr{margin:1.4rem 0;border:none;border-top:1px solid #e1e0d9}
+  [data-testid="stDataFrame"]{border:1px solid rgba(11,11,11,.10);border-radius:6px}
+  [data-testid="stDataFrame"] div{font-variant-numeric:tabular-nums}
+  [data-testid="stExpander"]{border:1px solid rgba(11,11,11,.10);border-radius:6px;
+     background:#fcfcfb}
+  [data-testid="stExpander"] summary{font-size:.85rem;font-weight:550;color:#52514e}
+
+  .stTabs [data-baseweb="tab-list"]{gap:0;border-bottom:1px solid #e1e0d9}
+  .stTabs [data-baseweb="tab"]{padding:9px 16px;font-size:.86rem;font-weight:520;
+     color:#898781}
+  .stTabs [aria-selected="true"]{color:#0b0b0b!important;font-weight:620!important}
+
+  section[data-testid="stSidebar"]{border-right:1px solid #e1e0d9;background:#f9f9f7}
+  section[data-testid="stSidebar"] h1{font-size:1.1rem!important;letter-spacing:.01em}
+
+  [data-testid="stDeckGlJsonChart"]{border:1px solid rgba(11,11,11,.10);
+     border-radius:6px;overflow:hidden}
+
+  button[kind="primary"]{font-weight:570}
+  .stAlert{border-radius:6px;font-size:.85rem}
 </style>
 """, unsafe_allow_html=True)
 
@@ -122,7 +146,9 @@ nav.run()
 
 st.sidebar.divider()
 st.sidebar.caption(
-    "MvuaSmart farmers · Ngao Mifugo herders · Ngao Afya health\n\n"
-    "Free satellite and forecast data, as a ward-level instruction, by SMS or USSD "
-    "in Swahili or English."
+    "MvuaSmart farmers   |   Ngao Mifugo herders   |   Ngao Afya health"
+)
+st.sidebar.caption(
+    "Free satellite and forecast data, as a ward-level instruction, "
+    "by SMS or USSD in Kiswahili or English."
 )

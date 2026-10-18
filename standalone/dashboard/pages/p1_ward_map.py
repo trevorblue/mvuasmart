@@ -45,7 +45,7 @@ counties = int(rows.county.nunique())
 kpi([
     ("Needs action now", f"{act}", "ward-alerts at ACT", DECISION_COLOUR["ACT"]),
     ("Get ready", f"{watch}", "ward-alerts at WATCH", DECISION_COLOUR["WATCH"]),
-    ("Wards covered", f"{wards}", f"across {counties} counties", "#1B7F4B"),
+    ("Wards covered", f"{wards}", f"across {counties} counties", "#2a78d6"),
     ("Alert types live", f"{int(rows.alert_type.nunique())}",
      f"of 13 defined", "#2E7D32"),
 ])

@@ -27,22 +27,68 @@ from config import load_env  # noqa: E402
 
 load_env()
 
-# Act red, Watch amber, Abstain grey, quiet green. One definition, every page.
+# ---------------------------------------------------------------------------
+# The palette. Every value below is from the validated reference palette, and the
+# combination was checked with standalone/dashboard/validate_palette.py rather than
+# chosen by eye. Run it to reproduce:
+#
+#   python standalone/dashboard/validate_palette.py #       "#d03b3b,#fab219,#898781,#0ca30c" --mode light --pairs all #       --labels "ACT,WATCH,ABSTAIN,NONE"
+#
+# The decision colours are the palette's STATUS slots, which are reserved: no heading,
+# border, button or chart axis anywhere in this dashboard may use them, or a piece of
+# chrome would read as a warning.
+#
+# THE MEASURED PROBLEM, AND THE FIX
+# ---------------------------------
+# ACT (critical red) against NONE (good green) measures OKLab Delta E 4.1 under
+# simulated deuteranopia - far below the floor of 8. Deuteranopia is the commonest
+# colour-vision deficiency, so for roughly one man in sixteen the single most important
+# distinction in the system, "act now" against "nothing is happening", is invisible by
+# hue. Every other pair passes:
+#
+#   ACT vs WATCH     24.4      WATCH vs ABSTAIN  21.1
+#   ACT vs ABSTAIN    9.1      WATCH vs NONE     11.3
+#   ACT vs NONE       4.1 <--  ABSTAIN vs NONE   10.7
+#
+# Lightness does not rescue it either: ACT sits at OKLCH L 0.575 and NONE at 0.621, so
+# a greyscale reader cannot separate them from tone.
+#
+# So the map carries a channel that is neither hue nor lightness: HOW MUCH FILL there
+# is. An ACT ward is painted solidly and outlined; a NONE ward is barely tinted with a
+# hairline. The difference a colourblind reader sees is painted against nearly blank,
+# which no simulation can take away. The alpha ladder in DECISION_RGBA below is that
+# channel, and it is load-bearing - not styling.
+# ---------------------------------------------------------------------------
 DECISION_COLOUR = {
-    "ACT":     "#D32F2F",
-    "WATCH":   "#F9A825",
-    "ABSTAIN": "#9E9E9E",
-    "NONE":    "#2E7D32",
+    "ACT":     "#d03b3b",   # status: critical
+    "WATCH":   "#fab219",   # status: warning
+    "ABSTAIN": "#898781",   # muted ink: deliberately no hue, it is an absence of answer
+    "NONE":    "#0ca30c",   # status: good
 }
-# The same colours as RGBA for the map layer. Alpha is high enough to read the fill and
-# low enough to see the basemap's rivers and roads underneath, which matters because a
-# flood alert is about where the water is.
+
+# The non-colour channel. Alpha, not hue, is what separates urgent from quiet.
 DECISION_RGBA = {
-    "ACT":     [211, 47, 47, 170],
-    "WATCH":   [249, 168, 37, 170],
-    "ABSTAIN": [158, 158, 158, 120],
-    "NONE":    [46, 125, 50, 90],
+    "ACT":     [208, 59, 59, 205],
+    "WATCH":   [250, 178, 25, 165],
+    "ABSTAIN": [137, 135, 129, 70],
+    "NONE":    [12, 163, 12, 26],
 }
+# Outline weight in pixels, a second non-colour channel for the same reason.
+DECISION_STROKE = {"ACT": 2.2, "WATCH": 1.4, "ABSTAIN": 0.9, "NONE": 0.5}
+
+# Chart chrome and ink. Nothing here is a status colour.
+INK_PRIMARY   = "#0b0b0b"
+INK_SECONDARY = "#52514e"
+INK_MUTED     = "#898781"
+SURFACE       = "#fcfcfb"
+PAGE          = "#f9f9f7"
+GRID          = "#e1e0d9"
+AXIS          = "#c3c2b7"
+BORDER        = "rgba(11,11,11,0.10)"
+ACCENT        = "#2a78d6"   # categorical slot 1, for non-status emphasis
+
+# Sequential ramp for magnitude - one hue, light to dark, never a rainbow.
+SEQ_BLUE = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 
 SERVICES = {
     "FARM": "MvuaSmart - farmers",
@@ -89,6 +135,50 @@ def explain_blank(col: str) -> str:
     return BLANK_REASON.get(col, "No value recorded.")
 
 
+def chart_theme() -> dict:
+    """One Altair theme for every chart, so no page invents its own axis colour.
+
+    Recessive chrome, as the method requires: hairline grid in GRID, axis in AXIS, all
+    label text in muted ink. Nothing here may be a status colour - a red axis would read
+    as an alert.
+    """
+    return {
+        "config": {
+            "background": SURFACE,
+            "view": {"stroke": "transparent"},
+            "font": "-apple-system, BlinkMacSystemFont, Segoe UI, Inter, sans-serif",
+            "axis": {
+                "domainColor": AXIS, "domainWidth": 1,
+                "tickColor": AXIS, "tickSize": 4,
+                "gridColor": GRID, "gridWidth": 1, "gridDash": [],
+                "labelColor": INK_MUTED, "labelFontSize": 11, "labelPadding": 6,
+                "titleColor": INK_SECONDARY, "titleFontSize": 11,
+                "titleFontWeight": 500, "titlePadding": 10,
+            },
+            "axisX": {"grid": False},
+            "legend": {
+                "labelColor": INK_SECONDARY, "labelFontSize": 11,
+                "titleColor": INK_SECONDARY, "titleFontSize": 11,
+                "symbolType": "square", "symbolSize": 90, "offset": 8,
+            },
+            "title": {"color": INK_PRIMARY, "fontSize": 13, "fontWeight": 600,
+                      "anchor": "start", "offset": 10},
+        }
+    }
+
+
+def _alt():
+    """Altair with the house theme registered once."""
+    import altair as alt
+    try:
+        alt.themes.register("ngao", chart_theme)
+        alt.themes.enable("ngao")
+    except Exception:
+        # Altair 5+ moved the registry; fall back to per-chart configuration.
+        pass
+    return alt
+
+
 def legend_row() -> None:
     """One slim line of chips under a map. Takes no vertical space worth mentioning."""
     chips = "".join(
@@ -98,7 +188,7 @@ def legend_row() -> None:
         for k, (short, _) in DECISION_MEANING.items())
     st.markdown(
         f"<div style='padding:2px 0 4px'>{chips}"
-        f"<span style='font-size:11.5px;color:#6B7C72'>click a ward for detail</span>"
+        f"<span style='font-size:11.5px;color:#52514e'>click a ward for detail</span>"
         f"</div>", unsafe_allow_html=True)
 
 
@@ -125,13 +215,13 @@ def kpi(items: list[tuple]) -> None:
     cols = st.columns(len(items), gap="small")
     for col, (label, value, note, accent) in zip(cols, items):
         col.markdown(
-            f"<div style='background:#fff;border:1px solid #DCE5DF;"
+            f"<div style='background:#fff;border:1px solid rgba(11,11,11,0.10);"
             f"border-top:3px solid {accent};border-radius:8px;padding:10px 12px'>"
             f"<div style='font-size:11px;letter-spacing:.06em;text-transform:uppercase;"
-            f"color:#6B7C72'>{label}</div>"
+            f"color:#52514e'>{label}</div>"
             f"<div style='font-size:26px;font-weight:650;line-height:1.15;"
-            f"color:#15241C'>{value}</div>"
-            f"<div style='font-size:11.5px;color:#6B7C72'>{note}</div></div>",
+            f"color:#0b0b0b'>{value}</div>"
+            f"<div style='font-size:11.5px;color:#52514e'>{note}</div></div>",
             unsafe_allow_html=True)
 
 
@@ -145,15 +235,18 @@ def decision_bar(df: pd.DataFrame, by: str = "county", height: int = 300) -> Non
     if df.empty or by not in df.columns:
         return
     try:
-        import altair as alt
+        alt = _alt()
     except ImportError:
         st.bar_chart(df.groupby([by, "decision"]).size().unstack(fill_value=0))
         return
 
     g = (df.groupby([by, "decision"]).size().rename("wards").reset_index())
     order = [k for k in ("ACT", "WATCH", "ABSTAIN", "NONE") if k in set(g.decision)]
+    # 4px rounded data-end on the top segment only, and a 2px surface gap between
+    # segments so adjacent fills never touch.
     chart = (alt.Chart(g)
-             .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+             .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4,
+                       stroke=SURFACE, strokeWidth=2)
              .encode(
                  x=alt.X(f"{by}:N", title=None,
                          sort=alt.EncodingSortField("wards", op="sum", order="descending"),
@@ -180,12 +273,15 @@ def probability_hist(df: pd.DataFrame, height: int = 220) -> None:
                    "probability.")
         return
     try:
-        import altair as alt
+        alt = _alt()
     except ImportError:
         st.bar_chart(s.value_counts(bins=20).sort_index())
         return
+    # One series, so no legend: the heading names it. Accent, not a status colour -
+    # this is a distribution, not a decision.
     chart = (alt.Chart(pd.DataFrame({"probability": s}))
-             .mark_bar(color="#1B7F4B")
+             .mark_bar(color=ACCENT, cornerRadiusTopLeft=3, cornerRadiusTopRight=3,
+                       stroke=SURFACE, strokeWidth=1)
              .encode(x=alt.X("probability:Q", bin=alt.Bin(maxbins=24),
                              title="calibrated probability"),
                      y=alt.Y("count():Q", title="wards"),
@@ -321,21 +417,21 @@ def ward_panel(row: pd.Series, all_for_ward: pd.DataFrame | None = None) -> None
     p = row.get("probability")
     conf = row.get("confidence_pct")
 
-    def card(title: str, value: str, note: str, accent: str = "#E3E9E5") -> str:
+    def card(title: str, value: str, note: str, accent: str = "#e1e0d9") -> str:
         return (
-            f"<div style='background:#fff;border:1px solid #DCE5DF;border-left:4px solid "
+            f"<div style='background:#fff;border:1px solid rgba(11,11,11,0.10);border-left:4px solid "
             f"{accent};border-radius:8px;padding:12px 14px;height:100%'>"
             f"<div style='font-size:11px;letter-spacing:.06em;text-transform:uppercase;"
-            f"color:#6B7C72'>{title}</div>"
-            f"<div style='font-size:22px;font-weight:650;color:#15241C;margin:2px 0 4px'>"
+            f"color:#52514e'>{title}</div>"
+            f"<div style='font-size:22px;font-weight:650;color:#0b0b0b;margin:2px 0 4px'>"
             f"{value}</div>"
-            f"<div style='font-size:11.5px;color:#6B7C72;line-height:1.35'>{note}</div>"
+            f"<div style='font-size:11.5px;color:#52514e;line-height:1.35'>{note}</div>"
             f"</div>")
 
     cols = st.columns(4, gap="small")
     cols[0].markdown(
         card("Ward", row["ward_name"],
-             f"{row.get('county', '')} County", "#1B7F4B"), unsafe_allow_html=True)
+             f"{row.get('county', '')} County", "#2a78d6"), unsafe_allow_html=True)
     cols[1].markdown(
         card("Decision", f"{d}", f"{short}. {long}", colour), unsafe_allow_html=True)
     cols[2].markdown(
@@ -425,6 +521,12 @@ def ward_map(df: pd.DataFrame, height: int = 560, key: str = "map",
                          else "index, not a probability"),
                 "conf": (f"{int(conf)}%" if pd.notna(conf) else "none given - see panel"),
                 "fill": DECISION_RGBA.get(d, DECISION_RGBA["NONE"]),
+                # The second non-colour channel. An ACT ward is outlined; a quiet one
+                # is barely drawn. See the note on DECISION_RGBA for why this matters.
+                "stroke": DECISION_STROKE.get(d, 0.5),
+                "line": ([38, 20, 20, 235] if d == "ACT"
+                         else [90, 70, 20, 200] if d == "WATCH"
+                         else [120, 120, 114, 90]),
             },
         }
 
@@ -435,10 +537,12 @@ def ward_map(df: pd.DataFrame, height: int = 560, key: str = "map",
         "GeoJsonLayer", fc, id="wards",
         pickable=True, stroked=True, filled=True,
         get_fill_color="properties.fill",
-        get_line_color=[255, 255, 255, 210],
-        line_width_min_pixels=1,
+        get_line_color="properties.line",
+        get_line_width="properties.stroke",
+        line_width_units="pixels",
+        line_width_min_pixels=0.5,
         auto_highlight=True,
-        highlight_color=[33, 150, 243, 210],
+        highlight_color=[42, 120, 214, 190],   # categorical slot 1, never a status colour
     )
 
     lat = pd.to_numeric(have["lat"], errors="coerce").mean()

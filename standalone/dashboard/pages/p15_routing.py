@@ -132,7 +132,7 @@ st.pydeck_chart(pdk.Deck(
     tooltip={"text": "{label}"}), height=520)
 
 st.markdown(
-    "<span style='background:#196821;color:#fff;padding:2px 8px;border-radius:3px;"
+    "<span style='background:#2a78d6;color:#fff;padding:2px 8px;border-radius:3px;"
     "font-size:12px'>depot</span> &nbsp; "
     "<span style='background:#D32F2F;color:#fff;padding:2px 8px;border-radius:3px;"
     "font-size:12px'>collection point, numbered in visiting order</span> &nbsp; "

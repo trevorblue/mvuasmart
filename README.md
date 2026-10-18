@@ -1,217 +1,167 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Ngao · MvuaSmart logo" width="320" />
+  <img src="assets/logo.png" alt="Ngao / MvuaSmart" width="280" />
+</p>
+
+<h1 align="center">Ngao</h1>
+
+<p align="center">
+  <strong>Ward-level early warning for Kenyan farmers and herders.</strong><br>
+  Free satellite and forecast data becomes one instruction, on a feature phone,<br>
+  in Kiswahili or English — chosen by the person receiving it.
 </p>
 
 <p align="center">
-  <img alt="Oracle APEX" src="https://img.shields.io/badge/Oracle-APEX-C74634?logo=oracle&logoColor=white" />
-  <img alt="Oracle Autonomous Database" src="https://img.shields.io/badge/Oracle-Autonomous%20Database-F80000?logo=oracle&logoColor=white" />
-  <img alt="Africa's Talking" src="https://img.shields.io/badge/Africa's%20Talking-SMS-F26522" />
-  <img alt="Wasiliana" src="https://img.shields.io/badge/Wasiliana-USSD-0B6E4F" />
-  <img alt="status: hackathon prototype" src="https://img.shields.io/badge/status-hackathon%20prototype-F5A623" />
+  <code>196 wards</code> · <code>7 counties</code> · <code>10 alert types</code> ·
+  <code>751 decisions a day</code>
 </p>
-
-# 🌧️ Ngao · MvuaSmart
-
-**One shield for farmers, herders and county health teams against flood, disease and drought.**
-GreenTech Hackathon 2026 (Strathmore × Oracle) · pitch **Fri 16 Oct 2026, 9:30 AM EAT**
-
-Ngao (*ngao* = shield) is an early-warning platform that tells farmers, herders and county teams
-**what to do**, days to weeks before floods, disease and drought strike. It runs on **Oracle Cloud**,
-reaches people on **any phone by SMS and USSD in Swahili or English, chosen by the user**, and gives county officers **one map
-dashboard** built in **Oracle APEX** (also installable as a phone app, an APEX PWA).
-
-| Service | For | What it does |
-|---|---|---|
-| **MvuaSmart** | Maize farmers, cooperatives, dryer operators | Dry-window & heavy-rain alerts at harvest, aflatoxin advice, field-flood warnings, mobile-dryer routing to wet maize |
-| **Ngao Mifugo** | Herders, grazing committees, county vets | River/flash-flood warnings, Rift Valley fever "vaccinate before outbreak", drought grazing options, sell timing |
-| **Ngao Afya** | County health teams, community health promoters | Cholera risk after floods, RVF human risk, aflatoxin food-safety risk |
-
-**What makes it different:** every alert carries **one action and a confidence**; the engine says
-**Act / Watch / Abstain** and stays silent when unsure; replies in Swahili or English, chosen by the user, are read by **OCI
-Generative AI (extract only, never advise)**; a **public scorecard** grades every alert.
-
-**Friday demo:** farmer service *live* in **Uasin Gishu** (USSD register → SMS alert → reply in Swahili or English, chosen by the user →
-dryer routed → booking SMS), then herder + health services through a **replay of the 2006 Rift
-Valley fever outbreak in Garissa**, on the shared dashboard.
 
 ---
 
-## 📚 Documentation
+## The problem
 
-| Doc | Read it for |
+A farmer in Eldoret and a herder in Garissa hear the same radio forecast and need opposite
+actions. El Niño dries the west and floods the east in the same season. The forecast is
+not the hard part — **the instruction for one person's own land is.**
+
+Ngao turns the forecast into that instruction, and attaches a probability that has been
+measured rather than asserted.
+
+---
+
+## What it sends
+
+Each alert is one sentence, one action, inside a single 160-character SMS.
+
+| | Alert | The instruction | Warning | Evidence |
+|---|---|---|---|---|
+| **A1** | Dry harvest window | Harvest and dry now | 3 days | ROC-AUC **0.948**, and **0.916** on two sealed seasons |
+| **A2** | Heavy rain | Cover the drying maize | 48 hours | **0.867**, catches 52% of storms, calibration gap **0.000** |
+| **A3** | Aflatoxin | Dry below 13%, airtight bags | — | Matches published ASABE D245.6 tables |
+| **A4** | Field flooding | Harvest low fields first | 3 days | Beat the ward average on **3 of 3** unseen floods |
+| **A5** | Dryer booking | A dryer is free today | — | Allocation with real NCPB sites |
+| **B1** | River flooding | Move animals off the flood plain | **9 days** | Against the global standard's 2 |
+| **B2** | Flash flooding | Avoid stream crossings | 2 days | Ward ranking validated; no sub-daily ground truth exists |
+| **B3** | Rift Valley fever | Watch stock, report abortions | — | **Failed its own test. Published.** Rebuilt in two stages |
+| **B4** | Drought and grazing | Arrange pasture, or sell early | **48 days** | Beats climatology **and** persistence, 6 counties, both ENSO phases |
+| **C1** | Cholera conditions | Boil or treat drinking water | — | Uncalibrated index, county level |
+
+Two alert types are honest failures and say so on every row they produce. That is the
+point of the column.
+
+---
+
+## How it is built
+
+```
+data/        the pipelines, models and validation      423 files
+db/          schema, model coefficients as SQL
+standalone/  the deployable stack
+  db/        27 tables, 9 views, PostgreSQL
+  api/       FastAPI, 16 endpoints, USSD and SMS
+  jobs/      the daily job, routing, audit
+  dashboard/ 16 pages
+docs/        methodology, engineering record, evidence
+```
+
+| Layer | Choice | Why |
+|---|---|---|
+| Database | PostgreSQL | the models are 38 coefficients and a lookup table, so scoring is a `SELECT` |
+| API | FastAPI | 16 endpoints; USSD and SMS callbacks included |
+| Dashboard | Streamlit | 16 pages, one per audience |
+| Scheduler | GitHub Actions | 03:30 UTC, after the 00Z forecast publishes |
+| Phones | Africa's Talking | SMS and USSD, feature phones, no data bundle |
+
+**No managed-service dependency.** The models export as plain coefficients, which is why
+this moved off Oracle Autonomous Database without a single number changing.
+
+---
+
+## The three rules the code enforces
+
+Not conventions — the first two are `CHECK` constraints, and no code path, including a
+manual `INSERT`, gets round them.
+
+| Rule | Where | If broken |
+|---|---|---|
+| No alert may use data published after its issue date | `ck_wfd_no_leakage` | the database **rejects the row** |
+| Demo data may never produce a performance number | `ck_rs_demo_no_confidence` | the database **rejects the row** |
+| A vaccination message needs ground confirmation | `v_rvf_decision` | ACT is **unreachable** without a vet-confirmed report |
+
+And one convention that matters as much: **a confidence number is `NULL` unless it means
+something.** 560 of 751 rows carry none, because a calibrated probability already *is* the
+uncertainty and a second number beside it would be decoration.
+
+---
+
+## Running it
+
+```bash
+pip install -r standalone/requirements.txt
+
+# one line in .env:  DATABASE_URL=postgresql://ngao:PASSWORD@localhost:5432/ngao
+./standalone/setup.ps1
+
+streamlit run standalone/dashboard/app.py        # the dashboard
+uvicorn standalone.api.main:app --port 8000      # the API, /docs for the contract
+
+python standalone/jobs/run_daily.py              # score, load, draft
+python standalone/jobs/audit.py                  # is every service delivered?
+```
+
+`audit.py` checks all 13 alert types, the data, the phone side and the honesty
+constraints against the live database, and prints `DELIVERED`, `PARTIAL` or `MISSING`
+with the evidence beside each.
+
+---
+
+## Testing
+
+The sealed holdout is the centre of it. Two seasons of Uasin Gishu — 2019 (El Niño) and
+2021 (La Niña) — were reserved before any model was fitted and could not be read until
+predictions were hashed. `seasons.open_split(..., "score")` raises `SealedHoldout` unless
+a manifest exists, and the manifest is only written after the SHA-256 is taken.
+
+The order was enforced by code, not intention: fit, calibrate, predict, **hash**, then
+look.
+
+```
+Frozen        2026-10-16 09:16 UTC, commit a963d38
+SHA-256       ef45ff190cfe4008cdecbf43e90ffcdc24cb6d4326a15bf518eb3a1e1b7574f2
+A1            ROC-AUC 0.916   calibration gap 0.007
+A2            ROC-AUC 0.844   calibration gap 0.020
+```
+
+It ran once. Every decision after it is contaminated by knowing the answer, so nothing
+was retuned on it.
+
+---
+
+## Documentation
+
+| | |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | All moving parts, component & data-pipeline diagrams, sequence diagrams, ER diagram |
-| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | **The frontend ↔ backend contract**, plus the USSD ↔ backend contract: tables/views, REST endpoints, SMS webhooks (Africa's Talking), error format |
-| [docs/ORACLE_APEX.md](docs/ORACLE_APEX.md) | How we use Autonomous DB, APEX, PWA, Select AI, ORDS; exporting APEX into git |
-| [docs/DEPLOY.md](docs/DEPLOY.md) | How a push to `main` deploys APEX app 100 and the `db/deploy/` scripts to NgaoDB |
-| [docs/EXECUTION_PLAN.md](docs/EXECUTION_PLAN.md) | Wed/Thu/Fri timeline, owners, milestones, cut list, demo script, risks |
-| [db/schema.sql](db/schema.sql) | Draft DDL for the shared schema (source of truth) |
+| [`DELIVERY.md`](DELIVERY.md) | what is delivered, checkable with one command |
+| [`docs/ENGINEERING_RECORD.md`](docs/ENGINEERING_RECORD.md) | methodology, the test protocol, and all 14 bugs found in our own work |
+| [`docs/INTEGRATION_RECORD.md`](docs/INTEGRATION_RECORD.md) | why the models were never connected to the original platform |
+| [`standalone/README.md`](standalone/README.md) | deployment, Africa's Talking, the scheduled job |
+| [`data/GLOSSARY.md`](data/GLOSSARY.md) | every term, in plain language |
 
-## 🗺️ System at a glance
+---
 
-```mermaid
-flowchart LR
-  subgraph SRC["1 · Sources"]
-    GEE["Google Earth Engine<br/>CHIRPS · GFS · ERA5-Land · MODIS<br/>Sentinel-1 · JRC · WorldCover"]
-    EWDS["Copernicus EWDS<br/>GloFAS river forecasts"]
-    FILES["Public files<br/>NDMA drought · census · HDX wards"]
-  end
-  subgraph ING["2 · Ingestion (Trevor)"]
-    PY["Python jobs<br/>OCI VM / Functions"]
-    OS[("OCI Object Storage")]
-  end
-  subgraph ADB["3 · Oracle Autonomous Database (single source of truth)"]
-    TBL[("Tables<br/>wards · features · risk_scores<br/>alerts · messages · reports · dryers")]
-    OML["OML4Py in-DB scoring<br/>+ calibration"]
-    ENG["Alert engine<br/>Act / Watch / Abstain"]
-    SAI["Select AI"]
-    ORDS["ORDS REST"]
-  end
-  subgraph BE["Backend (Dennis · backend-dennis)"]
-    API["Django/DRF or ORDS<br/>SMS · alert engine · router · reply reader"]
-  end
-  USSD["USSD menus (Louisa · ussd-louisa)"]
-  GENAI["OCI Generative AI<br/>reply → JSON"]
-  WA["Wasiliana<br/>USSD"]
-  AT["Africa's Talking<br/>SMS"]
-  APEX["Oracle APEX dashboard + PWA<br/>(Chris · frontend-chris)"]
-  FARMER(["Farmers · herders<br/>any phone"])
-  OFFICER(["County officers · vets<br/>cooperatives · operators"])
+## Data
 
-  GEE --> PY
-  EWDS --> PY
-  FILES --> PY
-  PY --> OS --> TBL
-  TBL <--> OML
-  OML --> ENG --> TBL
-  API <--> TBL
-  API <--> GENAI
-  API <--> AT
-  USSD <--> WA
-  USSD --> API
-  WA <--> FARMER
-  AT <--> FARMER
-  ORDS -.-> API
-  APEX <--> TBL
-  APEX --> SAI --> TBL
-  OFFICER <--> APEX
-```
+All open, all free.
 
-> **Design rule:** the database is the integration point. APEX reads views directly; the backend
-> writes to the same schema. The USSD service does not send SMS: it calls the backend's USSD
-> contract and Wasiliana carries the session. See the [API contract](docs/API_CONTRACT.md).
+**GFS** and **ECMWF IFS** forecasts · **CHIRPS** rainfall · **MODIS** NDVI and surface
+reflectance · **ERA5-Land** · **GloFAS** river discharge · **JRC Global Surface Water** ·
+**MERIT Hydro** · **ESA WorldCover** · **WorldPop** · **geoBoundaries** ADM3 ·
+**WHO IRIS** cholera bulletins
 
-## 👥 Team, roles & branches
+---
 
-| Person | Branch | Owns | Folder |
-|---|---|---|---|
-| **Chris** | **`frontend-chris`** | APEX dashboard + PWA | `frontend/` |
-| **Dennis** | **`backend-dennis`** | APIs, alert engine, Africa's Talking SMS, reply reader, dryer router | `backend/` |
-| **Trevor** | **`data-modelling-trevor`** | Data pipelines, GEE exports, OML4Py models, risk scoring | `data/` |
-| **Louisa** | **`ussd-louisa`** | USSD menus and flows via Wasiliana, sessions | `ussd/` |
-| **Esther** | **`slides-esther`** | Slides | `docs/pitch/` |
-
-`db/` is shared. Change `db/schema.sql` in a small PR to `main` first, then merge `main` into your branch. Chris applies it in Autonomous DB. Slides: Esther — Slides (`slides-esther`), in `docs/pitch/`. Partner calls are still unassigned.
-
-### Folder ownership
-
-| Path | Owner | Branch |
-|---|---|---|
-| `frontend/` | Chris | `frontend-chris` |
-| `backend/` | Dennis | `backend-dennis` |
-| `ussd/` | Louisa | `ussd-louisa` |
-| `data/` | Trevor | `data-modelling-trevor` |
-| `docs/pitch/` | Esther | `slides-esther` |
-| `db/` | Shared (small PR to `main`; Chris applies the schema) | all five review |
-
-### Branch workflow
-
-```mermaid
-gitGraph
-  commit id: "README"
-  branch frontend-chris
-  branch backend-dennis
-  branch data-modelling-trevor
-  branch ussd-louisa
-  branch slides-esther
-  checkout frontend-chris
-  commit id: "APEX export"
-  checkout backend-dennis
-  commit id: "SMS router"
-  checkout data-modelling-trevor
-  commit id: "models"
-  checkout ussd-louisa
-  commit id: "USSD menus"
-  checkout slides-esther
-  commit id: "slides"
-  checkout main
-  merge backend-dennis id: "PR backend"
-  merge frontend-chris id: "PR frontend"
-  merge data-modelling-trevor id: "PR data"
-  merge ussd-louisa id: "PR ussd"
-  merge slides-esther id: "PR slides"
-  commit id: "submission tag"
-```
-
-1. Work only on your branch, in your folder. Pull `main` into your branch often (`git merge origin/main`).
-2. **`db/schema.sql` is shared**: change it in a small PR to `main` first, then merge `main` into your branch. Never change a view or endpoint shape in [API_CONTRACT.md](docs/API_CONTRACT.md) without telling the other owners.
-3. Open a PR to `main` at each integration milestone (see [Execution plan](docs/EXECUTION_PLAN.md)). **Final merge into `main` by Thu 15 Oct, 2:00 PM EAT**; submission is at 4:00 PM.
-4. No secrets in git: keys go in `.env` (git-ignored) or OCI Vault.
-5. The old `frontend` and `backend` branches are obsolete (empty copies of `main`). Delete them on GitHub.
-
-## 📁 Repository structure
-
-```text
-MVUA-SMART/
-├── README.md               ← you are here
-├── docs/                   architecture, API contract, APEX guide, execution plan
-│   └── pitch/              Esther — Slides (`slides-esther`)
-├── db/
-│   └── schema.sql          shared DDL: tables + views (source of truth)
-├── frontend/               Chris · frontend-chris
-│   ├── apex/               APEX app export (fXXX.sql / split export), never hand-edited
-│   └── pwa/                PWA settings, icons, install notes
-├── backend/                Dennis · backend-dennis (APIs, SMS, alert engine, router)
-├── ussd/                   Louisa · ussd-louisa (Wasiliana USSD menus and sessions)
-└── data/                   Trevor · data-modelling-trevor
-    ├── pipelines/          Earth Engine & GloFAS ingestion → ward_features_daily
-    └── models/             training, calibration, OML4Py scoring scripts
-```
-
-## ▶️ How it runs (daily cycle)
-
-| Time (EAT) | Step | Who/what |
-|---|---|---|
-| 05:00 | Pull new data → `ward_features_daily` | Trevor · `data/pipelines` (DBMS_SCHEDULER / OCI job) |
-| ~05:30 | Score every ward → `risk_scores` (calibrated prob + Act/Watch/Abstain) | Trevor · OML4Py / SQL rules |
-| 06:00 | Send Act alerts to matching subscribers, cooldowns applied | Alert engine → Africa's Talking SMS (Dennis) |
-| All day | USSD register / report / ward status | Louisa's `ussd/` service via Wasiliana |
-| All day | Replies → OCI GenAI → `reports` (or review queue) | Backend reply reader |
-| 18:00 | Plan tomorrow's dryer routes → `routes`, `bookings`; booking SMS | Dryer router |
-| Weekly | Match alerts to outcomes → scorecard, recalibrate | SQL job |
-
-For the demo every step is triggered **on cue** from the hidden APEX **Demo controls** page.
-
-### Run it locally / for development
-- **Database:** run `db/schema.sql` in the Autonomous DB (SQL Worksheet in Database Actions) under schema `NGAO`.
-- **Dashboard:** APEX workspace on the same ADB; import `frontend/apex/` (see [ORACLE_APEX.md](docs/ORACLE_APEX.md)).
-- **Backend:** see [backend/README.md](backend/README.md); copy `.env.example` → `.env`. SMS (send, delivery reports, incoming) uses **Africa's Talking** (`SMS_BACKEND=africastalking`, `AT_USERNAME`, `AT_API_KEY`, optional `AT_SENDER_ID`; `AT_USERNAME=sandbox` for the free simulator). Swagger UI at `/ngao/v1/docs/`.
-- **USSD:** see [ussd/README.md](ussd/README.md). Wasiliana POSTs each session to the callback URL; the service replies with plain text prefixed `CON` or `END`.
-- **Data:** see [data/README.md](data/README.md).
-
-## ✅ Submission checklist (due **Thu 15 Oct 2026, 4:00 PM EAT** → ilabee@strathmore.edu)
-
-- [ ] GitHub repo link (this repo; make sure judges can access it: public or invited)
-- [ ] Working app: **APEX workspace / app URL on Oracle Cloud** that judges can open (+ demo login)
-- [ ] Project description, **≤ 200 words**
-- [ ] Pitch deck, **≤ 5 slides**
-- [ ] `frontend-chris`, `backend-dennis`, `data-modelling-trevor`, `ussd-louisa`, and `slides-esther` merged into `main` by **2:00 PM**
-- [ ] Backup demo video (laptop + USB)
-- [ ] Friday 9:30 AM pitch at Strathmore. Bring **National ID**.
-
-## ⚠️ Open decisions
-
-1. **Django/DRF vs ORDS** for SMS webhooks and alert sending (backend built in Django/DRF). The brief uses ORDS inside the DB; this README originally planned Django. Either works against the same schema; see [ARCHITECTURE.md § Open decisions](docs/ARCHITECTURE.md#open-decisions). Louisa's USSD callback is a separate public URL either way.
-2. Where the Django service is hosted if chosen (OCI Always Free VM + public HTTPS, or a tunnel for the demo). The USSD callback needs a public URL too.
-3. React/Next.js web frontend is **dropped** in favour of APEX + APEX PWA (brief + judging favour Oracle). Reopen only if needed.
-4. **Incoming SMS** needs an Africa's Talking shortcode (free in the sandbox) with its callback set to `/ngao/v1/sms/inbound`. Until then the demo uses `/demo/inbound-sms` and USSD menu 2.
+<p align="center">
+  <sub>
+    Built for the iLabAfrica × Oracle GreenTech Hackathon, Strathmore University, 2026.<br>
+    Data, models, validation, API and dashboard by <strong>Trevor Anjeyo</strong>.
+  </sub>
+</p>

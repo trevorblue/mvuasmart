@@ -83,14 +83,14 @@ left, right = st.columns([5, 6], gap="large")
 with left:
     st.markdown("""
 <style>
-.ngao-phone{background:#101713;border-radius:26px;padding:16px 14px 20px 14px;
+.ngao-phone{background:#1a1a19;border-radius:26px;padding:16px 14px 20px 14px;
   box-shadow:0 10px 30px rgba(0,0,0,.28);max-width:330px;margin:0 auto}
-.ngao-screen{background:#C8E6C9;border-radius:6px;min-height:230px;padding:12px 12px;
+.ngao-screen{background:#e8eef5;border-radius:6px;min-height:230px;padding:12px 12px;
   font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;
-  color:#10261a;white-space:pre-wrap;word-break:break-word}
-.ngao-bar{display:flex;justify-content:space-between;color:#9fb4a6;font-size:10px;
+  color:#0b0b0b;white-space:pre-wrap;word-break:break-word}
+.ngao-bar{display:flex;justify-content:space-between;color:#898781;font-size:10px;
   padding:0 4px 6px 4px;font-family:ui-monospace,monospace}
-.ngao-end{background:#1B7F4B;color:#fff;border-radius:4px;padding:2px 6px;font-size:10px}
+.ngao-end{background:#2a78d6;color:#fff;border-radius:4px;padding:2px 6px;font-size:10px}
 </style>
 """, unsafe_allow_html=True)
 

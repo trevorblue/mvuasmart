@@ -33,7 +33,7 @@ predictions differ.
 |---|---|
 | Frozen at | 2026-10-16 09:16 UTC |
 | Commit | `a963d38` |
-| SHA-256 of predictions | `ef45ff190cfe4008decfabf43e90ffcdc24cb6d4326a15bf518eb3a1e1b7574f2` |
+| SHA-256 of predictions | `ef45ff190cfe4008cdecbf43e90ffcdc24cb6d4326a15bf518eb3a1e1b7574f2` |
 | Seasons | 2019 (El Niño, OND ONI +0.52), 2021 (La Niña, −1.01) |
 
 ### Results on the sealed seasons
