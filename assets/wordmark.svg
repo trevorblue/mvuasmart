@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140"
+     role="img" aria-labelledby="wt wd">
+  <title id="wt">Ngao</title>
+  <desc id="wd">Ngao - ward-level early warning for Kenyan farmers and herders.</desc>
+
+  <!-- Mark, a hairline, then the name and what it does. The rule is doing work rather
+       than decorating: it separates a symbol from words without drawing a box, and gives
+       the strapline something to sit against.
+
+       Letterforms stay as text rather than being converted to paths, so the name can be
+       selected, searched and read aloud by a screen reader. -->
+
+  <g transform="translate(6 10)">
+    <defs>
+      <clipPath id="wm-shield">
+        <path d="M6 7 H84 V51 C84 75 69 90 45 99 C21 90 6 75 6 51 Z"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#wm-shield)">
+      <rect x="0" y="0" width="90" height="105" fill="#0b0b0b" opacity="0.055"/>
+      <g stroke="#0b0b0b" stroke-width="1.6" opacity="0.26" stroke-linecap="square">
+        <path d="M25.5 0 V105 M45 0 V105 M64.5 0 V105"/>
+        <path d="M0 29 H90 M0 51.5 H90 M0 74 H90"/>
+      </g>
+      <rect x="45" y="29" width="19.5" height="22.5" fill="#fab219"/>
+      <rect x="25.5" y="51.5" width="19.5" height="22.5" fill="#d03b3b"/>
+    </g>
+    <path d="M6 7 H84 V51 C84 75 69 90 45 99 C21 90 6 75 6 51 Z"
+          fill="none" stroke="#0b0b0b" stroke-width="5.2" stroke-linejoin="round"/>
+  </g>
+
+  <line x1="116" y1="26" x2="116" y2="114" stroke="#0b0b0b" stroke-width="1.4"
+        opacity="0.22"/>
+
+  <g font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, Arial, sans-serif">
+    <text x="142" y="68" font-size="52" font-weight="650" letter-spacing="-1.4"
+          fill="#0b0b0b">Ngao</text>
+    <text x="144" y="98" font-size="15.5" letter-spacing="0.2"
+          fill="#0b0b0b" opacity="0.62">Ward-level early warning for Kenya</text>
+  </g>
+</svg>

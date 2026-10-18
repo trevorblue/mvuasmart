@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="120" height="140"
+     role="img" aria-labelledby="t d">
+  <title id="t">Ngao</title>
+  <desc id="d">A shield divided into wards, one of them alerted.</desc>
+
+  <!-- "Ngao" is Kiswahili for shield, so the silhouette is a shield. Inside it is the
+       product: a territory divided into wards, with one carrying an alert and one on
+       watch. The service does not warn a country, it warns a ward.
+
+       Geometry only - no gradient, no bevel, no shadow - so it reads at 16px as a
+       favicon and at 512px on a slide. The alerted ward is also the only FILLED cell,
+       so the mark survives one-colour print and colour-vision deficiency, which is the
+       same rule the live map follows. -->
+
+  <defs>
+    <clipPath id="ngao-shield">
+      <path d="M8 10 H112 V68 C112 100 92 120 60 132 C28 120 8 100 8 68 Z"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#ngao-shield)">
+    <rect x="0" y="0" width="120" height="140" fill="#f0efec" opacity="0.055"/>
+    <g stroke="#f0efec" stroke-width="2" opacity="0.26" stroke-linecap="square">
+      <path d="M34 0 V140 M60 0 V140 M86 0 V140"/>
+      <path d="M0 40 H120 M0 70 H120 M0 100 H120"/>
+    </g>
+    <rect x="60" y="40" width="26" height="30" fill="#fab219"/>
+    <rect x="34" y="70" width="26" height="30" fill="#d03b3b"/>
+  </g>
+
+  <path d="M8 10 H112 V68 C112 100 92 120 60 132 C28 120 8 100 8 68 Z"
+        fill="none" stroke="#f0efec" stroke-width="7" stroke-linejoin="round"/>
+</svg>

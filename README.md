@@ -6,10 +6,15 @@
   </picture>
 </p>
 
-<h3 align="center">Ngao</h3>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg" />
+    <img src="assets/wordmark.svg" width="330" alt="Ngao" />
+  </picture>
+</p>
 
 <p align="center">
-  <em>ngao</em> — Kiswahili for <em>shield</em>
+  <em>ngao</em> &mdash; Kiswahili for <em>shield</em>
 </p>
 
 <p align="center">
@@ -26,7 +31,9 @@
   <a href="#where-it-is">The&nbsp;map</a> &nbsp;·&nbsp;
   <a href="#honesty-is-a-constraint-not-a-promise">Honesty</a> &nbsp;·&nbsp;
   <a href="#how-we-know">Evidence</a> &nbsp;·&nbsp;
-  <a href="#run-it">Run&nbsp;it</a>
+  <a href="#run-it">Run&nbsp;it</a> &nbsp;·&nbsp;
+  <a href="docs/ARCHITECTURE.md">Architecture</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 <br/>
@@ -311,6 +318,8 @@ Database **without a single number changing**.
 
 | | |
 |:--|:--|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | the shape of the system, and why each piece is the way it is |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | how to build on it, and the six rules that are not negotiable |
 | [`DELIVERY.md`](DELIVERY.md) | what is delivered, checkable with one command |
 | [`docs/ENGINEERING_RECORD.md`](docs/ENGINEERING_RECORD.md) | methodology, the test protocol, and all 14 bugs found in our own work |
 | [`docs/INTEGRATION_RECORD.md`](docs/INTEGRATION_RECORD.md) | why the models were never connected to the original platform |
