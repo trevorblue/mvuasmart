@@ -51,8 +51,27 @@ FEATURES = [
 # (see data/FORMULAS.md). Nothing here was selected by looking at 2019 or 2021.
 #
 #   emc_gap_to_safe  how far today's air is from drying maize to 13% (ASABE D245.6).
-#                    More than doubles A2's skill: humidity and temperature separately
-#                    do not tell the model whether grain can actually dry.
+#                    An EQUATION OUTPUT used as a model input - the Henderson equation
+#                    computes it, the regression learns what it is worth.
+#
+#                    CORRECTED 18 Oct 2026. This comment previously claimed it "more
+#                    than doubles A2's skill". Re-measured by leave-one-season-out on
+#                    the training seasons, that doubling belongs to the LAGGED ENSEMBLE,
+#                    not to this feature:
+#
+#                      base only                  Brier skill +0.0304   ROC-AUC 0.8551
+#                      base + emc                           +0.0302            0.8531
+#                      base + ensemble                      +0.0751            0.8849
+#                      base + ensemble + emc  (shipped)     +0.0737            0.8835
+#
+#                    So the ensemble takes skill from 0.030 to 0.075, which is the
+#                    doubling. emc_gap_to_safe moves it by -0.0014, which is inside the
+#                    noise: it contributes nothing measurable either way.
+#
+#                    It is KEPT rather than dropped, deliberately. The shipped model is
+#                    the one the sealed holdout was opened against, and removing a
+#                    feature now would mean that holdout result no longer describes what
+#                    we ship. Dropping it needs a NEW sealed split, not a quiet edit.
 #   water_activity   dropped. It correlates 1.000 with rh_mean_pct because it IS
 #                    rh/100, so it adds no information to a model that already has
 #                    humidity. Still used for aflatoxin advice and thresholds.

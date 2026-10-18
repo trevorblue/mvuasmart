@@ -1,0 +1,34 @@
+{
+  "county": "wajir",
+  "terrain_features": [
+    "frac_hand_lt5m",
+    "water_occurrence_pct",
+    "frac_often_water",
+    "frac_grassland",
+    "frac_shrubland",
+    "frac_trees",
+    "frac_built"
+  ],
+  "validation": "leave-one-year-out on training years only",
+  "note": "experiment; the shipped B4 result belongs to the vegetation-only model",
+  "results": {
+    "B4 as shipped (vegetation only)": {
+      "n": 6628,
+      "roc_auc": 0.9571,
+      "brier": 0.0781,
+      "skill_vs_climatology": 0.6776
+    },
+    "+ terrain": {
+      "n": 6628,
+      "roc_auc": 0.957,
+      "brier": 0.0781,
+      "skill_vs_climatology": 0.6774
+    },
+    "terrain only": {
+      "n": 6628,
+      "roc_auc": 0.5398,
+      "brier": 0.2503,
+      "skill_vs_climatology": -0.0332
+    }
+  }
+}
