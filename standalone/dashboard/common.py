@@ -23,6 +23,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import ui as _ui  # noqa: E402
 from config import load_env  # noqa: E402
 
 load_env()
@@ -205,24 +206,53 @@ def legend(expanded: bool = False) -> None:
             st.markdown(f"- `{col}` — {why}")
 
 
-def kpi(items: list[tuple]) -> None:
-    """A row of figures that reads at a glance.
+# ---------------------------------------------------------------------------
+# The components, bound to the palette. Pages call these without passing colours, so
+# no page can introduce a status red into the furniture by accident.
+# ---------------------------------------------------------------------------
+def masthead(title: str, standfirst: str = "", meta: list[tuple] | None = None) -> None:
+    _ui.masthead(title, standfirst, meta or [],
+                 INK_PRIMARY, INK_SECONDARY, INK_MUTED, GRID)
 
-    Each item is (label, value, note, accent). Streamlit's st.metric cannot carry a
-    note and an accent colour, and on these pages the note is usually the point - a
-    number with no unit or baseline beside it is decoration.
-    """
-    cols = st.columns(len(items), gap="small")
-    for col, (label, value, note, accent) in zip(cols, items):
-        col.markdown(
-            f"<div style='background:#fff;border:1px solid rgba(11,11,11,0.10);"
-            f"border-top:3px solid {accent};border-radius:8px;padding:10px 12px'>"
-            f"<div style='font-size:11px;letter-spacing:.06em;text-transform:uppercase;"
-            f"color:#52514e'>{label}</div>"
-            f"<div style='font-size:26px;font-weight:650;line-height:1.15;"
-            f"color:#0b0b0b'>{value}</div>"
-            f"<div style='font-size:11.5px;color:#52514e'>{note}</div></div>",
-            unsafe_allow_html=True)
+
+def hero(value, label: str, note: str = "", accent: str | None = None,
+         trend=None) -> None:
+    _ui.hero(value, label, note, accent or INK_PRIMARY,
+             INK_PRIMARY, INK_SECONDARY, INK_MUTED, AXIS, trend)
+
+
+def tile_band(tiles: list[dict]) -> None:
+    _ui.tile_band(tiles, SURFACE, BORDER, GRID,
+                  INK_PRIMARY, INK_SECONDARY, INK_MUTED, AXIS)
+
+
+def kpi(items: list[tuple]) -> None:
+    """Shim for the older (label, value, note, accent) tuples."""
+    tile_band([{"label": a, "value": b, "note": c, "accent": d} for a, b, c, d in items])
+
+
+def meter(fraction: float, accent: str | None = None, label: str = "") -> None:
+    _ui.meter(fraction, accent or ACCENT, SEQ_BLUE[0], label=label, muted=INK_MUTED)
+
+
+def chip(text: str, colour: str, filled: bool = True) -> str:
+    return _ui.chip(text, colour, filled, INK_PRIMARY)
+
+
+def section(title: str, note: str = "") -> None:
+    _ui.section(title, note, INK_PRIMARY, INK_SECONDARY)
+
+
+def note(text: str, accent: str | None = None) -> None:
+    _ui.note(text, INK_SECONDARY, GRID, accent)
+
+
+def empty_state(title: str, body: str) -> None:
+    _ui.empty_state(title, body, INK_PRIMARY, INK_SECONDARY, AXIS)
+
+
+def compact(n) -> str:
+    return _ui.compact(n)
 
 
 def decision_bar(df: pd.DataFrame, by: str = "county", height: int = 300) -> None:
