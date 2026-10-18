@@ -159,9 +159,18 @@ reflectance · **ERA5-Land** · **GloFAS** river discharge · **JRC Global Surfa
 
 ---
 
+## Licence
+
+[MIT](LICENSE). Use it, change it, build on it — keep the copyright notice.
+
+The open datasets it reads carry their own terms, which are the publishers': GFS and
+GloFAS, CHIRPS, MODIS, ERA5-Land, ESA WorldCover, WorldPop, geoBoundaries and WHO IRIS.
+
+---
+
 <p align="center">
   <sub>
-    Built for the iLabAfrica × Oracle GreenTech Hackathon, Strathmore University, 2026.<br>
+    Built for the iLabAfrica and Oracle GreenTech Hackathon, Strathmore University, 2026.<br>
     Data, models, validation, API and dashboard by <strong>Trevor Anjeyo</strong>.
   </sub>
 </p>
