@@ -20,6 +20,10 @@ grazing options, **24** dryer slots.
 forage biomass (6.6) needs clipped-quadrat ground truth to turn NDVI into
 kilograms per hectare, and no code substitutes for that measurement.
 
+**Why some of these became trained models and most did not** is answered in
+[`docs/WHY_THESE_MODELS.md`](../docs/WHY_THESE_MODELS.md), with the label counts,
+the two separate reasons, and a comparison against the team's seasonal model.
+
 ## 1. Rainfall and dryness
 
 ### 1.1 Dry day and dry window — **IN USE**

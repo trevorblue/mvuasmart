@@ -319,6 +319,7 @@ Database **without a single number changing**.
 | | |
 |:--|:--|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | the shape of the system, and why each piece is the way it is |
+| [`docs/WHY_THESE_MODELS.md`](docs/WHY_THESE_MODELS.md) | why three alerts are trained and five are cited, and how the team's seasonal model compares |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | how to build on it, and the six rules that are not negotiable |
 | [`DELIVERY.md`](DELIVERY.md) | what is delivered, checkable with one command |
 | [`docs/ENGINEERING_RECORD.md`](docs/ENGINEERING_RECORD.md) | methodology, the test protocol, and all 14 bugs found in our own work |
