@@ -1,0 +1,75 @@
+{
+  "odds_ratio": 1.9,
+  "ci": [
+    1.4,
+    2.5
+  ],
+  "decay_weeks": 26.0,
+  "source": "Buczak et al. (Johns Hopkins); PLoS NTD 2017 Uganda hotspots",
+  "borrowed_not_fitted": true,
+  "counties": [
+    {
+      "county": "Garissa",
+      "neighbours": 2,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "county": "Kajiado",
+      "neighbours": 0,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "county": "Kilifi",
+      "neighbours": 1,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "county": "Mandera",
+      "neighbours": 1,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "county": "Tana River",
+      "neighbours": 2,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "county": "Uasin Gishu",
+      "neighbours": 0,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    {
+      "county": "Wajir",
+      "neighbours": 2,
+      "driving_neighbour": null,
+      "recency": 0.0,
+      "odds_multiplier": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    }
+  ]
+}

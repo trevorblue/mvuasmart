@@ -106,6 +106,52 @@ AW_MOULD_GROWTH = 0.80         # Aspergillus flavus starts growing (Toxins 2020)
 AW_TOXIN = 0.85                # ...and starts producing aflatoxin
 
 
+BAG_KG = 90.0                  # the bag Kenyan maize is traded in
+
+
+def weight_after_drying(start_kg, start_moisture_pct, target_moisture_pct=None):
+    """What a wet bag weighs once it is dry. Purdue Extension NCH-61.
+
+        final = start x (100 - start_moisture) / (100 - target_moisture)
+
+    It is a mass balance, not a model: the dry matter does not change, only the water
+    around it. A 90 kg bag at 20% moisture becomes 82.8 kg at 13%, so 7.2 kg of water
+    leaves.
+
+    Two things this is needed for, and one it must never be used for.
+
+    Needed: the drying FEE is charged per moisture point per bag, so a farmer being told
+    to dry wants to know what it costs and what they will have left to sell. And dryer
+    capacity is quoted in tonnes per hour of WET intake, so planning a run needs the
+    water mass, not the grain mass.
+
+    Never: as a saved-tonnage headline. The water was never maize. Counting removed water
+    as "tonnes saved" would inflate the number by the exact amount of the thing we took
+    out, which is the sort of arithmetic a pitch deck does and a service should not.
+    """
+    target = SAFE_STORAGE_PCT if target_moisture_pct is None else target_moisture_pct
+    start = pd.to_numeric(start_moisture_pct, errors="coerce")
+    tgt = pd.to_numeric(target, errors="coerce")
+    kg = pd.to_numeric(start_kg, errors="coerce")
+    # Drying cannot add water, and a target at or above the start is a no-op rather than
+    # a negative weight.
+    tgt = np.minimum(tgt, start)
+    return kg * (100.0 - start) / (100.0 - tgt)
+
+
+def water_removed_kg(start_kg, start_moisture_pct, target_moisture_pct=None):
+    """How much water comes out. The number the dryer is actually sized against."""
+    return (pd.to_numeric(start_kg, errors="coerce")
+            - weight_after_drying(start_kg, start_moisture_pct, target_moisture_pct))
+
+
+def moisture_points(start_moisture_pct, target_moisture_pct=None):
+    """Percentage points of moisture removed, which is what NCPB charges per."""
+    target = SAFE_STORAGE_PCT if target_moisture_pct is None else target_moisture_pct
+    start = pd.to_numeric(start_moisture_pct, errors="coerce")
+    return np.maximum(0.0, start - pd.to_numeric(target, errors="coerce"))
+
+
 def equilibrium_moisture_pct(rh_pct, t_c):
     """Moisture maize settles at in given air, as a wet-basis percentage.
 

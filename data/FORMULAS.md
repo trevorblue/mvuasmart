@@ -16,6 +16,10 @@ single formula:
 Counts as of 18 October 2026: **160** B4 rows, **160** B4_OBS, **171** C1, **102**
 grazing options, **24** dryer slots.
 
+**One formula remains unbuilt and will stay that way until somebody cuts grass:**
+forage biomass (6.6) needs clipped-quadrat ground truth to turn NDVI into
+kilograms per hectare, and no code substitutes for that measurement.
+
 ## 1. Rainfall and dryness
 
 ### 1.1 Dry day and dry window — **IN USE**
@@ -121,7 +125,7 @@ Slightly lowered A1, so not used there.
 **Used in:** `models/features.py` → `equilibrium_moisture_pct()`, columns `emc_pct` and
 `emc_gap_to_safe`; `train.py` → `EXTRA_FEATURES["A2"]`.
 
-### 2.2 Weight after drying — **NOT BUILT**
+### 2.2 Weight after drying — **BUILT** (`features.weight_after_drying`)
 
 ```
 final_weight = start_weight × (100 − start_moisture) ÷ (100 − target_moisture)
@@ -132,8 +136,12 @@ Source: Purdue Extension NCH-61.
 **Example:** a 90 kg bag at 20% moisture becomes 82.8 kg at 13%, so 7.2 kg of water comes
 out.
 
-**What it is for:** the tonnes-saved counter, which is a pitch headline, and dryer
-capacity planning.
+**What it is for:** the drying fee a farmer pays, and sizing a dryer run, which is
+quoted in tonnes of WET intake.
+
+**What it must never be used for:** a tonnes-saved headline. The water was never
+maize. Counting removed water as grain saved inflates the number by exactly the
+thing that was taken out.
 
 ### 2.3 Drying fee — **IN USE** (NCPB 20 KES per moisture point per bag)
 
@@ -435,7 +443,7 @@ model.
 
 ## 7. Cholera
 
-### 7.1 Neighbour effect — **NOT BUILT**
+### 7.1 Neighbour effect — **BUILT** (`neighbour_effect.py`, borrowed not fitted)
 
 ```
 an outbreak in a neighbouring area ≈ doubles the odds here (odds ratio 1.9, CI 1.4–2.5)
