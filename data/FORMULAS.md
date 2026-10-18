@@ -1,13 +1,20 @@
 # Ngao — every formula, its expression, and where it is used
 
-One row per formula from the blueprint. For each: the actual expression, the published
-source, what it is for in plain words, and the exact file and line of code that uses it.
+**Status labels are checked against the live database, not against memory.** Six entries
+here read NOT BUILT until 18 October 2026 and were by then producing rows; they are
+corrected below. Anything still marked NOT BUILT genuinely is not.
 
-Status key: **IN USE** = running in code · **ADVICE ONLY** = used for messages and
-thresholds, not as a model input · **TESTED, DROPPED** = tried as a model input and
-measured as unhelpful · **NOT BUILT** = still to do.
+Three categories run through this document, and the difference matters more than any
+single formula:
 
----
+| | What it means |
+|---|---|
+| **Fitted** | coefficients came out of a regression on data. A1, A2, B4 only. |
+| **Published** | the threshold is somebody else's, cited. Most of the rules. |
+| **Ours** | we chose the number. Said so explicitly wherever it appears. |
+
+Counts as of 18 October 2026: **160** B4 rows, **160** B4_OBS, **171** C1, **102**
+grazing options, **24** dryer slots.
 
 ## 1. Rainfall and dryness
 
@@ -128,7 +135,7 @@ out.
 **What it is for:** the tonnes-saved counter, which is a pitch headline, and dryer
 capacity planning.
 
-### 2.3 Drying fee — **NOT BUILT**
+### 2.3 Drying fee — **IN USE** (NCPB 20 KES per moisture point per bag)
 
 ```
 fee = moisture_points_removed × about KES 30 per 90 kg bag
@@ -138,7 +145,7 @@ Source: NCPB rate, reported by Business Daily. 20% → 13% is 7 points, about KE
 
 **What it is for:** the booking SMS quotes the expected cost.
 
-### 2.4 Dryer capacity — **NOT BUILT**
+### 2.4 Dryer capacity — **IN USE, DEMO FIGURES** (A5 routing)
 
 ```
 bags_per_day = tonnes_per_hour × hours_per_day ÷ 0.09 tonnes per bag
@@ -349,7 +356,7 @@ depressions that hatch when those depressions flood.
 
 ## 6. Drought and grazing
 
-### 6.1 Vegetation Condition Index — **COMPUTED, NOT YET AN INPUT**
+### 6.1 Vegetation Condition Index — **IN USE** (B4_OBS, and the B4 target)
 
 ```
 VCI   = 100 × (NDVI − NDVI_min) / (NDVI_max − NDVI_min)
@@ -364,7 +371,7 @@ under 10 extreme.
 
 **Used in:** `models/features.py` → `ndvi_anomaly_vci()`, columns `vci` and `vci3m`.
 
-### 6.2 Drought status — **OBSERVED INDICATOR BUILT; FORECAST NOT BUILT**
+### 6.2 Drought status and forecast — **BOTH IN USE** (B4_OBS and B4)
 
 ```
 observed drought watch when the latest available VCI3M < 35
@@ -383,7 +390,7 @@ NOAA ENSO-strength probabilities are Pacific index probabilities; ICPAC rainfall
 statements apply to regional forecast zones. The two are not interchangeable and neither
 is translated into an automatic farm recommendation.
 
-### 6.3 Tropical Livestock Unit — **NOT BUILT**
+### 6.3 Tropical Livestock Unit — **IN USE** (grazing caps)
 
 ```
 1 TLU = 250 kg live weight
@@ -393,7 +400,7 @@ cattle 0.7 · sheep 0.1 · goats 0.1 · camels 1.0
 Source: FAO (Jahnke). **What it is for:** counting mixed herds on one scale, for the vet
 priority list and grazing maths.
 
-### 6.4 Carrying capacity — **NOT BUILT**
+### 6.4 Carrying capacity — **IN USE, ESTIMATED** (102 grazing options)
 
 ```
 capacity = (available_forage × use_factor) ÷ (daily_intake × days)
@@ -405,7 +412,7 @@ capacity = (available_forage × use_factor) ÷ (daily_intake × days)
 Sources: NMSU Extension B-829; East African rangeland application (Tropentag 2008, citing
 Hocking and Mattick 1993; Guevara et al. 1996).
 
-### 6.5 Grazing pressure and option score — **NOT BUILT**
+### 6.5 Grazing pressure and option score — **PARTLY BUILT** (caps stored, allocation not)
 
 ```
 pressure     = TLU present ÷ carrying capacity        (above 1 = overgrazed, dropped)
@@ -438,7 +445,7 @@ each step up in flood-risk decile raises the odds by about 10%
 Source: Johns Hopkins (Buczak et al.); supported by the Uganda hotspots study, PLoS NTD
 2017.
 
-### 7.2 Conditions index — **NOT BUILT**
+### 7.2 Conditions index — **IN USE, UNCALIBRATED** (C1, 171 wards)
 
 ```
 index = weighted sum of heavy rain, flooding, share of households without safe water,
@@ -485,7 +492,7 @@ reality; A2's within **1.9**.
 **Used in:** `models/train.py` → `leave_one_season_out()` and the shipped calibration
 table; exported to SQL by `models/export_scoring_sql.py`.
 
-### 8.3 Knowing when to stay silent — **PARTLY BUILT**
+### 8.3 Knowing when to stay silent — **IN USE** (ABSTAIN, with a recorded reason)
 
 ```
 abstain when the two weather services disagree on wet-versus-dry
