@@ -94,9 +94,6 @@ nav = st.navigation({
 
 st.sidebar.title("Ngao")
 st.sidebar.caption("Ward-level early warnings for Kenya")
-st.sidebar.page_link(os.path.join(HERE, "pages", "p0_ussd.py"),
-                     label="Try it on a phone", icon=":material/dialpad:")
-
 # The chrome: ink, hairlines and one type scale. Deliberately contains no status colour -
 # red, amber and green belong to the decision palette, and a green button beside a green
 # NONE ward would make the furniture read as a result. See common.py on DECISION_RGBA.
