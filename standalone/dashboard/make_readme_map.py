@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from config import database_url  # noqa: E402
 
-OUT = os.path.join(ROOT, "assets", "screens", "ward-risk.png")
+OUT_DIR = os.path.join(ROOT, "assets", "screens")
 
 # The validated palette. Identical to common.py; see the note there on why these four
 # and why the alpha ladder is load-bearing rather than decorative.
@@ -40,11 +40,36 @@ ALPHA = {"ACT": 0.80, "WATCH": 0.65, "ABSTAIN": 0.28, "NONE": 0.10}
 STROKE = {"ACT": 1.0, "WATCH": 0.65, "ABSTAIN": 0.4, "NONE": 0.25}
 EDGE = {"ACT": "#6d1f1f", "WATCH": "#8a6210", "ABSTAIN": "#9a988f", "NONE": "#b9c4b9"}
 
-INK, INK2, MUTED = "#0b0b0b", "#52514e", "#898781"
-SURFACE, RULE = "#fcfcfb", "#e1e0d9"
+# Two selected themes, not an inversion. The status hues are mode-invariant; only the
+# chrome, the ink and the polygon edges change.
+THEMES = {
+    "light": dict(ink="#0b0b0b", ink2="#52514e", muted="#898781",
+                  surface="#fcfcfb",
+                  edge={"ACT": "#6d1f1f", "WATCH": "#8a6210",
+                        "ABSTAIN": "#9a988f", "NONE": "#b9c4b9"},
+                  alpha={"ACT": 0.80, "WATCH": 0.65, "ABSTAIN": 0.28, "NONE": 0.10}),
+    "dark":  dict(ink="#f0efec", ink2="#c3c2b7", muted="#898781",
+                  surface="#1a1a19",
+                  # on a dark surface the edges must be LIGHTER than the fill, and the
+                  # quiet wards need a touch more fill or they vanish entirely
+                  edge={"ACT": "#f0a0a0", "WATCH": "#ffd98a",
+                        "ABSTAIN": "#b4b2ab", "NONE": "#7fd07f"},
+                  alpha={"ACT": 0.82, "WATCH": 0.62, "ABSTAIN": 0.34, "NONE": 0.20}),
+}
+INK = INK2 = MUTED = SURFACE = None
+RULE = "#e1e0d9"
 
 
-def main() -> None:
+def use(mode: str) -> None:
+    global INK, INK2, MUTED, SURFACE, ALPHA, EDGE
+    t = THEMES[mode]
+    INK, INK2, MUTED, SURFACE = t["ink"], t["ink2"], t["muted"], t["surface"]
+    ALPHA, EDGE = t["alpha"], t["edge"]
+
+
+def main(mode: str = "light") -> None:
+    use(mode)
+    suffix = "" if mode == "light" else "-dark"
     conn = psycopg2.connect(database_url())
     cur = conn.cursor()
     # One row per ward: the most urgent decision it holds, which is what the live map
@@ -153,11 +178,14 @@ def main() -> None:
              fontsize=7.6, color=MUTED, ha="left", va="center")
 
     fig.subplots_adjust(left=0.02, right=0.98, top=0.885, bottom=0.095)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    fig.savefig(OUT, facecolor=SURFACE, bbox_inches="tight", pad_inches=0.28)
-    print(f"wrote {OUT}")
+    out = os.path.join(OUT_DIR, f"ward-risk{suffix}.png")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    fig.savefig(out, facecolor=SURFACE, bbox_inches="tight", pad_inches=0.28)
+    print(f"  wrote {out}")
     print("  " + "   ".join(f"{n} {counts[n]}" for n in names))
 
 
 if __name__ == "__main__":
-    main()
+    for m in ("light", "dark"):
+        print(f"{m}:")
+        main(m)

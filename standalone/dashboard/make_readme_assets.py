@@ -30,15 +30,38 @@ sys.path.insert(0, ROOT)
 
 from config import database_url  # noqa: E402
 
-# The validated palette, same values as common.py.
+# The validated palette. The status colours are mode-invariant by design - all four
+# clear 3:1 on the dark surface too - so only the chrome and ink change between themes.
+# The dark column is SELECTED from the documented palette, not an automatic inversion of
+# the light one; inverting a surface gives you a grey that no check was ever run against.
 ACT, WATCH, ABSTAIN, NONE = "#d03b3b", "#fab219", "#898781", "#0ca30c"
-INK, INK2, MUTED = "#0b0b0b", "#52514e", "#898781"
-SURFACE, PAGE, RULE = "#fcfcfb", "#f3f2ee", "#e1e0d9"
-ACCENT = "#2a78d6"
+ACCENT_LIGHT, ACCENT_DARK = "#2a78d6", "#3987e5"
 
-# The handset. A dark body with a pale LCD, because that is what a feature phone is, and
-# a flat white rectangle would read as a browser window.
-BODY, SCREEN, SCREEN_INK = "#15171a", "#dfe7da", "#101a12"
+THEMES = {
+    "light": dict(ink="#0b0b0b", ink2="#52514e", muted="#898781",
+                  surface="#fcfcfb", page="#f3f2ee", rule="#e1e0d9",
+                  accent=ACCENT_LIGHT,
+                  body="#15171a", screen="#dfe7da", screen_ink="#101a12",
+                  key="#22262b", key_ink="#e9ece9", key_sub="#6f767c"),
+    "dark":  dict(ink="#f0efec", ink2="#c3c2b7", muted="#898781",
+                  surface="#1a1a19", page="#0d0d0d", rule="#2c2c2a",
+                  accent=ACCENT_DARK,
+                  body="#000000", screen="#c9d4c4", screen_ink="#0b140d",
+                  key="#141719", key_ink="#e9ece9", key_sub="#6f767c"),
+}
+T = THEMES["light"]          # rebound by main() for each pass
+INK = INK2 = MUTED = SURFACE = PAGE = RULE = ACCENT = None
+BODY = SCREEN = SCREEN_INK = None
+
+
+def use(mode: str) -> None:
+    """Bind the module-level names to one theme, so the drawing code stays readable."""
+    global T, INK, INK2, MUTED, SURFACE, PAGE, RULE, ACCENT
+    global BODY, SCREEN, SCREEN_INK
+    T = THEMES[mode]
+    INK, INK2, MUTED = T["ink"], T["ink2"], T["muted"]
+    SURFACE, PAGE, RULE, ACCENT = T["surface"], T["page"], T["rule"], T["accent"]
+    BODY, SCREEN, SCREEN_INK = T["body"], T["screen"], T["screen_ink"]
 
 F = "C:/Windows/Fonts/"
 
@@ -86,11 +109,12 @@ def handset(screen_text: str, caption: str = "", w: int = 460, h: int = 620,
 
     bx0, by0, bx1, by1 = 70, 28, w - 70, h - 28
     rounded(d, (bx0, by0, bx1, by1), 34, fill=BODY)
-    rounded(d, (bx0 + 3, by0 + 3, bx1 - 3, by1 - 3), 31, outline="#2a2e33", w=1)
+    rounded(d, (bx0 + 3, by0 + 3, bx1 - 3, by1 - 3), 31,
+             outline=T["key"], w=1)
 
     # earpiece
     d.rounded_rectangle((w // 2 - 30, by0 + 20, w // 2 + 30, by0 + 26), radius=3,
-                        fill="#2f343a")
+                        fill=T["key"])
 
     sx0, sy0, sx1, sy1 = bx0 + 22, by0 + 42, bx1 - 22, by0 + 330
     rounded(d, (sx0, sy0, sx1, sy1), 8, fill=SCREEN)
@@ -123,11 +147,11 @@ def handset(screen_text: str, caption: str = "", w: int = 460, h: int = 620,
         col, row = i % 3, i // 3
         kx = kx0 + col * (keyw + gap)
         kyy = ky + row * (keyh + gap)
-        rounded(d, (kx, kyy, kx + keyw, kyy + keyh), 9, fill="#22262b")
+        rounded(d, (kx, kyy, kx + keyw, kyy + keyh), 9, fill=T["key"])
         d.text((kx + keyw / 2 - d.textlength(num, font=UISB(18)) / 2, kyy + 6),
-               num, font=UISB(18), fill="#e9ece9")
+               num, font=UISB(18), fill=T["key_ink"])
         d.text((kx + keyw / 2 - d.textlength(sub, font=UI(10)) / 2, kyy + 28),
-               sub, font=UI(10), fill="#6f767c")
+               sub, font=UI(10), fill=T["key_sub"])
 
     if caption:
         cf = UISB(15)
@@ -181,7 +205,7 @@ def ussd_frames() -> list[tuple[str, str, str]]:
     return out
 
 
-def make_gif() -> None:
+def make_gif(suffix: str = "") -> None:
     frames = []
     screens = ussd_frames()
     for screen, caption, tag in screens:
@@ -191,13 +215,13 @@ def make_gif() -> None:
     durations = [1500] * len(frames)
     durations[0] = 1100
     durations[-1] = 3200
-    path = os.path.join(OUT, "ussd.gif")
+    path = os.path.join(OUT, f"ussd{suffix}.gif")
     frames[0].save(path, save_all=True, append_images=frames[1:],
                    duration=durations, loop=0, optimize=True)
     print(f"  wrote {path}  ({len(frames)} frames)")
 
 
-def make_hero() -> None:
+def make_hero(suffix: str = "") -> None:
     """The product in one frame: the handset, the instruction, the evidence."""
     W, H = 1600, 760
     img = Image.new("RGB", (W, H), PAGE)
@@ -256,12 +280,16 @@ def make_hero() -> None:
            "Two of the twelve alerts failed their own tests. Both say so on every row "
            "they produce.", font=UI(17), fill=MUTED)
 
-    path = os.path.join(OUT, "hero.png")
+    path = os.path.join(OUT, f"hero{suffix}.png")
     img.save(path)
     print(f"  wrote {path}  ({W}x{H})")
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    make_gif()
-    make_hero()
+    for mode in ("light", "dark"):
+        use(mode)
+        sfx = "" if mode == "light" else "-dark"
+        print(f"{mode}:")
+        make_gif(sfx)
+        make_hero(sfx)

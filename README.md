@@ -1,6 +1,9 @@
 <p align="center">
-  <img src="assets/screens/hero.png" width="100%"
-       alt="One instruction. Not a forecast. A feature phone showing a Kiswahili alert beside the figures behind it." />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screens/hero-dark.png" />
+    <img src="assets/screens/hero.png" width="100%"
+         alt="One instruction. Not a forecast. A feature phone showing a Kiswahili alert beside the figures behind it." />
+  </picture>
 </p>
 
 <h3 align="center">Ngao</h3>
@@ -16,14 +19,27 @@
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-898781?style=flat-square" /></a>
 </p>
 
+<p align="center">
+  <a href="#the-problem">The&nbsp;problem</a> &nbsp;·&nbsp;
+  <a href="#what-it-sends">What&nbsp;it&nbsp;sends</a> &nbsp;·&nbsp;
+  <a href="#how-a-satellite-becomes-a-sentence">How&nbsp;it&nbsp;works</a> &nbsp;·&nbsp;
+  <a href="#where-it-is">The&nbsp;map</a> &nbsp;·&nbsp;
+  <a href="#honesty-is-a-constraint-not-a-promise">Honesty</a> &nbsp;·&nbsp;
+  <a href="#how-we-know">Evidence</a> &nbsp;·&nbsp;
+  <a href="#run-it">Run&nbsp;it</a>
+</p>
+
 <br/>
 
 <table>
 <tr>
 <td width="46%" valign="top">
 
-<img src="assets/screens/ussd.gif" width="100%"
-     alt="A feature phone walking the real USSD flow: dial, choose Kiswahili, register, and the alert arrives" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screens/ussd-dark.gif" />
+  <img src="assets/screens/ussd.gif" width="100%"
+       alt="A feature phone walking the real USSD flow: dial, choose Kiswahili, register, and the alert arrives" />
+</picture>
 
 </td>
 <td width="54%" valign="top">
@@ -49,9 +65,10 @@ No app. No data bundle. No smartphone.
 
 <br/>
 
-**This animation is not a mock-up.** Every screen is the live response from
-`standalone/api/ussd.py` — the same function Africa's Talking calls — against the real
-database.
+> [!NOTE]
+> **This animation is not a mock-up.** Every screen is the live response from
+> `standalone/api/ussd.py` — the same function Africa's Talking calls — against the
+> real database.
 
 </td>
 </tr>
@@ -87,8 +104,11 @@ segment, with a probability that was measured rather than asserted.
 | **B4** | Drought and grazing | Arrange pasture, or sell early | **48 days** | Beats climatology **and** persistence · 6 counties · both ENSO phases |
 | **C1** | Cholera conditions | Boil or treat drinking water | — | Uncalibrated index, county level |
 
-Two of those are honest failures. They still run, and they say so on every row they
-produce — which is what the last column is for.
+> [!WARNING]
+> **Two of those are honest failures.** B3 failed its own pre-registered test — one day
+> of warning instead of weeks — and C1 cannot be calibrated at all, because the only
+> available outcome measures surveillance capacity as much as disease. Both still run,
+> and both say so on every row they produce. That is what the last column is for.
 
 <br/>
 
@@ -126,17 +146,21 @@ flowchart LR
   style G fill:#2a78d6,stroke:#2a78d6,color:#ffffff
 ```
 
-**No model sends anything.** The daily job drafts; a named human approves; only then does
-an SMS leave. That is one design decision, and it is the one that keeps a model from
-texting a farmer unsupervised.
+> [!IMPORTANT]
+> **No model sends anything.** The daily job drafts; a named human approves; only then
+> does an SMS leave. It is one design decision, and it is the one that keeps a model
+> from texting a farmer unsupervised.
 
 <br/>
 
 ## Where it is
 
 <p align="center">
-  <img src="assets/screens/ward-risk.png" width="100%"
-       alt="171 wards across six Kenyan counties, each shaded by its most urgent alert" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screens/ward-risk-dark.png" />
+    <img src="assets/screens/ward-risk.png" width="100%"
+         alt="171 wards across six Kenyan counties, each shaded by its most urgent alert" />
+  </picture>
 </p>
 
 Six counties, two services, one map. The west is maize; the east is livestock, flood
@@ -225,8 +249,10 @@ A1         ROC-AUC 0.916     calibration gap 0.007
 A2         ROC-AUC 0.844     calibration gap 0.020
 ```
 
-It ran **once**. Every decision afterwards is contaminated by knowing the answer, so
-nothing was retuned on it.
+> [!TIP]
+> It ran **once**. Every decision afterwards is contaminated by knowing the answer, so
+> nothing was retuned on it. `check_frozen()` refuses a rerun whose predictions differ
+> from the hashed ones.
 
 <br/>
 
