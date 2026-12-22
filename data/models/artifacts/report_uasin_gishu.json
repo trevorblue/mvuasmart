@@ -1,6 +1,6 @@
 {
   "county": "uasin_gishu",
-  "n_rows": 42687,
+  "n_rows": 45446,
   "features_common": [
     "gfs_d1_mm",
     "gfs_d2_mm",
@@ -34,59 +34,75 @@
   "models": {
     "A1": {
       "target": "y_dry_window",
-      "calibrated_on": "held-aside 2020 season",
+      "calibrated_on": "pooled leave-one-season-out predictions over 8 training seasons",
       "raw": {
-        "brier": 0.0838,
-        "brier_climatology": 0.0924,
-        "brier_skill_score": 0.0938,
-        "auc": 0.9479,
-        "base_rate": 0.5933,
-        "n": 28458
+        "brier": 0.1111,
+        "brier_climatology": 0.1317,
+        "brier_skill_score": 0.1564,
+        "auc": 0.8614,
+        "base_rate": 0.8038,
+        "n": 37944
       },
       "calibrated": {
-        "brier": 0.0824,
-        "brier_climatology": 0.0924,
-        "brier_skill_score": 0.1087,
-        "auc": 0.9484,
-        "base_rate": 0.5933,
-        "n": 28458
+        "brier": 0.1121,
+        "brier_climatology": 0.1317,
+        "brier_skill_score": 0.1489,
+        "auc": 0.8603,
+        "base_rate": 0.8038,
+        "n": 37944
       },
       "seasons_tested": [
         2017,
         2018,
+        2019,
+        2021,
         2022,
         2023,
         2024,
         2025
-      ]
+      ],
+      "check_on_2020": {
+        "note": "2020 is not used to fit the calibration; this is an independent check of the mapping",
+        "predicted_mean": 0.7786,
+        "observed_rate": 0.8132,
+        "calibration_gap": 0.0345
+      }
     },
     "A2": {
       "target": "y_heavy_rain",
-      "calibrated_on": "held-aside 2020 season",
+      "calibrated_on": "pooled leave-one-season-out predictions over 8 training seasons",
       "raw": {
-        "brier": 0.031,
-        "brier_climatology": 0.0332,
-        "brier_skill_score": 0.0685,
-        "auc": 0.8662,
-        "base_rate": 0.0367,
-        "n": 28458
+        "brier": 0.0428,
+        "brier_climatology": 0.0459,
+        "brier_skill_score": 0.0679,
+        "auc": 0.8216,
+        "base_rate": 0.05,
+        "n": 37944
       },
       "calibrated": {
-        "brier": 0.0304,
-        "brier_climatology": 0.0332,
-        "brier_skill_score": 0.0853,
-        "auc": 0.8666,
-        "base_rate": 0.0367,
-        "n": 28458
+        "brier": 0.0423,
+        "brier_climatology": 0.0459,
+        "brier_skill_score": 0.0798,
+        "auc": 0.821,
+        "base_rate": 0.05,
+        "n": 37944
       },
       "seasons_tested": [
         2017,
         2018,
+        2019,
+        2021,
         2022,
         2023,
         2024,
         2025
-      ]
+      ],
+      "check_on_2020": {
+        "note": "2020 is not used to fit the calibration; this is an independent check of the mapping",
+        "predicted_mean": 0.0472,
+        "observed_rate": 0.0829,
+        "calibration_gap": 0.0357
+      }
     }
   }
 }

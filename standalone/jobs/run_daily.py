@@ -189,17 +189,21 @@ def main() -> None:
     # unbound name and leave the job RUNNING for ever.
     status = "FAILED"
     try:
-        # 1. Earth Engine export. Allowed to fail: yesterday's features still score, and
-        # /health reports the age so a stale day is visible rather than silent.
+        # 1. Refresh the inputs. Allowed to fail per source: the scorers abstain on any
+        # input that is too old and say so, instead of dating stale data as today's.
+        #
+        # FIXED 22 Dec 2026. This used to call
+        #     04_ee_export.py --county X --as-of Y
+        # but that script takes a SUBCOMMAND (gfs, ndvi, static...) and has no --as-of, so
+        # the call failed every single day and the job silently re-scored whatever was
+        # already on disk. The newest forecast on disk was 31 January 2026.
         if not a.skip_export:
-            for county in a.counties.split(","):
-                ok, _ = run(f"export {county}",
-                            [PY, os.path.join("data", "pipelines", "04_ee_export.py"),
-                             "--county", county.strip(), "--as-of", a.as_of],
-                            cwd=ROOT)
-                if not ok:
-                    failed.append(f"export:{county.strip()}")
-            summary["steps"]["export"] = {"failed": failed[:]}
+            ok, _ = run("refresh inputs",
+                        [PY, os.path.join("data", "pipelines", "10_live_refresh.py"),
+                         "--as-of", a.as_of], cwd=ROOT)
+            if not ok:
+                failed.append("refresh")
+            summary["steps"]["refresh"] = {"ok": ok}
 
         # 2. Score. This is the step that must not fail silently.
         if not a.skip_score:

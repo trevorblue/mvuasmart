@@ -2,6 +2,12 @@
 
 **Written for: an engineer, reviewer or judge asking "how do you know that?"**
 
+> **CORRECTION, 22 December 2026.** The A1 and A2 accuracy figures in this document were
+> superseded. Eight of 31 wards had no rainfall record and the labels were reading that
+> silence as "no event", which inflated both models; A2 then failed a newly sealed season.
+> This document is kept as written. The corrected figures and the measurements are in
+> [`docs/ACCURACY_CORRECTION.md`](ACCURACY_CORRECTION.md).
+
 This is deliberately not on the dashboard. A county officer opening the service wants to
 know what it covers and how far ahead it warns; a list of the bugs we found in our own
 work and the constraints that enforce our own rules is a conversation between engineers.

@@ -1,0 +1,439 @@
+{
+  "county": "uasin_gishu",
+  "train_seasons": [
+    2017,
+    2018,
+    2019,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "models": {
+    "A1": {
+      "single_2020": {
+        "overall": {
+          "n": 37944,
+          "base_rate": 0.8038,
+          "predicted_mean": 0.8175,
+          "calibration_gap": 0.0138,
+          "roc_auc": 0.865,
+          "brier_skill_score": 0.1375,
+          "worst_season_gap": 0.0761,
+          "worst_season_skill": 0.0323
+        },
+        "per_season": {
+          "2017": {
+            "n": 4743,
+            "base_rate": 0.7723,
+            "predicted_mean": 0.8294,
+            "calibration_gap": 0.0571,
+            "brier_skill_score": 0.1272
+          },
+          "2018": {
+            "n": 4743,
+            "base_rate": 0.9346,
+            "predicted_mean": 0.8695,
+            "calibration_gap": 0.0651,
+            "brier_skill_score": 0.2891
+          },
+          "2019": {
+            "n": 4743,
+            "base_rate": 0.7586,
+            "predicted_mean": 0.7781,
+            "calibration_gap": 0.0195,
+            "brier_skill_score": 0.1411
+          },
+          "2021": {
+            "n": 4743,
+            "base_rate": 0.8391,
+            "predicted_mean": 0.8057,
+            "calibration_gap": 0.0334,
+            "brier_skill_score": 0.1946
+          },
+          "2022": {
+            "n": 4743,
+            "base_rate": 0.7384,
+            "predicted_mean": 0.8144,
+            "calibration_gap": 0.0761,
+            "brier_skill_score": 0.0508
+          },
+          "2023": {
+            "n": 4743,
+            "base_rate": 0.7896,
+            "predicted_mean": 0.7969,
+            "calibration_gap": 0.0073,
+            "brier_skill_score": 0.0323
+          },
+          "2024": {
+            "n": 4743,
+            "base_rate": 0.8183,
+            "predicted_mean": 0.8189,
+            "calibration_gap": 0.0007,
+            "brier_skill_score": 0.1029
+          },
+          "2025": {
+            "n": 4743,
+            "base_rate": 0.7793,
+            "predicted_mean": 0.8271,
+            "calibration_gap": 0.0479,
+            "brier_skill_score": 0.2074
+          }
+        }
+      },
+      "inner_season": {
+        "overall": {
+          "n": 37944,
+          "base_rate": 0.8038,
+          "predicted_mean": 0.7945,
+          "calibration_gap": 0.0092,
+          "roc_auc": 0.8585,
+          "brier_skill_score": 0.1422,
+          "worst_season_gap": 0.081,
+          "worst_season_skill": 0.0444
+        },
+        "per_season": {
+          "2017": {
+            "n": 4743,
+            "base_rate": 0.7723,
+            "predicted_mean": 0.7895,
+            "calibration_gap": 0.0172,
+            "brier_skill_score": 0.2568
+          },
+          "2018": {
+            "n": 4743,
+            "base_rate": 0.9346,
+            "predicted_mean": 0.8639,
+            "calibration_gap": 0.0708,
+            "brier_skill_score": 0.285
+          },
+          "2019": {
+            "n": 4743,
+            "base_rate": 0.7586,
+            "predicted_mean": 0.7568,
+            "calibration_gap": 0.0018,
+            "brier_skill_score": 0.1008
+          },
+          "2021": {
+            "n": 4743,
+            "base_rate": 0.8391,
+            "predicted_mean": 0.7581,
+            "calibration_gap": 0.081,
+            "brier_skill_score": 0.1297
+          },
+          "2022": {
+            "n": 4743,
+            "base_rate": 0.7384,
+            "predicted_mean": 0.7958,
+            "calibration_gap": 0.0574,
+            "brier_skill_score": 0.0592
+          },
+          "2023": {
+            "n": 4743,
+            "base_rate": 0.7896,
+            "predicted_mean": 0.7804,
+            "calibration_gap": 0.0092,
+            "brier_skill_score": 0.1325
+          },
+          "2024": {
+            "n": 4743,
+            "base_rate": 0.8183,
+            "predicted_mean": 0.7958,
+            "calibration_gap": 0.0224,
+            "brier_skill_score": 0.0444
+          },
+          "2025": {
+            "n": 4743,
+            "base_rate": 0.7793,
+            "predicted_mean": 0.8162,
+            "calibration_gap": 0.0369,
+            "brier_skill_score": 0.212
+          }
+        }
+      },
+      "pooled_oof": {
+        "overall": {
+          "n": 37944,
+          "base_rate": 0.8038,
+          "predicted_mean": 0.8033,
+          "calibration_gap": 0.0004,
+          "roc_auc": 0.8567,
+          "brier_skill_score": 0.159,
+          "worst_season_gap": 0.0797,
+          "worst_season_skill": 0.0625
+        },
+        "per_season": {
+          "2017": {
+            "n": 4743,
+            "base_rate": 0.7723,
+            "predicted_mean": 0.8193,
+            "calibration_gap": 0.047,
+            "brier_skill_score": 0.2196
+          },
+          "2018": {
+            "n": 4743,
+            "base_rate": 0.9346,
+            "predicted_mean": 0.8651,
+            "calibration_gap": 0.0695,
+            "brier_skill_score": 0.2636
+          },
+          "2019": {
+            "n": 4743,
+            "base_rate": 0.7586,
+            "predicted_mean": 0.764,
+            "calibration_gap": 0.0054,
+            "brier_skill_score": 0.1386
+          },
+          "2021": {
+            "n": 4743,
+            "base_rate": 0.8391,
+            "predicted_mean": 0.77,
+            "calibration_gap": 0.0691,
+            "brier_skill_score": 0.1754
+          },
+          "2022": {
+            "n": 4743,
+            "base_rate": 0.7384,
+            "predicted_mean": 0.818,
+            "calibration_gap": 0.0797,
+            "brier_skill_score": 0.0625
+          },
+          "2023": {
+            "n": 4743,
+            "base_rate": 0.7896,
+            "predicted_mean": 0.7805,
+            "calibration_gap": 0.0091,
+            "brier_skill_score": 0.1127
+          },
+          "2024": {
+            "n": 4743,
+            "base_rate": 0.8183,
+            "predicted_mean": 0.8077,
+            "calibration_gap": 0.0106,
+            "brier_skill_score": 0.0813
+          },
+          "2025": {
+            "n": 4743,
+            "base_rate": 0.7793,
+            "predicted_mean": 0.802,
+            "calibration_gap": 0.0227,
+            "brier_skill_score": 0.268
+          }
+        }
+      }
+    },
+    "A2": {
+      "single_2020": {
+        "overall": {
+          "n": 37944,
+          "base_rate": 0.05,
+          "predicted_mean": 0.0843,
+          "calibration_gap": 0.0343,
+          "roc_auc": 0.8266,
+          "brier_skill_score": 0.0164,
+          "worst_season_gap": 0.0582,
+          "worst_season_skill": -0.0459
+        },
+        "per_season": {
+          "2017": {
+            "n": 4743,
+            "base_rate": 0.038,
+            "predicted_mean": 0.081,
+            "calibration_gap": 0.043,
+            "brier_skill_score": -0.0459
+          },
+          "2018": {
+            "n": 4743,
+            "base_rate": 0.027,
+            "predicted_mean": 0.0688,
+            "calibration_gap": 0.0418,
+            "brier_skill_score": 0.0405
+          },
+          "2019": {
+            "n": 4743,
+            "base_rate": 0.1058,
+            "predicted_mean": 0.0978,
+            "calibration_gap": 0.008,
+            "brier_skill_score": 0.0692
+          },
+          "2021": {
+            "n": 4743,
+            "base_rate": 0.0278,
+            "predicted_mean": 0.0861,
+            "calibration_gap": 0.0582,
+            "brier_skill_score": -0.0199
+          },
+          "2022": {
+            "n": 4743,
+            "base_rate": 0.0439,
+            "predicted_mean": 0.0832,
+            "calibration_gap": 0.0394,
+            "brier_skill_score": 0.0468
+          },
+          "2023": {
+            "n": 4743,
+            "base_rate": 0.0628,
+            "predicted_mean": 0.0936,
+            "calibration_gap": 0.0307,
+            "brier_skill_score": -0.0094
+          },
+          "2024": {
+            "n": 4743,
+            "base_rate": 0.0592,
+            "predicted_mean": 0.0811,
+            "calibration_gap": 0.0218,
+            "brier_skill_score": 0.003
+          },
+          "2025": {
+            "n": 4743,
+            "base_rate": 0.0354,
+            "predicted_mean": 0.0826,
+            "calibration_gap": 0.0472,
+            "brier_skill_score": -0.0233
+          }
+        }
+      },
+      "inner_season": {
+        "overall": {
+          "n": 37944,
+          "base_rate": 0.05,
+          "predicted_mean": 0.0384,
+          "calibration_gap": 0.0116,
+          "roc_auc": 0.8181,
+          "brier_skill_score": 0.0743,
+          "worst_season_gap": 0.0576,
+          "worst_season_skill": 0.0187
+        },
+        "per_season": {
+          "2017": {
+            "n": 4743,
+            "base_rate": 0.038,
+            "predicted_mean": 0.0313,
+            "calibration_gap": 0.0067,
+            "brier_skill_score": 0.0317
+          },
+          "2018": {
+            "n": 4743,
+            "base_rate": 0.027,
+            "predicted_mean": 0.0187,
+            "calibration_gap": 0.0083,
+            "brier_skill_score": 0.1039
+          },
+          "2019": {
+            "n": 4743,
+            "base_rate": 0.1058,
+            "predicted_mean": 0.0483,
+            "calibration_gap": 0.0576,
+            "brier_skill_score": 0.0883
+          },
+          "2021": {
+            "n": 4743,
+            "base_rate": 0.0278,
+            "predicted_mean": 0.0364,
+            "calibration_gap": 0.0086,
+            "brier_skill_score": 0.1597
+          },
+          "2022": {
+            "n": 4743,
+            "base_rate": 0.0439,
+            "predicted_mean": 0.032,
+            "calibration_gap": 0.0119,
+            "brier_skill_score": 0.0887
+          },
+          "2023": {
+            "n": 4743,
+            "base_rate": 0.0628,
+            "predicted_mean": 0.0459,
+            "calibration_gap": 0.0169,
+            "brier_skill_score": 0.0187
+          },
+          "2024": {
+            "n": 4743,
+            "base_rate": 0.0592,
+            "predicted_mean": 0.0376,
+            "calibration_gap": 0.0217,
+            "brier_skill_score": 0.0943
+          },
+          "2025": {
+            "n": 4743,
+            "base_rate": 0.0354,
+            "predicted_mean": 0.0574,
+            "calibration_gap": 0.022,
+            "brier_skill_score": 0.03
+          }
+        }
+      },
+      "pooled_oof": {
+        "overall": {
+          "n": 37944,
+          "base_rate": 0.05,
+          "predicted_mean": 0.0498,
+          "calibration_gap": 0.0002,
+          "roc_auc": 0.8155,
+          "brier_skill_score": 0.0805,
+          "worst_season_gap": 0.0493,
+          "worst_season_skill": 0.0062
+        },
+        "per_season": {
+          "2017": {
+            "n": 4743,
+            "base_rate": 0.038,
+            "predicted_mean": 0.0447,
+            "calibration_gap": 0.0068,
+            "brier_skill_score": 0.0062
+          },
+          "2018": {
+            "n": 4743,
+            "base_rate": 0.027,
+            "predicted_mean": 0.0311,
+            "calibration_gap": 0.0041,
+            "brier_skill_score": 0.1072
+          },
+          "2019": {
+            "n": 4743,
+            "base_rate": 0.1058,
+            "predicted_mean": 0.0566,
+            "calibration_gap": 0.0493,
+            "brier_skill_score": 0.1028
+          },
+          "2021": {
+            "n": 4743,
+            "base_rate": 0.0278,
+            "predicted_mean": 0.0546,
+            "calibration_gap": 0.0268,
+            "brier_skill_score": 0.121
+          },
+          "2022": {
+            "n": 4743,
+            "base_rate": 0.0439,
+            "predicted_mean": 0.0462,
+            "calibration_gap": 0.0023,
+            "brier_skill_score": 0.0904
+          },
+          "2023": {
+            "n": 4743,
+            "base_rate": 0.0628,
+            "predicted_mean": 0.0627,
+            "calibration_gap": 0.0002,
+            "brier_skill_score": 0.0303
+          },
+          "2024": {
+            "n": 4743,
+            "base_rate": 0.0592,
+            "predicted_mean": 0.0503,
+            "calibration_gap": 0.009,
+            "brier_skill_score": 0.1086
+          },
+          "2025": {
+            "n": 4743,
+            "base_rate": 0.0354,
+            "predicted_mean": 0.0522,
+            "calibration_gap": 0.0167,
+            "brier_skill_score": 0.0721
+          }
+        }
+      }
+    }
+  }
+}

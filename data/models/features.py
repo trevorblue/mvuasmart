@@ -24,26 +24,37 @@ HEAVY_HORIZON = 2       # within 48 h
 
 
 # ----------------------------------------------------------------------- labels
+# Missing rain is UNKNOWN, never "not dry" or "not heavy".
+#
+# Until 22 Dec 2026 both labels compared NaN rain with a threshold, which is False, so a
+# day with no rain record counted as "not a dry day" and "not a heavy-rain day". Eight
+# Uasin Gishu wards had no CHIRPS record at all (the local rasteriser found no pixel
+# centre in them), so 11,168 of 43,276 training rows were fabricated "no" answers, their
+# climatology came out as zero, and the sealed-holdout ROC-AUC read 0.916 for A1 where
+# the 23 wards with real rain gave 0.783. Each label below is 1 if the record shows the
+# event, 0 only if every day it depends on is known and shows no event, NaN otherwise.
+def _any_known(cands: pd.DataFrame, hit) -> np.ndarray:
+    return np.where(hit.any(axis=1), 1.0, np.where(cands.notna().all(axis=1), 0.0, np.nan))
+
+
 def dry_window_label(rain: pd.Series) -> pd.Series:
-    """True when a run of DRY_RUN_DAYS dry days starts within the next DRY_HORIZON days."""
-    dry = (rain < DRY_DAY_MM).astype(float)
-    # starts[i] is True when days i..i+2 are all dry
-    starts = dry.copy()
-    for k in range(1, DRY_RUN_DAYS):
-        starts = starts * dry.shift(-k)
+    """1 when a run of DRY_RUN_DAYS dry days starts within the next DRY_HORIZON days."""
+    dry = pd.Series(np.where(rain.isna(), np.nan, (rain < DRY_DAY_MM).astype(float)),
+                    index=rain.index)
+    # starts[i] is 1 when days i..i+2 are all dry, 0 when any of them is known wet
+    win = pd.concat([dry.shift(-k) for k in range(DRY_RUN_DAYS)], axis=1)
+    starts = pd.Series(np.where((win == 0).any(axis=1), 0.0,
+                                np.where(win.notna().all(axis=1), 1.0, np.nan)),
+                       index=rain.index)
     # the window may start on any of days t+1 .. t+DRY_HORIZON
-    out = pd.Series(0.0, index=rain.index)
-    for lead in range(1, DRY_HORIZON + 1):
-        out = np.maximum(out, starts.shift(-lead))
-    return pd.Series(out, index=rain.index)
+    cands = pd.concat([starts.shift(-lead) for lead in range(1, DRY_HORIZON + 1)], axis=1)
+    return pd.Series(_any_known(cands, cands == 1), index=rain.index)
 
 
 def heavy_rain_label(rain: pd.Series) -> pd.Series:
-    """True when any of the next HEAVY_HORIZON days exceeds HEAVY_MM."""
-    out = pd.Series(0.0, index=rain.index)
-    for lead in range(1, HEAVY_HORIZON + 1):
-        out = np.maximum(out, (rain.shift(-lead) > HEAVY_MM).astype(float))
-    return pd.Series(out, index=rain.index)
+    """1 when any of the next HEAVY_HORIZON days exceeds HEAVY_MM."""
+    cands = pd.concat([rain.shift(-lead) for lead in range(1, HEAVY_HORIZON + 1)], axis=1)
+    return pd.Series(_any_known(cands, cands > HEAVY_MM), index=rain.index)
 
 
 def build_labels(chirps: pd.DataFrame) -> pd.DataFrame:

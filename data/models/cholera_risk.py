@@ -96,7 +96,9 @@ def load_recent_rain(as_of: pd.Timestamp) -> pd.DataFrame:
     for county_dir in sorted(glob.glob(os.path.join(RAW, "*"))):
         if not os.path.isdir(county_dir):
             continue
-        for f in glob.glob(os.path.join(county_dir, "raw_chirps_daily_*.csv")):
+        # Sorted, so a county's raw_chirps_daily_live.csv comes after its archive files
+        # and wins the de-duplication below.
+        for f in sorted(glob.glob(os.path.join(county_dir, "raw_chirps_daily_*.csv"))):
             d = pd.read_csv(f)
             d["feature_date"] = pd.to_datetime(d["feature_date"])
             rows.append(d[["ward_id", "feature_date", "rain_mm"]])
@@ -108,7 +110,8 @@ def load_recent_rain(as_of: pd.Timestamp) -> pd.DataFrame:
     if not rows:
         return pd.DataFrame()
 
-    daily = pd.concat(rows, ignore_index=True).drop_duplicates(["ward_id", "feature_date"])
+    daily = pd.concat(rows, ignore_index=True).drop_duplicates(
+        ["ward_id", "feature_date"], keep="last")
     window = daily[(daily.feature_date <= as_of)
                    & (daily.feature_date > as_of - pd.Timedelta(days=30))]
     got = window.groupby("ward_id", as_index=False).rain_mm.sum().rename(
@@ -158,12 +161,35 @@ def load_outbreak_history() -> dict[str, dict]:
     return out
 
 
-def load_county_cases() -> pd.DataFrame:
+# A reported case raises C1 to ACT only while it is CURRENT. Without this window a 2025
+# bulletin would keep a county at "cases reported" for ever, which is the same mistake as
+# reading a past outbreak as a present one (see load_outbreak_history).
+CASES_CURRENT_DAYS = 60
+
+
+def load_county_cases(as_of: pd.Timestamp | None = None) -> pd.DataFrame:
     path = os.path.join(REF, "kenya_cholera_by_county.csv")
     if not os.path.exists(path):
         return pd.DataFrame()
     d = pd.read_csv(path)
+    if as_of is not None and "bulletin_date" in d:
+        when = pd.to_datetime(d["bulletin_date"], errors="coerce", dayfirst=True)
+        d = d[(when <= as_of) & (when > as_of - pd.Timedelta(days=CASES_CURRENT_DAYS))]
+    if d.empty:
+        return pd.DataFrame(columns=["county", "cases_cumulative"])
     return d.groupby("county", as_index=False).cases_cumulative.max()
+
+
+def newest_rain_date() -> pd.Timestamp | None:
+    """The newest day any CHIRPS file on disk covers. C1's rain term cannot be newer."""
+    newest = None
+    for f in glob.glob(os.path.join(RAW, "*", "raw_chirps_daily_*.csv")):
+        d = pd.read_csv(f, usecols=["feature_date"])
+        if d.empty:
+            continue
+        m = pd.to_datetime(d.feature_date).max()
+        newest = m if newest is None or m > newest else newest
+    return newest
 
 
 def conditions_index(as_of: pd.Timestamp) -> pd.DataFrame:
@@ -204,7 +230,7 @@ def conditions_index(as_of: pd.Timestamp) -> pd.DataFrame:
 
 def county_risk(as_of: pd.Timestamp) -> pd.DataFrame:
     wards = conditions_index(as_of)
-    cases = load_county_cases()
+    cases = load_county_cases(as_of)
 
     agg = wards.groupby("county", as_index=False).agg(
         wards=("ward_id", "nunique"),

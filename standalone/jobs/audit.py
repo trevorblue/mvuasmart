@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
+from datetime import date
 
 import psycopg2
 
@@ -182,12 +184,49 @@ def main() -> None:
             ("SMS gateway", "standalone/api/sms.py"),
             ("Daily job", "standalone/jobs/run_daily.py"),
             ("Route builder", "standalone/jobs/build_routes.py"),
-            ("Scheduled job", ".github/workflows/ngao-daily.yml"),
+            # NOTE: this only proves the file exists. Whether the scheduled job SUCCEEDS
+            # is checked separately below, because from 17 Oct to 22 Dec 2026 this line
+            # reported [ok] while all 65 scheduled runs were failing.
             ("PostgreSQL schema", "standalone/db/01_schema.sql"),
             ("Model coefficients in SQL", "standalone/db/03_model_scoring.sql")):
         p = os.path.join(ROOT, path)
         add("Stack", label, OK if os.path.exists(p) else NO,
             f"{path}, {os.path.getsize(p):,} bytes" if os.path.exists(p) else "missing")
+
+    # Is the data actually current? A score carries two dates: when it was issued, and the
+    # newest input behind it. Only the second one says whether this is a forecast.
+    cur.execute("""SELECT MAX(score_date), MAX(features_as_of),
+                          COUNT(*) FILTER (WHERE decision = 'ABSTAIN'), COUNT(*)
+                     FROM risk_scores WHERE is_replay = FALSE""")
+    issued, evidence, abstained, total = cur.fetchone()
+    if evidence is None:
+        add("Stack", "Data freshness", NO,
+            "no score records the date of the data behind it")
+    else:
+        age = (date.today() - evidence).days
+        add("Stack", "Data freshness", OK if age <= 25 else PART,
+            f"issued {issued}, newest input {evidence} ({age} days old); "
+            f"{abstained} of {total} rows abstained on stale inputs")
+
+    # The scheduled job is only real if its last runs passed. Checked against GitHub when
+    # the gh CLI is available and authenticated, and reported as unknown when it is not,
+    # rather than assumed to be working.
+    try:
+        out = subprocess.run(
+            ["gh", "run", "list", "-R", "trevorblue/mvuasmart",
+             "--workflow", "Ngao daily scoring", "--limit", "5",
+             "--json", "conclusion", "--jq", "[.[].conclusion] | join(\",\")"],
+            capture_output=True, text=True, timeout=30, cwd=ROOT)
+        last = (out.stdout or "").strip()
+        if out.returncode == 0 and last:
+            bad = [c for c in last.split(",") if c not in ("success", "skipped", "")]
+            add("Stack", "Scheduled job runs", OK if not bad else NO,
+                f"last 5 runs: {last}")
+        else:
+            add("Stack", "Scheduled job runs", PART,
+                "cannot check: gh CLI unavailable or not authenticated")
+    except Exception:
+        add("Stack", "Scheduled job runs", PART, "cannot check: gh CLI unavailable")
 
     pages = len([f for f in os.listdir(os.path.join(ROOT, "standalone", "dashboard",
                                                     "pages")) if f.endswith(".py")])

@@ -213,7 +213,11 @@ def load_county_ndvi(county: str, allow_unmasked: bool = False) -> pd.DataFrame:
     if not files:
         raise FileNotFoundError(f"No NDVI exports found for county {county!r} in {county_dir}")
     frames = [pd.read_csv(path) for path in files]
-    return pd.concat(frames, ignore_index=True)
+    out = pd.concat(frames, ignore_index=True)
+    # The live refresh writes ngao_ndvimasked_<county>_live.csv, which overlaps the
+    # archive by a few composites. calculate_drought_status refuses duplicates outright,
+    # so keep one row per ward-composite: the last file's, which is the live one.
+    return out.drop_duplicates(["ward_id", "feature_date"], keep="last").reset_index(drop=True)
 
 
 def main() -> None:

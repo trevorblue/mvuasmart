@@ -1,0 +1,54 @@
+{
+  "county": "uasin_gishu",
+  "commit": "461c669",
+  "holdout_seasons": [
+    2026
+  ],
+  "results": {
+    "A1": {
+      "n": 2728,
+      "base_rate": 0.779,
+      "brier": 0.1358,
+      "brier_climatology": 0.1891,
+      "brier_skill_score": 0.2816,
+      "roc_auc": 0.8099,
+      "pr_auc": 0.9286,
+      "calibration_gap": 0.0058,
+      "per_season": {
+        "2026": {
+          "n": 2728,
+          "base_rate": 0.779,
+          "brier": 0.1358,
+          "brier_climatology": 0.1891,
+          "brier_skill_score": 0.2816,
+          "roc_auc": 0.8099,
+          "pr_auc": 0.9286,
+          "calibration_gap": 0.0058
+        }
+      }
+    },
+    "A2": {
+      "n": 2759,
+      "base_rate": 0.0188,
+      "brier": 0.0379,
+      "brier_climatology": 0.0222,
+      "brier_skill_score": -0.7017,
+      "roc_auc": 0.6642,
+      "pr_auc": 0.0409,
+      "calibration_gap": 0.0791,
+      "per_season": {
+        "2026": {
+          "n": 2759,
+          "base_rate": 0.0188,
+          "brier": 0.0379,
+          "brier_climatology": 0.0222,
+          "brier_skill_score": -0.7017,
+          "roc_auc": 0.6642,
+          "pr_auc": 0.0409,
+          "calibration_gap": 0.0791
+        }
+      }
+    }
+  },
+  "seal": "holdout_v2_uasin_gishu"
+}

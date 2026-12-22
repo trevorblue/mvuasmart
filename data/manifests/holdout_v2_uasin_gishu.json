@@ -1,0 +1,10 @@
+{
+  "name": "holdout_v2_uasin_gishu",
+  "frozen_at_utc": "2026-12-22T21:34:11+00:00",
+  "commit": "461c669",
+  "predictions": {
+    "path": "C:\\Users\\Admin\\Desktop\\Ngao\\MVUA-SMART\\data\\models\\artifacts\\holdout_v2_uasin_gishu_predictions.csv",
+    "sha256": "d3ace9d5d029140779baa0c43b8f38ef2f08ecb814e680c7dead8f0f0935c5da"
+  },
+  "inputs": {}
+}

@@ -98,10 +98,17 @@ The forecast is not the hard part. **The instruction for one person's own land i
 Ten of the thirteen defined alerts are live. Each one is a single action, in one SMS
 segment, with a probability that was measured rather than asserted.
 
+> [!CAUTION]
+> **The A1 and A2 figures below were corrected on 22 December 2026 and are lower than
+> first published.** Eight of 31 wards had no rainfall record, and the labels were reading
+> that silence as "no event", which inflated both models. A2 then failed a newly sealed
+> season outright. The full record, with the measurements:
+> [`docs/ACCURACY_CORRECTION.md`](docs/ACCURACY_CORRECTION.md).
+
 | | Alert | The instruction | Warning | How it was tested |
 |:--|:--|:--|:--|:--|
-| **A1** | Dry harvest window | Harvest and dry now | 3 days | ROC-AUC **0.948** · **0.916** on two sealed seasons |
-| **A2** | Heavy rain | Cover the drying maize | 48 hours | **0.867** · catches 52% of storms · calibration gap **0.000** |
+| **A1** | Dry harvest window | Harvest and dry now | 3 days | ROC-AUC **0.860** · **0.810** on a sealed season, Brier skill **+0.282** |
+| **A2** | Heavy rain | Cover the drying maize | 48 hours | 0.821 · **failed its sealed season**, worse than climatology in a dry year |
 | **A3** | Aflatoxin | Dry below 13%, airtight bags | — | Matches published ASABE D245.6 tables |
 | **A4** | Field flooding | Harvest low fields first | 3 days | Beat the ward average on **3 of 3** unseen floods |
 | **A5** | Dryer booking | A dryer is free today | — | Allocation and routing over real NCPB depots |
@@ -112,10 +119,11 @@ segment, with a probability that was measured rather than asserted.
 | **C1** | Cholera conditions | Boil or treat drinking water | — | Uncalibrated index, county level |
 
 > [!WARNING]
-> **Two of those are honest failures.** B3 failed its own pre-registered test — one day
-> of warning instead of weeks — and C1 cannot be calibrated at all, because the only
-> available outcome measures surveillance capacity as much as disease. Both still run,
-> and both say so on every row they produce. That is what the last column is for.
+> **Three of those are honest failures.** A2 failed the sealed 2026 season, over-forecasting
+> heavy rain fivefold in the driest short rains on record. B3 failed its own pre-registered
+> test — one day of warning instead of weeks. C1 cannot be calibrated at all, because the
+> only available outcome measures surveillance capacity as much as disease. All three still
+> run, and all three say so on every row they produce. That is what the last column is for.
 
 <br/>
 
@@ -240,26 +248,32 @@ the uncertainty — a second number beside it would be decoration.
 
 ## How we know
 
-Two seasons of Uasin Gishu — **2019** (El Niño) and **2021** (La Niña) — were sealed
-before a single model was fitted. `seasons.open_split(..., "score")` raises
-`SealedHoldout` unless a manifest exists, and the manifest is only written once the
-predictions have been hashed.
+A season is sealed before a model is fitted, opened **once**, and then never used as a
+test again. `open_split(..., "score", seal=...)` raises `SealedHoldout` until that seal's
+predictions have been hashed, so the order is enforced by code, not intention:
+**fit → calibrate → predict → hash → look.**
 
-The order was enforced by code, not by intention: **fit → calibrate → predict → hash →
-look.**
+Two seals have been opened.
 
 ```
-Frozen     2026-10-16 09:16 UTC, commit a963d38
-SHA-256    ef45ff190cfe4008cdecbf43e90ffcdc24cb6d4326a15bf518eb3a1e1b7574f2
+Seal 1   2019 + 2021      opened 2026-10-16, commit a963d38
+         A1 0.916, A2 0.844  --  both inflated: eight wards had no rainfall record,
+         and the labels read that silence as "no event". On the 23 wards with real
+         rain the same frozen predictions give A1 0.783, A2 0.796.
 
-A1         ROC-AUC 0.916     calibration gap 0.007
-A2         ROC-AUC 0.844     calibration gap 0.020
+Seal 2   2026 short rains  opened 2026-12-22, commit 461c669
+         A1  ROC-AUC 0.810   Brier skill +0.282   calibration gap 0.006   PASSED
+         A2  ROC-AUC 0.664   Brier skill -0.702   calibration gap 0.079   FAILED
 ```
+
+A2 forecast heavy rain on 9.8% of ward-days in a season when it fell on 1.9% — the driest
+short rains in the record, which is exactly what El Niño does to western Kenya. The
+calibration fault behind part of it is fixed; the forecast-skill part is not.
 
 > [!TIP]
-> It ran **once**. Every decision afterwards is contaminated by knowing the answer, so
-> nothing was retuned on it. `check_frozen()` refuses a rerun whose predictions differ
-> from the hashed ones.
+> An opened seal becomes training data, because its answers are known. The next unbiased
+> test is the **2027 season**, already registered in `seasons.CURRENT_SEAL` before any of
+> its data exists. Full record: [`docs/ACCURACY_CORRECTION.md`](docs/ACCURACY_CORRECTION.md).
 
 <br/>
 

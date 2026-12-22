@@ -4,11 +4,17 @@
 # apex_application_install setup. SQLcl's `apex import` command is for APEXlang.
 name: Deploy NgaoDB
 
+# MANUAL ONLY since 22 Dec 2026.
+#
+# This is the Oracle Autonomous Database deploy from the hackathon. The project now runs
+# on PostgreSQL (standalone/), and none of the NGAO_DB_* secrets exist in this repository,
+# so every push-triggered run failed: 17 of 17 between 16 Oct and 18 Oct 2026. The deploy
+# job was already opt-in, so only the lint job was running, and it was failing on style
+# warnings in a different workflow.
+#
+# It is kept, not deleted, because it documents how the Oracle deployment worked and will
+# be needed if NgaoDB is ever redeployed. Run it from the Actions tab when that happens.
 on:
-  push:
-    branches:
-      - main
-  pull_request:
   workflow_dispatch:
     inputs:
       dry_run:

@@ -40,6 +40,44 @@ def test_dry_window_ignores_a_window_beyond_the_horizon():
     assert lab.loc[lab.feature_date == pd.Timestamp("2021-10-01"), "y_dry_window"].iloc[0] == 0
 
 
+def test_missing_rain_is_unknown_and_never_a_negative_label():
+    """A day with no rain record must label UNKNOWN, not "the event did not happen".
+
+    This is the fault found on 22 Dec 2026. Eight Uasin Gishu wards had no CHIRPS record
+    at all, the labels compared NaN with a threshold (always False), and 11,168 of 43,276
+    training rows became fabricated negatives. The sealed-holdout ROC-AUC read 0.916 for
+    A1 where the wards with real rain gave 0.783.
+    """
+    import numpy as np
+
+    # Heavy rain: day 1 unknown, day 2 dry -> cannot say "no heavy rain in 48 h".
+    lab = F.build_labels(rain_frame([0.0, np.nan, 0.0, 0.0, 0.0, 0.0]))
+    row = lab.set_index("feature_date").y_heavy_rain
+    assert pd.isna(row[pd.Timestamp("2021-10-01")])
+    # Once the unknown day is behind it, the label is knowable again.
+    assert row[pd.Timestamp("2021-10-03")] == 0
+
+    # A known wet day still gives a confident 1 even with an unknown day beside it.
+    lab = F.build_labels(rain_frame([0.0, 25.0, np.nan, 0.0, 0.0, 0.0]))
+    assert lab.set_index("feature_date").y_heavy_rain[pd.Timestamp("2021-10-01")] == 1
+
+    # A ward with no rain at all must produce no usable label anywhere.
+    lab = F.build_labels(rain_frame([np.nan] * 10))
+    assert lab.y_dry_window.notna().sum() == 0
+    assert lab.y_heavy_rain.notna().sum() == 0
+
+
+def test_dry_window_is_zero_only_when_every_day_is_known():
+    import numpy as np
+
+    # A known wet stretch rules the window out, so 0 is still reachable.
+    lab = F.build_labels(rain_frame([30.0] * 10))
+    assert lab.set_index("feature_date").y_dry_window[pd.Timestamp("2021-10-01")] == 0
+    # With a gap in the stretch, it cannot be ruled out.
+    lab = F.build_labels(rain_frame([30.0, 30.0, np.nan, np.nan, np.nan, 30.0, 30.0, 30.0]))
+    assert pd.isna(lab.set_index("feature_date").y_dry_window[pd.Timestamp("2021-10-01")])
+
+
 def test_heavy_rain_label_uses_only_the_next_two_days():
     lab = F.build_labels(rain_frame([0.0, 0.0, 25.0, 0.0, 0.0, 0.0]))
     row = lab.set_index("feature_date").y_heavy_rain
@@ -93,11 +131,27 @@ def test_season_block_starts_in_july():
 
 
 def test_test_seasons_are_holdout_and_baseline_years_are_not():
-    assert S.split_of("uasin_gishu", "2021-11-01") == "holdout"
-    assert S.split_of("uasin_gishu", "2019-11-01") == "holdout"
+    # An OPENED seal is training data from then on, because its answers are known and it
+    # can never give an unbiased estimate again. Two have been opened for Uasin Gishu:
+    # 2019 + 2021 on 16 Oct 2026, and 2026 on 22 Dec 2026.
+    assert S.split_of("uasin_gishu", "2021-11-01") == "train"
+    assert S.split_of("uasin_gishu", "2019-11-01") == "train"
+    assert S.split_of("uasin_gishu", "2026-11-01") == "train"
     assert S.split_of("uasin_gishu", "2020-11-01") == "calibration"
     assert S.split_of("uasin_gishu", "2018-11-01") == "train"
+    # The current seal, registered before its season exists.
+    assert S.split_of("uasin_gishu", "2027-11-01") == "holdout"
     assert S.split_of("garissa", "2006-11-30") == "holdout"
+
+
+def test_every_county_keeps_a_sealed_season():
+    """No county may be left with nothing sealed.
+
+    Without this a county's 'holdout' score would quietly be a training score wearing a
+    holdout's name, which is the failure the whole vault exists to prevent.
+    """
+    for county, blocks in S.SPLITS.items():
+        assert "holdout" in blocks.values(), f"{county} has no sealed season"
 
 
 def test_holdout_is_sealed_against_training():

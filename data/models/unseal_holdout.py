@@ -66,7 +66,15 @@ def score(y: pd.Series, p: pd.Series, baseline: pd.Series) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--county", default="uasin_gishu")
+    # The first seal (2019 + 2021) was opened on 16 Oct 2026 and its files are kept as
+    # the record. A new seal writes new files and its own manifest, and runs once.
+    ap.add_argument("--seal", default=None)
     a = ap.parse_args()
+    seal = a.seal or S.CURRENT_SEAL.get(a.county, f"holdout_{a.county}")
+    if os.path.exists(os.path.join(S.MANIFEST_DIR, f"{seal}.json")):
+        raise SystemExit(f"{seal} was already opened; a seal runs once. "
+                         "Seal a new season to get a new unbiased estimate.")
+    stem = seal if seal != f"holdout_{a.county}" else f"holdout_{a.county}"
 
     df = T.build_table(a.county)
     print(f"{a.county}: {len(df):,} ward-days")
@@ -91,15 +99,15 @@ def main() -> None:
         preds[f"p_{code}"] = iso.predict(T.predict(fit, hold))
         print(f"{code}: fitted on {len(tr):,} train rows, calibrated on {len(ca):,}")
 
-    pred_path = os.path.join(ART, f"holdout_predictions_{a.county}.csv")
+    pred_path = os.path.join(ART, f"{stem}_predictions.csv")
     preds.to_csv(pred_path, index=False)
 
     commit = os.popen("git rev-parse --short HEAD").read().strip()
-    manifest = S.freeze(f"holdout_{a.county}", pred_path, commit, [])
+    manifest = S.freeze(seal, pred_path, commit, [])
     print(f"\npredictions frozen: {os.path.basename(manifest)} (commit {commit})")
     print("the answers can now be read, and not before\n")
 
-    answers = S.open_split(df, "holdout", "score")
+    answers = S.open_split(df, "holdout", "score", seal=seal)
     merged = preds.merge(
         answers[["ward_id", "feature_date", "y_dry_window", "y_heavy_rain",
                  "clim_dry_window", "clim_heavy_rain"]],
@@ -126,7 +134,8 @@ def main() -> None:
             print(f"   {int(blk)}{gr['n']:>9,}{gr['base_rate']:>8.3f}{gr['roc_auc']:>10.4f}"
                   f"{gr['pr_auc']:>9.3f}{gr['brier_skill_score']:>+10.4f}{gr['calibration_gap']:>9.3f}")
 
-    res_path = os.path.join(ART, f"holdout_result_{a.county}.json")
+    out["seal"] = seal
+    res_path = os.path.join(ART, f"{stem}_result.json")
     with open(res_path, "w") as fh:
         json.dump(out, fh, indent=2)
     print(f"\nwrote {res_path}")

@@ -1,5 +1,11 @@
 # Every term Ngao uses, in plain English
 
+> **CORRECTION, 22 December 2026.** The A1 and A2 accuracy figures in this document were
+> superseded. Eight of 31 wards had no rainfall record and the labels were reading that
+> silence as "no event", which inflated both models; A2 then failed a newly sealed season.
+> This document is kept as written. The corrected figures and the measurements are in
+> [`docs/ACCURACY_CORRECTION.md`](docs/ACCURACY_CORRECTION.md).
+
 Written because the numbers in the model reports are meaningless if the words are not.
 No analogies. Each entry says what the thing is, and why it matters for Ngao.
 

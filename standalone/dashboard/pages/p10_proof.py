@@ -40,19 +40,36 @@ tabs = st.tabs(["Sealed holdout", "Rift Valley fever 2018", "River flood lead ti
 
 # ===== 1. The sealed holdout =====
 with tabs[0]:
-    man = load(os.path.join(MAN, "holdout_uasin_gishu.json"))
-    res = load(os.path.join(ART, "holdout_result_uasin_gishu.json"))
+    # The second seal, opened 22 Dec 2026. The first (2019 + 2021) is kept below as the
+    # record, with the correction that applies to it.
+    man = load(os.path.join(MAN, "holdout_v2_uasin_gishu.json"))
+    res = load(os.path.join(ART, "holdout_v2_uasin_gishu_result.json"))
 
-    st.subheader("Two seasons the models had never seen")
+    st.subheader("A season the models had never seen")
     st.markdown("""
-Uasin Gishu **2019** and **2021** were set aside before any model was fitted and were
-unreadable until the predictions were frozen. 2019 is an El Nino season (OND ONI +0.52)
-and 2021 a La Nina one (-1.01), so this is one honest observation in each ocean phase.
+The **2026 short rains** in Uasin Gishu were sealed before the models were fitted and
+unreadable until the predictions were hashed. No model had seen the season, because the
+forecast archive stopped on 31 January 2026.
+
+It is an El Nino season, and El Nino *suppresses* western Kenyan rainfall: heavy rain fell
+on **1.9%** of ward-days, the lowest of any season in the record.
 """)
+    st.error("""
+**A1 passed this test. A2 failed it.**
+
+A2 forecast heavy rain on 9.8% of ward-days where it fell on 1.9% - five times too high -
+and scored a Brier skill of **-0.702**, which is worse than simply knowing what is normal
+for the time of year. It is published here rather than quietly dropped, and every A2 row
+in the database carries that sentence in its `validation` column.
+
+An earlier seal (2019 + 2021) reported A1 0.916 and A2 0.844. Both were inflated: eight of
+31 wards had no rainfall record at all and the labels were reading that silence as "no
+event". See docs/ACCURACY_CORRECTION.md.
+""", icon=":material/warning:")
 
     if not man:
-        st.error("No manifest at data/manifests/holdout_uasin_gishu.json, so the holdout "
-                 "was never sealed. Without it these numbers would prove nothing.")
+        st.error("No manifest at data/manifests/holdout_v2_uasin_gishu.json, so this "
+                 "season was never sealed. Without it these numbers would prove nothing.")
     else:
         c = st.columns(3)
         c[0].metric("Predictions frozen at",
@@ -124,17 +141,18 @@ and 2021 a La Nina one (-1.01), so this is one honest observation in each ocean 
             st.dataframe(pd.DataFrame(per), width="stretch", hide_index=True)
 
         st.info("""
-**Expect these to be LOWER than the training-season numbers, and they are.** That is
-normal and it is the entire reason the holdout exists: leave-one-season-out still reuses
-the same nine seasons, and any model flatters itself on data it has met. A big drop means
-overfitting. A small drop means it generalises.
+**Expect these to be LOWER than the cross-validation numbers.** Leave-one-season-out
+still reuses the same seasons, and any model flatters itself on data it has met. A big
+drop means overfitting; a small drop means it generalises.
 
-A1 went from 0.948 in cross-validation to 0.916 here - a drop of 0.032. That is small.
+A1 went from 0.860 in cross-validation to 0.810 here, a drop of 0.050, while its Brier
+skill rose to +0.282 and its calibration gap was 0.006 - so "78% sure" meant 78%.
+A2 went from 0.821 to 0.664, which is not a small drop, and it is why A2 failed.
 """, icon=":material/info:")
 
-        st.warning("This ran ONCE. Every modelling decision after it is contaminated by "
-                   "knowing the answer, so nothing may be retuned on the strength of it.",
-                   icon=":material/lock:")
+        st.warning("This ran ONCE, and an opened seal becomes training data because its "
+                   "answers are known. The next unbiased test is the 2027 season, already "
+                   "registered before any of its data exists.", icon=":material/lock:")
 
 # ===== 2. RVF 2018 =====
 with tabs[1]:

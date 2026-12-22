@@ -4,22 +4,13 @@
 # push them to GHCR, and run Docker Compose on the VM over SSH. Setup: docs/DEPLOY_VM.md.
 name: Deploy backend VM
 
+# MANUAL ONLY since 22 Dec 2026, for the same reason as deploy-ngaodb.yml: this deploys
+# the hackathon Django backend and USSD service to an Oracle VM, using NGAO_VM_* secrets
+# that do not exist in this repository. The live stack is standalone/ on PostgreSQL.
+#
+# Kept as the record of the Oracle deployment, and because backend/ and ussd/ still hold
+# teammates' work that someone may want to deploy again.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - backend/**
-      - ussd/**
-      - deploy/vm/**
-      - db/deploy/decode-wallet.py
-      - .github/workflows/deploy-vm.yml
-  pull_request:
-    paths:
-      - backend/**
-      - ussd/**
-      - deploy/vm/**
-      - .github/workflows/deploy-vm.yml
   workflow_dispatch:
 
 permissions:

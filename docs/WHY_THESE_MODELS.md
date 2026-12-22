@@ -1,6 +1,12 @@
 # Why some alerts are trained and others are not
 
 **Written for: an engineer or judge asking why this project has three trained models and
+> **CORRECTION, 22 December 2026.** The A1 and A2 accuracy figures in this document were
+> superseded. Eight of 31 wards had no rainfall record and the labels were reading that
+> silence as "no event", which inflated both models; A2 then failed a newly sealed season.
+> This document is kept as written. The corrected figures and the measurements are in
+> [`docs/ACCURACY_CORRECTION.md`](ACCURACY_CORRECTION.md).
+
 five published formulas, and whether the formulas could have been models instead.**
 
 The short answer is that a trained model needs past examples where the answer is already

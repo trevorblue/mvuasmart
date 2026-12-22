@@ -345,6 +345,10 @@ def load_scores(cur, path: str) -> int:
                 row.get("validation") or None,
                 _flag(row.get("is_replay")),
                 _flag(row.get("is_demo")),
+                # The date of the newest input this score was computed from. A score_date
+                # says when it was issued; this says how old the evidence under it is,
+                # which is the difference between a forecast and a stale re-score.
+                row.get("features_as_of") or None,
             ))
 
     # A demo row carrying a confidence number is the one mistake the schema refuses, so
@@ -360,7 +364,7 @@ def load_scores(cur, path: str) -> int:
         """INSERT INTO risk_scores
              (ward_id, score_date, alert_type, raw_score, probability, confidence_pct,
               confidence_basis, decision, abstain_reason, model_version, validation,
-              is_replay, is_demo)
+              is_replay, is_demo, features_as_of)
            VALUES %s
            ON CONFLICT (ward_id, score_date, alert_type, is_replay) DO UPDATE SET
              raw_score = EXCLUDED.raw_score, probability = EXCLUDED.probability,
@@ -368,7 +372,7 @@ def load_scores(cur, path: str) -> int:
              confidence_basis = EXCLUDED.confidence_basis,
              decision = EXCLUDED.decision, abstain_reason = EXCLUDED.abstain_reason,
              model_version = EXCLUDED.model_version, validation = EXCLUDED.validation,
-             is_demo = EXCLUDED.is_demo""",
+             is_demo = EXCLUDED.is_demo, features_as_of = EXCLUDED.features_as_of""",
         rows,
     )
     print(f"risk_scores: {len(rows)} from {os.path.basename(path)}")

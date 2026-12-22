@@ -140,8 +140,13 @@ def load_oni() -> pd.DataFrame:
     return oni.dropna(subset=["oni"])
 
 
-def build_panel(county: str) -> pd.DataFrame:
-    """One row per ward per composite: features as of that date, plus the answer."""
+def build_panel(county: str, keep_unlabelled: bool = False) -> pd.DataFrame:
+    """One row per ward per composite: features as of that date, plus the answer.
+
+    `keep_unlabelled=True` also returns the newest composites, whose answer is not known
+    yet because it lies 48 days in the future. Those are exactly the rows a live forecast
+    is for; the default drops them because they cannot be trained or scored on.
+    """
     ndvi = load_county_ndvi(county)
     ndvi["feature_date"] = pd.to_datetime(ndvi["feature_date"])
     ndvi["available_date"] = pd.to_datetime(ndvi["available_date"])
@@ -197,7 +202,78 @@ def build_panel(county: str) -> pd.DataFrame:
         for c in ("oni", "oni_chg_3", "oni_lag_3"):
             scored[c] = np.nan
 
+    # When the answer became knowable: the availability of the composite HORIZON steps
+    # later. A live fit must not learn from an answer that was not yet published.
+    g = scored.groupby("ward_id", sort=False)
+    scored["label_available"] = g["available_date"].shift(-HORIZON)
+
+    if keep_unlabelled:
+        return scored.dropna(subset=["vci3m"])
     return scored.dropna(subset=["vci3m", "y_drought"])
+
+
+def forecast_live(county: str, as_of) -> pd.DataFrame:
+    """B4 from the newest composite published by `as_of`, whose outcome is still unknown.
+
+    Why this exists. The daily scorer used to take the newest row of
+    leave_one_year_out(), and that function only scores composites whose 48-day answer
+    is already in, so its newest row was at least 48 days, and in practice months, older
+    than the date stamped on the score. That was a back-test presented as a forecast.
+
+    The fit is one fold of leave_one_year_out, with every year whose answers were
+    published by `as_of` as the training set: the last of those years is held back to
+    fit the calibration, and the model/persistence blend weight is chosen on training
+    data only. Same features, same grid, same rules; only the newest rows are new.
+    """
+    as_of = pd.Timestamp(as_of)
+    panel = build_panel(county, keep_unlabelled=True)
+    panel = panel[panel["issue_date"] <= as_of].copy()
+    # Only answers that had been published by as_of may be learned from.
+    panel.loc[panel["label_available"] > as_of, "y_drought"] = np.nan
+
+    labelled = panel.dropna(subset=["y_drought"])
+    years = sorted(labelled.year.unique())
+    if len(years) < 3:
+        return pd.DataFrame()
+    d = add_climatology(panel, years)
+    tr = d[d.year.isin(years)].dropna(subset=FEATURES + ["y_drought"])
+    if len(tr) < 300 or tr.y_drought.nunique() < 2:
+        return pd.DataFrame()
+
+    inner = years[-1]
+    core, cal = tr[tr.year != inner], tr[tr.year == inner]
+    if core.y_drought.nunique() < 2 or cal.y_drought.nunique() < 2:
+        core, cal = tr, tr
+
+    X = core[FEATURES].astype(float)
+    med = X.median()
+    scaler = StandardScaler().fit(X.fillna(med))
+    model = LogisticRegression(max_iter=3000, C=1.0).fit(
+        scaler.transform(X.fillna(med)), core.y_drought.astype(int))
+
+    def predict(frame):
+        Z = frame[FEATURES].astype(float).fillna(med)
+        return model.predict_proba(scaler.transform(Z))[:, 1]
+
+    iso = IsotonicRegression(out_of_bounds="clip").fit(predict(cal), cal.y_drought.astype(int))
+    tr_p = iso.predict(predict(tr))
+    best_w, best_bs = 1.0, np.inf
+    for w in BLEND_GRID:
+        mix = w * tr_p + (1 - w) * tr.persistence.values
+        bs = brier_score_loss(tr.y_drought.astype(int), np.clip(mix, 0, 1))
+        if bs < best_bs:
+            best_w, best_bs = w, bs
+
+    newest = (d.dropna(subset=FEATURES).sort_values("issue_date")
+                .groupby("ward_id", as_index=False).tail(1).copy())
+    if newest.empty:
+        return pd.DataFrame()
+    newest["p_model"] = iso.predict(predict(newest))
+    newest["blend_w"] = best_w
+    newest["p_cal"] = np.clip(best_w * newest.p_model + (1 - best_w) * newest.persistence, 0, 1)
+    newest["trained_through"] = int(years[-1])
+    return newest[["ward_id", "feature_date", "issue_date", "vci3m", "persistence",
+                   "p_model", "p_cal", "blend_w", "trained_through"]].reset_index(drop=True)
 
 
 def add_climatology(df: pd.DataFrame, train_years: list[int]) -> pd.DataFrame:

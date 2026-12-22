@@ -128,9 +128,17 @@ CREATE TABLE IF NOT EXISTS risk_scores (
   validation     VARCHAR(400),                        -- how this type was proven, or that it was not
   is_replay      BOOLEAN DEFAULT FALSE,
   is_demo        BOOLEAN DEFAULT FALSE,
+  -- The newest input date behind this score. score_date is when the score was ISSUED;
+  -- this is how old the evidence under it is. Added 22 Dec 2026, when a run showed that
+  -- rows stamped 15 October had been computed from the 31 January forecast: the only way
+  -- to tell a real forecast from a stale re-score is to record both dates.
+  features_as_of DATE,
   created_at     TIMESTAMPTZ DEFAULT now(),
   CONSTRAINT uq_rs UNIQUE (ward_id, score_date, alert_type, is_replay)
 );
+
+-- Safe to re-run on a database created before the column existed.
+ALTER TABLE risk_scores ADD COLUMN IF NOT EXISTS features_as_of DATE;
 
 -- Demo data may fill a screen. It may never produce a performance number. A demo row
 -- carrying a confidence percentage is exactly that mistake, so the database refuses it.

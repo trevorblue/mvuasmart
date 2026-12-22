@@ -102,7 +102,12 @@ def health() -> dict:
     with db() as conn:
         r = one(conn, """SELECT MAX(score_date) AS latest_score,
                                 COUNT(*) AS score_rows,
-                                COUNT(DISTINCT ward_id) AS wards_scored
+                                COUNT(DISTINCT ward_id) AS wards_scored,
+                                -- The newest EVIDENCE date, not the newest issue date.
+                                -- A re-score of old data moves score_date and leaves
+                                -- this behind, which is the case /health must catch.
+                                MAX(features_as_of) AS latest_features,
+                                COUNT(*) FILTER (WHERE decision = 'ABSTAIN') AS abstained
                            FROM risk_scores WHERE is_replay = FALSE""")
         w = one(conn, "SELECT COUNT(*) AS wards FROM wards")
         job = one(conn, """SELECT job_name, status, started_at, finished_at
@@ -110,11 +115,20 @@ def health() -> dict:
 
     latest = r["latest_score"] if r else None
     age = (date.today() - latest).days if latest else None
+    feats = r["latest_features"] if r else None
+    # Scores can be re-issued from old inputs, so freshness is the age of the EVIDENCE.
+    # Measured against the slowest input a daily alert depends on: final CHIRPS rainfall
+    # publishes about three weeks late, so 25 days is the floor for "current".
+    feat_age = (date.today() - feats).days if feats else None
+    fresh = age is not None and age <= 2 and feat_age is not None and feat_age <= 25
     return {
-        "status": "ok" if age is not None and age <= 2 else "STALE",
+        "status": "ok" if fresh else "STALE",
         "wards": w["wards"] if w else 0,
         "latest_score_date": str(latest) if latest else None,
         "data_age_days": age,
+        "latest_features_as_of": str(feats) if feats else None,
+        "features_age_days": feat_age,
+        "abstained_rows": r["abstained"] if r else 0,
         "score_rows": r["score_rows"] if r else 0,
         "wards_scored": r["wards_scored"] if r else 0,
         "last_job": job,

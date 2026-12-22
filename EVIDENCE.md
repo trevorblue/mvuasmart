@@ -1,5 +1,11 @@
 # Does Ngao actually work? The evidence, and the gaps
 
+> **CORRECTION, 22 December 2026.** The A1 and A2 accuracy figures in this document were
+> superseded. Eight of 31 wards had no rainfall record and the labels were reading that
+> silence as "no event", which inflated both models; A2 then failed a newly sealed season.
+> This document is kept as written. The corrected figures and the measurements are in
+> [`docs/ACCURACY_CORRECTION.md`](docs/ACCURACY_CORRECTION.md).
+
 Written 15 October 2026. Every number here is reproducible with one command, listed
 beside it. Nothing in this file is rounded in our favour, and the things that failed are
 in it too.

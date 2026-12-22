@@ -14,6 +14,14 @@ name: Ngao daily scoring
 #
 # Nothing is sent from here. The job scores, loads and drafts; a human still approves.
 
+# The schedule is OPT-IN. Set the repository variable NGAO_DAILY_ENABLED=true once
+# DATABASE_URL and GEE_SA_KEY are set, and not before.
+#
+# Why: from 17 Oct to 22 Dec 2026 this ran 65 times and failed 65 times, because
+# DATABASE_URL was never set, so psql fell back to a local socket that does not exist on
+# a runner. A workflow that fails every day teaches a team to ignore its own alarms, and
+# it hid the real fault underneath: the refresh step had been calling the export script
+# with arguments it does not accept, so nothing was ever refreshed.
 on:
   schedule:
     - cron: "30 3 * * *"
@@ -34,6 +42,9 @@ concurrency:
 
 jobs:
   score:
+    # A scheduled run needs the secrets to exist; a manual run is always allowed, so the
+    # setup can be tested before the schedule is switched on.
+    if: github.event_name != 'schedule' || vars.NGAO_DAILY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -55,17 +66,24 @@ jobs:
           GEE_SA_KEY: ${{ secrets.GEE_SA_KEY }}
         run: |
           if [ -z "$GEE_SA_KEY" ]; then
-            echo "GEE_SA_KEY is not set; the export step will be skipped" >> $GITHUB_STEP_SUMMARY
-            echo "SKIP_EXPORT=true" >> $GITHUB_ENV
+            echo "GEE_SA_KEY is not set; the export step will be skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "SKIP_EXPORT=true" >> "$GITHUB_ENV"
           else
             printf '%s' "$GEE_SA_KEY" > "$RUNNER_TEMP/gee.json"
-            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gee.json" >> $GITHUB_ENV
+            # 10_live_refresh.py reads this to authenticate as a service account.
+            echo "GEE_SA_KEY_FILE=$RUNNER_TEMP/gee.json" >> "$GITHUB_ENV"
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/gee.json" >> "$GITHUB_ENV"
           fi
 
       - name: Apply any new database objects
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "::error::DATABASE_URL is not set. Add it under Settings, Secrets and variables, Actions. It must be a MANAGED Postgres (Neon or Supabase free tier), because the runner cannot reach a laptop."
+            exit 1
+          fi
           # Every file is safe to re-run, so applying all of them each day keeps the
           # database in step with the repository without a migration tool.
           for f in standalone/db/0*.sql; do
@@ -75,17 +93,23 @@ jobs:
           done
 
       - name: Run the daily job
+        # The dispatch inputs go through the environment, never interpolated into the
+        # script: a ${{ }} expansion inside a shell line lets whatever was typed in the
+        # dispatch form run as a command on the runner.
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           AT_USERNAME: ${{ secrets.AT_USERNAME }}
           AT_API_KEY: ${{ secrets.AT_API_KEY }}
+          AS_OF: ${{ inputs.as_of }}
+          SKIP_EXPORT_INPUT: ${{ inputs.skip_export }}
         run: |
-          ARGS=""
-          if [ -n "${{ inputs.as_of }}" ]; then ARGS="$ARGS --as-of ${{ inputs.as_of }}"; fi
-          if [ "${{ inputs.skip_export }}" = "true" ] || [ "$SKIP_EXPORT" = "true" ]; then
-            ARGS="$ARGS --skip-export"
+          set -euo pipefail
+          args=()
+          if [ -n "${AS_OF:-}" ]; then args+=(--as-of "$AS_OF"); fi
+          if [ "${SKIP_EXPORT_INPUT:-}" = "true" ] || [ "${SKIP_EXPORT:-}" = "true" ]; then
+            args+=(--skip-export)
           fi
-          python standalone/jobs/run_daily.py $ARGS | tee run.log
+          python standalone/jobs/run_daily.py "${args[@]}" | tee run.log
 
       - name: Report what happened
         if: always()
@@ -106,7 +130,7 @@ jobs:
             echo '```'
             echo "Pending approval: $(psql "$DATABASE_URL" -At -c \
               "SELECT COUNT(*) FROM alerts WHERE status = 'PENDING_APPROVAL';" || echo '?')"
-          } >> $GITHUB_STEP_SUMMARY
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the log
         if: always()

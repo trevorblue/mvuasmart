@@ -112,6 +112,11 @@ def load_county(county: str) -> dict[str, pd.DataFrame]:
         for c in date_cols:
             if c in df:
                 df[c] = pd.to_datetime(df[c])
+        # The live refresh (data/pipelines/10_live_refresh.py) writes `*_live*` files
+        # beside the archive, and a day can appear in both. Keep one row per ward-day,
+        # the last file's, which is the live one because "live" sorts after the dates.
+        if {"ward_id", "feature_date"} <= set(df.columns):
+            df = df.drop_duplicates(["ward_id", "feature_date"], keep="last")
         return df
 
     return {
@@ -119,7 +124,7 @@ def load_county(county: str) -> dict[str, pd.DataFrame]:
         "ecmwf": read("ngao_ecmwf_*.csv"),
         "ndvi": read("ngao_ndvi_*.csv"),
         "chirps": read("raw_chirps_daily_*.csv"),
-        "era5": read("era5_land_daily.csv"),
+        "era5": read("era5_land_daily*.csv"),
     }
 
 
@@ -185,6 +190,48 @@ def build_table(county: str, rain_source: str = "chirps") -> pd.DataFrame:
     df = S.label_splits(df, county)
     F.assert_no_leakage(df)
     return df
+
+
+def build_live_features(county: str, as_of: pd.Timestamp) -> pd.DataFrame:
+    """Features for scoring, with NO labels joined, for every issue day up to `as_of`.
+
+    build_table() is for fitting: it inner-joins the labels, and a label needs rain that
+    has already fallen, so its newest row is always days to weeks behind the issue date.
+    Scoring from it meant the "latest" row was never today. On 22 Dec 2026 it was
+    31 Jan 2026. This function is the scoring path: same features, same code, no answers.
+
+    Each row also carries `era5_date`, the newest ERA5-Land day that was already published
+    on that issue day, so the scorer can see how old the humidity and soil values are.
+    """
+    data = load_county(county)
+    if data["gfs"].empty:
+        raise SystemExit(f"missing forecast data for {county}")
+    train_years = sorted(
+        {y for y, s in S.SPLITS.get(county, {}).items() if s == "train"}
+    ) or [2017, 2018, 2022, 2023]
+    # CHIRPS is used here only for the week-of-year climatology, built from training
+    # years. It contributes nothing about the issue day itself.
+    truth = rain_truth(data, "chirps")
+    gfs = data["gfs"][data["gfs"].feature_date <= as_of]
+    feats = F.build_features(
+        gfs=gfs, chirps=truth, train_years=train_years,
+        era5=data["era5"], ndvi=data["ndvi"], ecmwf=data["ecmwf"],
+    )
+    F.assert_no_leakage(feats)
+
+    era = data["era5"]
+    if not era.empty:
+        e = era[["ward_id", "feature_date"]].copy()
+        e = e.dropna()
+        e["available_date"] = e.feature_date + pd.Timedelta(days=5)   # as in features.py
+        e = e.rename(columns={"feature_date": "era5_date"}).sort_values("available_date")
+        feats = pd.merge_asof(
+            feats.sort_values("feature_date"), e, left_on="feature_date",
+            right_on="available_date", by="ward_id", direction="backward",
+        ).drop(columns=["available_date"], errors="ignore")
+    else:
+        feats["era5_date"] = pd.NaT
+    return feats
 
 
 # ----------------------------------------------------------------- training
@@ -282,17 +329,49 @@ def main():
             continue
 
         # oos already carries p_cal, calibrated inside each fold. The shipped model is
-        # fitted on all training seasons, with the calibration season used only for its
-        # calibration curve, so the mapping is never fitted on data it is applied to.
+        # fitted on all training seasons.
         full = fit_one(S.open_split(df, "train", "train").dropna(subset=[target]), target, feats)
+
+        # The shipped calibration is fitted on the POOLED out-of-fold predictions of
+        # every training season, not on one season.
+        #
+        # CHANGED 22 Dec 2026, because the single-season version failed a sealed test.
+        # It used to fit on the 2020 season alone, and 2020 was the second-wettest season
+        # on record: heavy rain on 8.3% of ward-days against a median near 4%. An isotonic
+        # mapping learned on one season carries that season's base rate into every season
+        # it is applied to, so in the dry 2026 short rains A2 predicted 9.8% where 1.9%
+        # of ward-days actually had heavy rain. Brier skill on that sealed season was
+        # -0.702: worse than climatology.
+        #
+        # leave_one_season_out() already knew this - its docstring says "a heavy-rain year
+        # and a dry year have different base rates, so one season's mapping is the wrong
+        # mapping for another" - but the shipped path did not follow its own advice, and
+        # the pooled branch below only ran when the calibration season was too small.
+        #
+        # Measured by nested leave-one-season-out on TRAINING seasons only
+        # (experiment_calibration_season.py, 2026 never read):
+        #
+        #   A2   calibration fitted on    cal gap   Brier skill   worst season
+        #        2020 alone (was)          0.0343       +0.0164        -0.0459
+        #        one inner season          0.0116       +0.0743        +0.0187
+        #        pooled out-of-fold        0.0002       +0.0805        +0.0062
+        #
+        #   A1   2020 alone (was)          0.0138       +0.1375        +0.0323
+        #        pooled out-of-fold        0.0004       +0.1590        +0.0625
+        #
+        # Pooling is better for both models and, more importantly, never goes negative in
+        # a single season. This is ordinary cross-validated calibration, chosen on
+        # training-season evidence; it was NOT selected by trying options against 2026.
+        #
+        # The sealed 2026 result therefore describes the OLD calibration. The version that
+        # ships now has no unbiased estimate until a NEW season is sealed and opened:
+        # seasons.CURRENT_SEAL names it.
+        iso = IsotonicRegression(out_of_bounds="clip").fit(oos.p_raw, oos[target])
+        cal_source = ("pooled leave-one-season-out predictions over "
+                      f"{oos.season_block.nunique()} training seasons")
+        # 2020 stays held aside and is no longer used to FIT anything, so it is still an
+        # independent season and is used below only to CHECK the pooled mapping.
         cal = S.open_split(df, "calibration", "calibrate").dropna(subset=[target]).copy()
-        if len(cal) > 200:
-            cal["p_raw"] = predict(full, cal)
-            iso = IsotonicRegression(out_of_bounds="clip").fit(cal.p_raw, cal[target])
-            cal_source = "held-aside 2020 season"
-        else:
-            iso = IsotonicRegression(out_of_bounds="clip").fit(oos.p_raw, oos[target])
-            cal_source = "leave-one-season-out training predictions"
 
         # The baseline every alert must beat: "normal for this week" for this event.
         base_col = "clim_dry_window" if code == "A1" else "clim_heavy_rain"
@@ -308,6 +387,20 @@ def main():
             "calibrated": skill(oos[target], oos.p_cal, base),
             "seasons_tested": sorted(int(b) for b in oos.season_block.unique()),
         }
+        # Does the pooled mapping hold on a season it never saw? 2020 is not in the
+        # pooled fit, so this is a real check rather than a restatement.
+        if len(cal) > 200:
+            p2020 = iso.predict(predict(full, cal))
+            m["check_on_2020"] = {
+                "note": "2020 is not used to fit the calibration; this is an "
+                        "independent check of the mapping",
+                "predicted_mean": round(float(p2020.mean()), 4),
+                "observed_rate": round(float(cal[target].mean()), 4),
+                "calibration_gap": round(abs(float(p2020.mean()) - float(cal[target].mean())), 4),
+            }
+            print(f"   check on 2020: predicted {p2020.mean():.3f} vs observed "
+                  f"{cal[target].mean():.3f}")
+
         report["models"][code] = m
         print(f"{code} {target}: {m['calibrated']}")
 
