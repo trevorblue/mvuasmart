@@ -1,5 +1,14 @@
 # Why some alerts are trained and others are not
 
+> **Companion, added 22 December 2026.** This document works out *which* alerts can be
+> trained and why, and that analysis stands. But it accepts a premise that turns out to be
+> false: that an alert which cannot be trained is therefore a lesser kind of answer. No
+> operational weather service learns what a flood looks like from a catalogue of floods,
+> because no such catalogue exists. See
+> [`HOW_RARE_EVENTS_ARE_FORECAST.md`](HOW_RARE_EVENTS_ARE_FORECAST.md) for where the
+> published rules actually sit in a professional warning chain, and why they are the part
+> of this system that can leave Uasin Gishu.
+
 **Written for: an engineer or judge asking why this project has three trained models and
 > **CORRECTION, 22 December 2026.** The A1 and A2 accuracy figures in this document were
 > superseded. Eight of 31 wards had no rainfall record and the labels were reading that
