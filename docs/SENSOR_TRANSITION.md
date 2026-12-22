@@ -64,10 +64,29 @@ mixture of real change and sensor difference, and nothing here separates the two
 
 ## The plan
 
-### Now, before 11 January: bridge to Aqua
+### Decide first: Aqua bridge, or straight to VIIRS
 
-Aqua is the low-risk move. Same instrument family, same 250 m, same algorithm and the
-same `SummaryQA` band, so only the platform changes. It is already supported:
+Aqua looks like the low-risk move — same instrument family, same 250 m, same algorithm
+and the same `SummaryQA` band, so only the platform changes. But **Aqua's own end-of-science
+date is disputed**, reported variously as mid-2027, September 2027, and late 2026 to early
+2027. Each sensor transition costs the same three steps below, and the expensive step is
+rebuilding and re-validating the baseline, not the download.
+
+So there is a real choice:
+
+| | Aqua bridge first | Straight to VIIRS |
+|:--|:--|:--|
+| Resolution | 250 m, unchanged | 500 m, coarser |
+| Baseline rebuild | once now, again for VIIRS later | once |
+| Risk | Aqua may end within months, making the work disposable | a bigger single step, and a resolution change to handle |
+| Speed | fastest route to alerts resuming before 11 January | slower |
+
+**Recommendation: do the Aqua export now because it is cheap and buys immediate coverage,
+but treat VIIRS as the destination and start its baseline in the same week.** Do not spend
+weeks validating an Aqua-based B4 that may have to be redone in months. If only one can be
+done properly, do VIIRS.
+
+Aqua is already supported:
 
 ```bash
 python data/pipelines/04_ee_export.py ndvi_raw --county uasin_gishu --sensor aqua \
@@ -127,7 +146,7 @@ Both affect the live stack and neither is fixed yet.
 
 | | What changed | What it affects |
 |:--|:--|:--|
-| **GloFAS** | v5.0 superseded v4.0 on 9 December 2026, and the service moved from the Climate Data Store to the Early Warning Data Store (`ewds.climate.copernicus.eu`). The old endpoints now return 404. | B1 river flood. Already abstaining: the newest ensemble on disk is 14 October 2026, 69 days old. Copernicus states the EWDS "is not maintained as a time-critical operational service", which is a real constraint for an operational warning product. |
+| **GloFAS** | v5.0 superseded v4.0 on 9 December 2026, with v4.0 forecast production reported to have stopped on 8 December, and the service moved from the Climate Data Store to the Early Warning Data Store (`ewds.climate.copernicus.eu`). The old endpoints now return 404. No release notes for v4 to v5 could be found, so **the 5-year return level of 1045 m³/s for the Tana at Garissa must be re-derived on v5 rather than carried over** — B1's whole rule is a comparison against that number. | B1 river flood. Already abstaining: the newest ensemble on disk is 14 October 2026, 69 days old. Copernicus states the EWDS "is not maintained as a time-critical operational service", which is a real constraint for an operational warning product. |
 | **CHIRPS** | v3.0 became operational in January 2025 and CHC has said v2.0 production ends after December 2026. | Every rainfall label and the C1 rain term. v2.0 is what every published Ngao number was measured on, so a move to v3.0 means re-measuring, not just re-downloading. |
 
 Also worth recording, because it bounds how far the current design can scale: the
