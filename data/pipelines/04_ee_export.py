@@ -27,6 +27,25 @@ ECMWF = "ECMWF/NRT_FORECAST/IFS/OPER"
 ECMWF_BAND = "total_precipitation_sfc"        # m, cumulative since hour 0
 MOD13Q1 = "MODIS/061/MOD13Q1"
 
+# Terra stopped collecting science data on 1 December 2026, so MOD13Q1 is now a closed
+# archive: its last composite starts 2026-11-17 and is published about 2026-12-10. Every
+# vegetation alert (B3, B4, B4_OBS) reads it, so without a replacement they go stale and
+# ABSTAIN from about 11 January 2027 - see docs/SENSOR_TRANSITION.md.
+#
+# Two successors, and they are not interchangeable:
+#   MYD13Q1  Aqua, same instrument family, same 250 m, same algorithm, afternoon overpass
+#            instead of morning. The low-risk bridge, but Aqua is also near end of life.
+#   VNP13A1  VIIRS, 500 m, the long-term continuity product. NASA states VIIRS products
+#            are "similar, not identical" to MODIS, so it needs its own baseline.
+#
+# Whichever is used, the VCI baseline MUST be rebuilt from that sensor's own history.
+# Comparing an Aqua or VIIRS reading against a Terra baseline puts a sensor difference
+# into the anomaly, which is the same class of error as the greening trend that once made
+# the drought index rank wards by how built-up they were.
+MYD13Q1 = "MODIS/061/MYD13Q1"
+VNP13A1 = "NASA/VIIRS/002/VNP13A1"
+NDVI_SENSORS = {"terra": MOD13Q1, "aqua": MYD13Q1, "viirs": VNP13A1}
+
 # available_ts = run time + lag. Confirmed against the catalog; re-check with `latency`.
 GFS_LAG_HOURS = 6
 ECMWF_LAG_HOURS = 12
@@ -216,7 +235,8 @@ def vegetation_mask() -> ee.Image:
     return keep.selfMask().rename("veg")
 
 
-def ndvi_raw(start: str, end: str, mask_veg: bool = True) -> ee.ImageCollection:
+def ndvi_raw(start: str, end: str, mask_veg: bool = True,
+             sensor: str = "terra") -> ee.ImageCollection:
     """Ward-mean NDVI per 16-day composite over grazing and cropping land only.
 
     The anomaly and VCI baseline is computed later in pandas (features.py). Doing it
@@ -231,9 +251,12 @@ def ndvi_raw(start: str, end: str, mask_veg: bool = True) -> ee.ImageCollection:
     season).
     """
     veg = vegetation_mask()
+    collection = NDVI_SENSORS[sensor]
+    # VIIRS names its quality band differently; both encode 0 = good, 1 = marginal.
+    qa_band = "pixel_reliability" if sensor == "viirs" else "SummaryQA"
 
     def clean(img):
-        qa = img.select("SummaryQA")
+        qa = img.select(qa_band)
         ndvi = img.select("NDVI").multiply(0.0001).updateMask(qa.lte(1)).rename("ndvi")
         if mask_veg:
             ndvi = ndvi.updateMask(veg)
@@ -245,7 +268,7 @@ def ndvi_raw(start: str, end: str, mask_veg: bool = True) -> ee.ImageCollection:
             .set("available_ts", d.advance(NDVI_LAG_DAYS, "day").format("YYYY-MM-dd'T'00:00:00'Z'"))
         )
 
-    return ee.ImageCollection(MOD13Q1).filterDate(start, end).map(clean)
+    return ee.ImageCollection(collection).filterDate(start, end).map(clean)
 
 
 def ndvi_composites(start: str, end: str, bl_start: str, bl_end: str) -> ee.ImageCollection:
@@ -407,6 +430,9 @@ def main():
                     help="dry-season reference window for the flood command")
     ap.add_argument("--no-veg-mask", action="store_true",
                     help="NDVI over every pixel including towns; only for comparison, not for alerts")
+    ap.add_argument("--sensor", default="terra", choices=sorted(NDVI_SENSORS),
+                    help="terra (closed 1 Dec 2026), aqua (bridge), viirs (long term). "
+                         "A sensor needs its own VCI baseline: see docs/SENSOR_TRANSITION.md")
     ap.add_argument("--fetch", action="store_true",
                     help="download straight to data/raw_exports instead of queueing a Drive task")
     a = ap.parse_args()
@@ -456,8 +482,13 @@ def main():
         sel = COMMON + ["ndvi"]
         masked = not a.no_veg_mask
         stem = "ndvimasked" if masked else "ndviraw"
+        # The sensor goes in the filename for anything but Terra, so a mixed-sensor
+        # directory can never be loaded as one series by accident.
+        if a.sensor != "terra":
+            stem = f"{stem}{a.sensor}"
         for y0, y1 in year_chunks(a.start, a.end, years=4):
-            rows = to_rows(ndvi_raw(y0, y1, mask_veg=masked), fc, SCALES["ndvi"], band="ndvi")
+            rows = to_rows(ndvi_raw(y0, y1, mask_veg=masked, sensor=a.sensor),
+                           fc, SCALES["ndvi"], band="ndvi")
             name = f"ngao_{stem}_{a.county}_{y0}_{y1}".replace("-", "")
             fetch(rows, name, sel, a.county) if a.fetch else start_task(rows, name, sel)
         return
