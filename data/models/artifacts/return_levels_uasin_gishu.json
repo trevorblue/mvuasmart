@@ -1,0 +1,76 @@
+{
+  "county": "uasin_gishu",
+  "wards": 31,
+  "years_per_ward": 9,
+  "station_years_pooled": 279,
+  "per_ward_shape_min": -1.156,
+  "per_ward_shape_max": 8.687,
+  "per_ward_rl25_max": 380388885857.94476,
+  "pooled_shape": -0.1035,
+  "growth_curve": {
+    "2": 0.978,
+    "5": 1.1495,
+    "10": 1.2525,
+    "25": 1.3717,
+    "50": 1.4529,
+    "100": 1.5278
+  },
+  "pooled_rl25_mm_by_ward": {
+    "27001": 88.2,
+    "27002": 69.8,
+    "27003": 70.8,
+    "27004": 67.5,
+    "27005": 71.8,
+    "27006": 76.6,
+    "27007": 64.9,
+    "27008": 76.8,
+    "27009": 93.1,
+    "27010": 65.8,
+    "27011": 70.7,
+    "27012": 74.3,
+    "27013": 71.3,
+    "27014": 73.0,
+    "27015": 74.1,
+    "27016": 69.3,
+    "27017": 75.4,
+    "27018": 82.7,
+    "27019": 66.3,
+    "27020": 66.8,
+    "27021": 71.4,
+    "27022": 81.7,
+    "27023": 81.8,
+    "27024": 68.7,
+    "27025": 77.0,
+    "27026": 63.8,
+    "27027": 82.7,
+    "27028": 80.8,
+    "27029": 87.0,
+    "27030": 76.7,
+    "27031": 72.2
+  },
+  "thresholds": {
+    "20.0": {
+      "label": "A2 heavy-rain label (ETCCDI R20mm)",
+      "median_return_period_years": 1.0,
+      "min_years": 1.0,
+      "max_years": 1.0
+    },
+    "40.0": {
+      "label": "B2 flash-flood 6-hour threshold",
+      "median_return_period_years": 1.1,
+      "min_years": 1.0,
+      "max_years": 1.3
+    },
+    "80.0": {
+      "label": "A4/B2 rain-term normaliser",
+      "median_return_period_years": 79.9,
+      "min_years": 6.0,
+      "max_years": 773.0
+    }
+  },
+  "caveats": [
+    "return levels of the CHIRPS ward mean, not of point rainfall",
+    "9 years supports roughly 25-50 year estimates, not 100",
+    "wards in one county are not independent; homogeneity and discordancy tests are NOT implemented here"
+  ]
+}
