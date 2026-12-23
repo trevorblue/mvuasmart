@@ -12,41 +12,44 @@
     "5": 1.1495,
     "10": 1.2525,
     "25": 1.3717,
-    "50": 1.4529,
-    "100": 1.5278
+    "50": 1.4529
   },
-  "pooled_rl25_mm_by_ward": {
-    "27001": 88.2,
-    "27002": 69.8,
-    "27003": 70.8,
-    "27004": 67.5,
-    "27005": 71.8,
-    "27006": 76.6,
-    "27007": 64.9,
-    "27008": 76.8,
-    "27009": 93.1,
-    "27010": 65.8,
-    "27011": 70.7,
-    "27012": 74.3,
-    "27013": 71.3,
-    "27014": 73.0,
-    "27015": 74.1,
-    "27016": 69.3,
-    "27017": 75.4,
-    "27018": 82.7,
-    "27019": 66.3,
-    "27020": 66.8,
-    "27021": 71.4,
-    "27022": 81.7,
-    "27023": 81.8,
-    "27024": 68.7,
-    "27025": 77.0,
-    "27026": 63.8,
-    "27027": 82.7,
-    "27028": 80.8,
-    "27029": 87.0,
-    "27030": 76.7,
-    "27031": 72.2
+  "return_periods_withheld": [
+    100
+  ],
+  "headline_return_period": 50,
+  "pooled_rl50_mm_by_ward": {
+    "27001": 93.4,
+    "27002": 74.0,
+    "27003": 75.0,
+    "27004": 71.5,
+    "27005": 76.1,
+    "27006": 81.2,
+    "27007": 68.7,
+    "27008": 81.4,
+    "27009": 98.6,
+    "27010": 69.7,
+    "27011": 74.9,
+    "27012": 78.7,
+    "27013": 75.6,
+    "27014": 77.3,
+    "27015": 78.5,
+    "27016": 73.4,
+    "27017": 79.9,
+    "27018": 87.5,
+    "27019": 70.2,
+    "27020": 70.7,
+    "27021": 75.7,
+    "27022": 86.5,
+    "27023": 86.6,
+    "27024": 72.8,
+    "27025": 81.6,
+    "27026": 67.6,
+    "27027": 87.6,
+    "27028": 85.6,
+    "27029": 92.1,
+    "27030": 81.3,
+    "27031": 76.4
   },
   "thresholds": {
     "20.0": {
@@ -69,8 +72,10 @@
     }
   },
   "caveats": [
-    "return levels of the CHIRPS ward mean, not of point rainfall",
-    "9 years supports roughly 25-50 year estimates, not 100",
-    "wards in one county are not independent; homogeneity and discordancy tests are NOT implemented here"
+    "return levels of the CHIRPS WARD MEAN, not of point rainfall; never quote these as gauge statistics",
+    "279 station-years supports up to 50-year estimates under the 5T rule; longer periods are withheld, not estimated",
+    "wards in one county share weather, so the effective record is lower than the nominal count by an unquantified amount",
+    "homogeneity, discordancy and goodness-of-fit tests (Hosking and Wallis) are NOT implemented here; R's lmomRFA is the reference implementation and has no Python equivalent",
+    "an Ethiopian regional study warns the index-flood method may overpredict quantiles in arid regions, which includes the herder counties"
   ]
 }

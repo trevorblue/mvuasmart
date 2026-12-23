@@ -70,6 +70,22 @@ THRESHOLDS = {
 MIN_YEARS = 8
 RETURN_PERIODS = (2, 5, 10, 25, 50, 100)
 
+# How far a pooled record may be extrapolated, and why this is enforced rather than noted.
+#
+# The operational target is the "5T rule": about 5 x the return period in station-years, so
+# 125 for a 25-year estimate, 250 for 50, 500 for 100. Guidance also warns that uncertainty
+# rises sharply below roughly 300 station-years. The first version of this script printed a
+# 100-year growth factor from 279 station-years, which the rule does not support, so the
+# figure is now withheld instead of being published with a caveat nobody reads.
+#
+# Two things make the real limit tighter than the arithmetic suggests. Intersite dependence
+# "reduces the effective record length" and no source quantifies the discount, so wards in
+# one county - which share weather - are worth less than their nominal count. And the
+# at-site rule of thumb is to extrapolate no further than 2 x the record length, with a
+# floor of 10 years before attempting frequency analysis at all.
+STATION_YEARS_PER_RETURN_PERIOD = 5
+MIN_STATION_YEARS = 300
+
 
 def annual_maxima(county: str, min_years: int = MIN_YEARS) -> dict[int, np.ndarray]:
     """Each ward's largest daily ward-mean rainfall per complete year."""
@@ -134,16 +150,36 @@ def main() -> None:
     scaled = [am / am.mean() for am in ams.values() if am.mean() > 0]
     pool = np.concatenate(scaled)
     k, loc, sc = fit_gev(pool)
-    growth = {T: return_level(k, loc, sc, T) for T in RETURN_PERIODS}
+    station_years = len(pool)
+    supported = [T for T in RETURN_PERIODS
+                 if T * STATION_YEARS_PER_RETURN_PERIOD <= station_years]
+    withheld = [T for T in RETURN_PERIODS if T not in supported]
+    growth = {T: return_level(k, loc, sc, T) for T in supported}
     means = np.array([am.mean() for am in ams.values()])
     print("2. POOLED ACROSS WARDS (index-flood method)")
-    print(f"   {len(scaled)} wards x {n_years} years = {len(pool)} station-years")
+    print(f"   {len(scaled)} wards x {n_years} years = {station_years} station-years")
     print(f"   one shape parameter: {k:+.3f}")
+    if k < 0:
+        # Point-rainfall records worldwide give a shape near +0.114 (sd 0.045, 95% inside
+        # 0.03 to 0.21). A negative shape means a bounded tail. The likely reason is that
+        # this is WARD-MEAN areal rainfall and averaging smooths extremes, while that
+        # reference is point station data - expected in direction, unverified in size.
+        print(f"     note: negative, where point-rainfall records worldwide centre on "
+              f"+0.114. Probably areal smoothing; recorded as an open question.")
     print("   regional growth curve, multiplied by each ward's own mean annual maximum:")
     print("     " + "   ".join(f"{T}yr x{v:.2f}" for T, v in growth.items()))
-    r25 = means * growth[25]
-    print(f"   so the 25-year level runs {r25.min():.0f} to {r25.max():.0f} mm/day "
-          f"(median {np.median(r25):.0f}) -- all physical\n")
+    if withheld:
+        print(f"   WITHHELD: {', '.join(f'{T}yr' for T in withheld)} - the 5T rule needs "
+              f"{min(withheld) * STATION_YEARS_PER_RETURN_PERIOD}+ station-years, we have "
+              f"{station_years}")
+    if station_years < MIN_STATION_YEARS:
+        print(f"   CAUTION: below {MIN_STATION_YEARS} station-years, where guidance says "
+              f"uncertainty rises sharply. And these wards share weather, so the EFFECTIVE "
+              f"record is lower than {station_years} by an amount nobody has quantified.")
+    headline = max(supported)
+    rl = means * growth[headline]
+    print(f"   so the {headline}-year level runs {rl.min():.0f} to {rl.max():.0f} mm/day "
+          f"(median {np.median(rl):.0f}) -- all physical\n")
 
     # --------------------------------------- 3. what our thresholds really are
     print("3. WHAT OUR HAND-CHOSEN THRESHOLDS ACTUALLY ARE")
@@ -178,14 +214,23 @@ def main() -> None:
             "per_ward_rl25_max": float(rl25.max()),
             "pooled_shape": round(float(k), 4),
             "growth_curve": {str(T): round(v, 4) for T, v in growth.items()},
-            "pooled_rl25_mm_by_ward": {str(w): round(float(m * growth[25]), 1)
-                                       for w, m in zip(ams, means)},
+            "return_periods_withheld": withheld,
+            "headline_return_period": headline,
+            f"pooled_rl{headline}_mm_by_ward": {
+                str(w): round(float(m * growth[headline]), 1) for w, m in zip(ams, means)},
             "thresholds": {str(t): v for t, v in table.items()},
             "caveats": [
-                "return levels of the CHIRPS ward mean, not of point rainfall",
-                f"{n_years} years supports roughly 25-50 year estimates, not 100",
-                "wards in one county are not independent; homogeneity and discordancy "
-                "tests are NOT implemented here",
+                "return levels of the CHIRPS WARD MEAN, not of point rainfall; never quote "
+                "these as gauge statistics",
+                f"{station_years} station-years supports up to {headline}-year estimates "
+                f"under the 5T rule; longer periods are withheld, not estimated",
+                "wards in one county share weather, so the effective record is lower than "
+                "the nominal count by an unquantified amount",
+                "homogeneity, discordancy and goodness-of-fit tests (Hosking and Wallis) "
+                "are NOT implemented here; R's lmomRFA is the reference implementation and "
+                "has no Python equivalent",
+                "an Ethiopian regional study warns the index-flood method may overpredict "
+                "quantiles in arid regions, which includes the herder counties",
             ],
         }, fh, indent=2)
     print(f"\nwrote {path}")
