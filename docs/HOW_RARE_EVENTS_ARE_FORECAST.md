@@ -374,6 +374,32 @@ shared physical covariate such as an ENSO or Indian Ocean Dipole index.
 
 ---
 
+## 8b. Where each of these ideas actually goes in Ngao
+
+The sections above explain the principle. This table says which file changes, so the
+insight does not stay an interesting fact.
+
+| # | The idea | Where it goes | What changes, concretely |
+|:--|:--|:--|:--|
+| 1 | **Probability by counting members** | `features.py`, `_lagged_ensemble()` | Replace the five-run lagged ensemble with the real 31-member GEFS. `ens_agree_gt20` stops being a share of five successive forecasts and becomes a share of 31 genuinely perturbed ones. **Directly addresses A2's weakest input.** |
+| 2 | **Thresholds as return periods** | `rules.py`, `flood_risk()` | Replace `rain / 80 mm, capped` with `max over d in {1,3,5} of accumulation(d) / Q_ward(d, T)` at T = 2 or 5. The cap disappears, because the ratio is already normalised to local climatology. A4 and B2 both inherit it. |
+| 3 | **Regional pooling across wards** | new, feeding `rules.py` | Persist a region × duration × return-period growth table plus a per-ward index value. This is what makes item 2 possible at all, since no single ward's record supports a tail. **It is also the only thing on this list that turns 196 wards into an asset rather than 196 small problems.** |
+| 4 | **Re-derive the river return level** | `score_all_wards.py`, `score_river()` | `RETURN_LEVEL_5YR = {"garissa": 1045.0}` was computed on GloFAS v4, which stopped on 8 December. Recompute on v5 — the provider publishes the fitted parameters per pixel — or B1's rule is comparing against a number from a retired model. |
+| 5 | **Cost-loss ratio** | `thresholds.py` | Formalise what that file already does by instinct. Act when the probability exceeds cost divided by loss avoided. Record the assumed C/L per alert, so the threshold is defensible as **a property of the decision rather than of the training set**. |
+| 6 | **The model's own climate as the yardstick** | `features.py`, new feature | An Extreme Forecast Index-style term: how far today's forecast sits from the *forecast model's own* climate distribution for this ward and week. It says "unusual for here" without needing a rare observed event, and it is computable from the nine-year forecast archive already on disk. |
+| 7 | **Regime awareness** | `train.py`, `EXTRA_FEATURES` | Add El Niño, Indian Ocean Dipole and Madden-Julian indices. A2 failed because it did not know which kind of season it was in. Three scalar series, free, weekly. |
+| 8 | **Convergence of evidence** | `cholera_risk.py` | The US Drought Monitor blends semi-independent indicators with expert judgement and is still the authoritative US product. That is the defensible pattern for C1: **agreement across indicators substitutes for agreement with labels** where labels are scarce. Also fix the rain term, which is currently monotonic when Kenya's cholera-rainfall relationship is not. |
+| 9 | **Score against climatology, not raw forecast** | `train.py`, `skill()` | Already mostly right — it uses a week-of-year climatology — but the reference must be stated prominently, and ideally widened to a 30-year day-of-year window. |
+| 10 | **Base-rate-independent scores** | `evaluate.py`, `unseal_holdout.py` | Report EDI or SEDI per ward alongside ROC-AUC, so 171 wards with very different base rates can be compared honestly. |
+| 11 | **Publish the warning matrix** | `standalone/db/02_alert_types.sql`, `p8_approvals.py` | Impact-based forecasting ships the decision matrix inside the warning. Ngao already stores thresholds per alert type; surfacing them on the approvals page and in the public record costs almost nothing and is what an auditor asks for. |
+
+**The ordering, if only three can be done before January:** item 4 because B1 is comparing
+against a retired model's number, item 7 because it is the documented fix for the one model
+that failed, and item 3 because it unlocks item 2 and is the piece with no precedent in the
+Kenyan literature.
+
+---
+
 ## 9. What this does and does not excuse
 
 It does **not** rescue A2. It failed a sealed season because the forecast underneath had
