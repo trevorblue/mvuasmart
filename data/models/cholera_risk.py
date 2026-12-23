@@ -62,6 +62,44 @@ ARTIFACTS = os.path.join(os.path.dirname(__file__), "artifacts")
 # purpose: pretending to a tuned weighting we have not validated would be worse.
 W_FLOOD, W_WATER, W_DENSITY, W_RAIN = 0.35, 0.20, 0.25, 0.20
 
+# MEASURED 22 Dec 2026, and it is a finding about this index rather than about its inputs.
+#
+# Fixing the rain term exposed what the index is actually made of. Across all 171 wards, the
+# contribution each component makes to the final number:
+#
+#     component        weight   range contributed      mean
+#     flood_term        0.35    0.000 to 0.114        0.033
+#     standing_water    0.20    0.000 to 0.084        0.002
+#     density_term      0.25    0.047 to 0.250        0.210
+#     rain_term         0.20    0.000 to 0.168        0.011
+#
+# The weights say flooding matters most. The DATA says population density is carrying almost
+# the whole index: it contributes a mean of 0.210 out of a possible 0.250, while the other
+# three average 0.046 between them. The flood and standing-water terms are near zero because
+# the underlying fractions are small almost everywhere, and the rain term is near zero because
+# most counties currently sit inside its quiet zone.
+#
+# So C1 is, in practice, A POPULATION DENSITY RANKING with small adjustments - not the
+# four-factor assessment its weights describe. A weight only matters if the term it multiplies
+# actually varies.
+#
+# Two consequences that must not be glossed over:
+#
+#   1. The WATCH threshold of 0.35 was chosen against the OLD index scale, where the monotonic
+#      rain term added roughly 0.05 to 0.07 to every ward regardless of conditions. On the
+#      corrected scale the index now runs 0.102 to 0.421, so the same threshold selects a
+#      different and much smaller set: 30 wards where it previously selected 140. That shift
+#      is a consequence of changing the scale, NOT evidence that risk fell.
+#      The threshold has to be re-derived, and it has not been.
+#
+#   2. Rescaling the terms or re-tuning the weights would be treating the symptom. The real
+#      answer is docs/ACCURACY_CORRECTION.md's recommendation and the action list's item D4:
+#      adopt the WHO Global Task Force hotspot method, which scores a small number of
+#      indicators against a published priority threshold and has institutional backing,
+#      instead of four weights we chose ourselves.
+#
+# Until then C1's decision column should be read as a ranking and not as a level.
+
 HIGH, WATCH = 0.60, 0.35
 
 
