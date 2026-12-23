@@ -60,7 +60,15 @@ RAW = os.path.join(HERE, "..", "raw_exports")
 GFS_COUNTIES = ["uasin_gishu"]          # A1, A2, A3, A4, B2 are scored here only
 NDVI_COUNTIES = ["uasin_gishu", "garissa", "wajir", "mandera", "tana_river", "kilifi"]
 CHIRPS_COUNTIES = NDVI_COUNTIES          # C1's rain term
-ERA5_COUNTIES = ["uasin_gishu", "garissa", "wajir", "tana_river"]   # have an ERA5 history
+# All six, including Mandera and Kilifi, which had NO ERA5 history at all.
+#
+# FIXED 22 Dec 2026. Those two were left out because the original Earth Engine export was
+# rate-limited and never retried, so B3 Rift Valley fever produced nothing for either county
+# - 65 of the 110 abstained B3 rows. Leaving them out of the refresh list guaranteed they
+# would stay empty for ever, because a retry of a list they are not on cannot fetch them.
+# Open-Meteo serves their history as readily as anyone else's; nothing about those counties
+# was ever the problem.
+ERA5_COUNTIES = ["uasin_gishu", "garissa", "wajir", "tana_river", "mandera", "kilifi"]
 RIVER_COUNTIES = ["garissa"]             # B1: the Tana at Garissa has a known return level
 
 SOURCES = ["gfs", "ndvi", "chirps", "era5", "glofas"]

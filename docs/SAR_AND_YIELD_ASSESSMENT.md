@@ -64,12 +64,42 @@ That is roughly **ten acquisitions per maize season from one relative orbit** â€
 series for phenology.
 
 **The research could not resolve whether the June 2026 reconfiguration changed this; the
-relevant ESA page returned a 404.** So before anyone commits engineering time:
+relevant ESA page returned a 404.** So the gate was: count the images, and if a season yields
+ten or fewer usable acquisitions, stop.
 
-> **Go/no-go gate.** Write a ten-line Earth Engine script that counts `S1_GRD` images per
-> relative orbit over one Uasin Gishu ward for the last two seasons. If it returns ten or
-> fewer usable acquisitions per season, the radar time series cannot carry crop phenology
-> and the question is settled cheaply.
+### The gate was run on 22 December 2026, and here is the answer
+
+Counted directly from Earth Engine over Ainabkoi/Olare ward, interferometric mode:
+
+| Season | Total images | By relative orbit | Pass direction | **Best single orbit** |
+|:--|--:|:--|:--|--:|
+| 2025, Sep&ndash;Feb (full) | **25** | orbit 130: 12, orbit 152: 13 | 12 ascending, 13 descending | **13** |
+| 2026, Sep&ndash;22 Dec (partial) | **18** | orbit 152: 9, orbit 130: 9 | 9 ascending, 9 descending | **9** |
+
+**Two findings, and the first corrects the literature.**
+
+**1. Descending passes are available here.** Digital Earth Africa's documentation says "most of
+the African continent is regularly covered by ascending passes" only. Over this ward that is
+**not true** &mdash; the split is almost exactly even, 12 ascending against 13 descending in the
+2025 season. That doubles the raw acquisition count against what the documentation implies.
+
+**2. But a single orbit gives about 12&ndash;13 per season**, which is the 12-day repeat
+confirmed. The 2026 figure of 9 is from a season still in progress on the count date, not a
+decline.
+
+### What that means for the decision
+
+| | |
+|:--|:--|
+| **Single orbit** | ~12&ndash;13 acquisitions per 5-month season. **Marginally above the gate, thin for phenology** |
+| **Both orbits combined** | ~25 per season, which is a usable density |
+| **The catch** | Ascending and descending passes see a field from different geometry, so they **cannot simply be merged into one time series**. They need separate treatment, or normalising, which is extra work and extra ways to be wrong |
+
+**Verdict: the gate passes, marginally, and does not change the recommendation.** Radar has
+enough acquisitions to be worth using for the cropland mask and for soil moisture. It still
+has only 63% accuracy for crop type in Kenya, and the JRC still reports no substantial
+improvement from it for that purpose. **The constraint on crop type was never the revisit
+rate; it is field size and spectral separability.**
 
 ---
 

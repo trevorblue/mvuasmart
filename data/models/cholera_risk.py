@@ -192,6 +192,66 @@ def newest_rain_date() -> pd.Timestamp | None:
     return newest
 
 
+# Which months the short rains cover. October to December rain is the one that raises
+# cholera risk in Kenya; April to June rain is associated with LOWER risk.
+SHORT_RAINS_MONTHS = (10, 11, 12)
+LONG_RAINS_MONTHS = (4, 5, 6)
+# Below this share of normal rainfall, water scarcity itself becomes the hazard.
+DROUGHT_RATIO = 0.6
+
+
+def rain_term(rain_ratio: pd.Series, as_of: pd.Timestamp) -> pd.Series:
+    """Rainfall's contribution to cholera risk, which is NOT one-directional.
+
+    CHANGED 22 Dec 2026, because the previous version was measurably wrong in at least one
+    season. It was:
+
+        rain_term = (rain_ratio / 2).clip(0, 1)
+
+    - more rain always meant more risk, in every month, with no upper turning point. Three
+    findings from the Kenyan literature say that shape is incorrect:
+
+    1. The relationship is SEASONAL and reverses sign. October-December rainfall raises
+       cholera risk; April-June rainfall is associated with LOWER risk. A single monotonic
+       term cannot represent both, and gets one of the two seasons backwards all year.
+
+    2. Kenya's 2022 outbreak was DROUGHT-driven. Water scarcity forces people onto unsafe
+       sources, so the risk curve turns back up at the dry end. A term that only rises with
+       rainfall scores a drought outbreak as low risk - which is the 2022 failure case.
+
+    3. There is a documented pathology in warning matrices where the warning level falls as
+       hazard rises. A monotonic rain term inside a season where the sign is negative is an
+       instance of it.
+
+    So the shape here is a U, rotated by season: high risk when rain is far above normal in
+    the short rains, high risk when rain is far below normal in any season, and lowest in
+    between. **The shape and the turning points are OURS**, inferred from the direction of
+    the published findings rather than fitted - there is no calibration data for C1 and there
+    cannot be, for the reasons in this module's docstring. They are stated here so a reader
+    can disagree with a specific number rather than with a black box.
+    """
+    ratio = pd.to_numeric(rain_ratio, errors="coerce").fillna(1.0)
+    month = as_of.month
+
+    # The wet arm: rain above normal. Full weight in the short rains, when flooding
+    # contaminates shallow wells; suppressed in the long rains, where the published
+    # association runs the other way.
+    wet = ((ratio - 1.0) / 1.0).clip(0, 1)
+    if month in SHORT_RAINS_MONTHS:
+        wet_weight = 1.0
+    elif month in LONG_RAINS_MONTHS:
+        wet_weight = 0.0           # published association is with LOWER risk
+    else:
+        wet_weight = 0.5           # outside both named seasons, no directional evidence
+
+    # The dry arm: water scarcity as its own hazard, which is how 2022 happened.
+    # Rises from zero at DROUGHT_RATIO of normal to full weight at no rain at all.
+    dry = ((DROUGHT_RATIO - ratio) / DROUGHT_RATIO).clip(0, 1)
+
+    # Whichever arm is active dominates; they cannot both be high for the same ratio.
+    return pd.Series(np.maximum(wet_weight * wet, dry), index=rain_ratio.index).clip(0, 1).round(4)
+
+
 def conditions_index(as_of: pd.Timestamp) -> pd.DataFrame:
     static = load_static()
     flood = load_flood()
@@ -217,7 +277,7 @@ def conditions_index(as_of: pd.Timestamp) -> pd.DataFrame:
 
     pop = df.get("population_2020_sum", pd.Series(np.nan, index=df.index))
     df["density_term"] = (np.log1p(pop.fillna(0)) / np.log1p(pop.max() or 1)).clip(0, 1)
-    df["rain_term"] = (df["rain_ratio"].fillna(1.0) / 2.0).clip(0, 1)
+    df["rain_term"] = rain_term(df["rain_ratio"], as_of)
 
     df["conditions_index"] = (
         W_FLOOD * df.flood_term
